@@ -1,0 +1,14 @@
+{
+  "name": "shearwater-specimen",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/recursive": "5.3.1",
+    "thrush": "https://github.com/lostintangent/thrush/releases/download/v0.16.2/thrush-wasm.tgz"
+  },
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "build:site": "bun scripts/build.ts",
+    "dev": "bun server.js"
+  }
+}

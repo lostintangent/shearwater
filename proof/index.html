@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Shearwater · Type for reading agent output</title>
+    <meta
+      name="description"
+      content="Read a chat reply, check a Markdown report and follow a terminal log. Try Shearwater Text, Mono and Micro side by side with your system fonts."
+    />
+    <link rel="preload" href="fonts/ShearwaterText-Regular.woff2" as="font" crossorigin />
+    <link rel="icon" href="Shearwater.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/ShearwaterMono-Regular.woff2" as="font" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="ic-read" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6" /></symbol>
+      <symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4" /></symbol>
+      <symbol id="ic-rotate" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6" /></symbol>
+      <symbol id="ic-lines" viewBox="0 0 24 24"><path d="M3 5h18M3 19h18M7 16l5-13 5 13m-8-4h6" /></symbol>
+      <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" /></symbol>
+      <symbol id="ic-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4" />
+      </symbol>
+      <symbol id="ic-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M15 4V3H3v12h1" />
+      </symbol>
+      <symbol id="ic-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="ic-terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h8" /></symbol>
+      <symbol id="ic-compare" viewBox="0 0 24 24">
+        <path d="M14 6h7m-7 12h7M3 6h7M3 18h7M6.5 2.5v7m5.5 4H2m20-3H12" />
+      </symbol>
+      <symbol id="ic-review" viewBox="0 0 24 24">
+        <path d="M2 7h12M2 12h6M2 17h6" />
+        <circle cx="15" cy="14" r="5" />
+        <path d="m19 18 3.5 3.5" />
+      </symbol>
+      <symbol id="ic-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="14" r="8.5" />
+        <path d="M12 6V2m-3 0h6m-3 12 3-4M19 7l2-2" />
+      </symbol>
+      <symbol id="ic-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </symbol>
+      <symbol id="ic-edit" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4" /></symbol>
+      <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></symbol>
+    </svg>
+    <main>
+      <header>
+        <h1>
+          <svg viewBox="0 0 34 40" aria-hidden="true">
+            <path fill="currentColor" d="M2 38Q1 9 32 2Q33 31 2 38" /></svg
+          >Shearwater
+        </h1>
+        <nav>
+          <button id="notes">Design notes</button
+          ><button id="theme" class="icon" aria-label="Switch color scheme">
+            <svg><use href="#ic-moon" /></svg>
+          </button>
+          <a class="primary" download href="fonts/Shearwater.zip"
+            ><span class="wide">Download fonts</span><span class="short">Fonts</span
+            ><svg><use href="#ic-down" /></svg
+          ></a>
+        </nav>
+      </header>
+      <section id="specimen" aria-label="Type specimen">
+        <div id="hero">
+          <div id="type">
+            <div id="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <input
+              id="headline"
+              aria-label="Editable type specimen"
+              value="Shearwater"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="140"
+            />
+          </div>
+          <img
+            src="Shearwater.svg"
+            alt="A shearwater carries the typeface’s lowercase s in its sea-green wing"
+          />
+        </div>
+        <div class="controls">
+          <label class="select" id="facePicker"
+            ><select aria-label="Specimen family" id="face">
+              <option>Text</option>
+              <option>Mono</option>
+              <option>Micro</option></select
+            ><svg><use href="#ic-chev" /></svg
+          ></label>
+          <div id="cuts" class="group" aria-label="Style">
+            <button data-cut="0" aria-pressed="true">Regular</button
+            ><button data-cut="1"><i>Italic</i></button><button data-cut="2"><b>Bold</b></button
+            ><button data-cut="3">
+              <b><i>Bold Italic</i></b>
+            </button>
+          </div>
+          <label class="range"
+            ><input type="range" min="12" max="180" id="scale" aria-label="Specimen size" /><output
+              id="size"
+            ></output
+          ></label>
+          <div class="actions">
+            <button id="edit">
+              <svg><use href="#ic-edit" /></svg>Type here</button
+            ><button
+              class="icon"
+              id="toggle"
+              title="Show guides"
+              aria-label="Show guides"
+              aria-pressed="true"
+            >
+              <svg><use href="#ic-lines" /></svg></button
+            ><button class="icon" id="reset" aria-label="Reset specimen" title="Reset specimen">
+              <svg><use href="#ic-rotate" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <div id="tabs" role="group" aria-label="Experiments">
+        <button data-page="read" aria-pressed="true">
+          <svg><use href="#ic-read" /></svg>Reading
+        </button>
+        <button data-page="review">
+          <svg><use href="#ic-review" /></svg>Review
+        </button>
+        <button data-page="terminal">
+          <svg><use href="#ic-terminal" /></svg>Terminal
+        </button>
+        <button data-page="glyphs">
+          <svg><use href="#ic-grid" /></svg>Glyphs
+        </button>
+        <button data-page="test">
+          <svg><use href="#ic-clock" /></svg>Test
+        </button>
+      </div>
+      <section id="read" class="page">
+        <div class="panel" id="reader">
+          <div class="bar">
+            <div class="group" aria-label="Reading sample">
+              <button data-doc="chat" aria-pressed="true">Chat</button
+              ><button data-doc="report">Markdown</button>
+            </div>
+            <label class="select"
+              ><select id="stack" aria-label="Reading fonts">
+                <option value="sw">Shearwater</option>
+                <option value="native">System</option>
+                <option value="rec">Recursive</option></select
+              ><svg><use href="#ic-chev" /></svg
+            ></label>
+          </div>
+          <div id="passage" class="reading" data-font="sw" data-mode="facts">
+            <div id="chat">
+              <h3>Did the fix go live?</h3>
+              <p>
+                <span class="claim">The deployment succeeded.</span> I published <code>v2.4.1</code> to
+                <span class="fact">staging</span> and ran the sign-in tests. All 128 checks passed.
+              </p>
+              <p>
+                The production rollout is <span class="fact">waiting for approval</span>. Customers are
+                still on <code class="fact">v2.4.0</code>.
+              </p>
+              <pre><samp>staging      v2.4.1   passed
+production   v2.4.0   live</samp></pre>
+            </div>
+            <div id="report" hidden>
+              <h3>Release notes · Offline search</h3>
+              <p>
+                <span class="claim">Search works without a connection.</span> The app saves a small index on
+                the device, so you can look up a title on a flight or in a tunnel.
+              </p>
+              <h4>What changed</h4>
+              <p>
+                The first sync downloads <span class="fact">titles and tags only</span>. Open a document
+                once to include its contents. The cache holds the
+                <span class="fact">last 50 documents</span> you opened.
+              </p>
+              <p>
+                To test it, open <code>notes.md</code>, switch on airplane mode and search for a phrase
+                inside the note. Try again with a document you’ve never opened.
+              </p>
+              <h4>Results</h4>
+              <p>
+                <span class="claim">All the checks passed</span> on the desktop build. We ran 48 searches
+                with the network disabled. The median lookup took 14 ms, down from 23 ms.
+              </p>
+              <p>
+                The phone build <span class="fact">skipped 3 tests</span> when the simulator disconnected.
+                Those cases cover cache eviction, sign-out and a fresh install.
+              </p>
+              <h4>Before rollout</h4>
+              <p>
+                Repeat the phone tests on a physical device. Confirm that signing out removes both the index
+                and the downloaded files. Keep <code>offline_search</code>
+                <span class="fact">off by default</span> until that check passes.
+              </p>
+            </div>
+          </div>
+          <div class="foot">
+            <div class="group" aria-label="Emphasis">
+              <button data-mode="plain">Plain</button><button data-mode="claim">Summary</button
+              ><button data-mode="facts" aria-pressed="true">Evidence</button>
+            </div>
+            <output id="movement" aria-live="polite"></output>
+          </div>
+        </div>
+        <div class="aside">
+          <span class="eyebrow">Type for agent output</span>
+          <h2>Keep your place.</h2>
+          <p>
+            Can you skim a reply and still catch what matters? Switch emphasis from the summary to the
+            evidence. In Shearwater Text, bold words keep their width. Mono gives the log the same lowercase
+            height.
+          </p>
+          <p>
+            Try the same passage in your system fonts or Recursive. The counter shows how many words changed
+            lines compared with plain text.
+          </p>
+          <label id="readScale"
+            >Text size <output id="readSize">17 px</output
+            ><input type="range" id="readPx" min="14" max="24" value="17" aria-label="Reading size"
+          /></label>
+          <button class="link" id="tryTest">
+            Try the reading test <svg><use href="#ic-arrow" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="review" class="page" hidden>
+        <div class="panel ink">
+          <div class="bar">
+            <div class="group" id="samples">
+              <button aria-pressed="true" data-demo="hash">Commit IDs</button
+              ><button data-demo="space">Hidden spaces</button>
+            </div>
+            <button class="icon" id="new" aria-label="Reset example" title="Reset example">
+              <svg><use href="#ic-rotate" /></svg>
+            </button>
+          </div>
+          <div class="compare">
+            <div>
+              <label for="before" id="first">Reviewed</label>
+              <div class="source">
+                <div class="field">
+                  <div aria-hidden="true" class="mirror" hidden></div>
+                  <input
+                    id="before"
+                    aria-label="Reviewed commit"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="off"
+                  />
+                </div>
+                <button data-copy="before" aria-label="Copy first value" class="icon">
+                  <svg><use href="#ic-copy" /></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="after" id="second">Deployed</label>
+              <div class="source">
+                <div class="field">
+                  <div aria-hidden="true" class="mirror" hidden></div>
+                  <input
+                    id="after"
+                    aria-label="Deployed commit"
+                    spellcheck="false"
+                    autocomplete="off"
+                    autocapitalize="off"
+                  />
+                </div>
+                <button data-copy="after" aria-label="Copy second value" class="icon">
+                  <svg><use href="#ic-copy" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <button id="enable" role="switch" aria-checked="true">
+              <span></span><strong>Group in fours</strong></button
+            ><span id="tag">ss02</span>
+          </div>
+        </div>
+        <div class="aside">
+          <span class="eyebrow" id="use">Code review</span>
+          <h2 id="aim">Same commit?</h2>
+          <p id="reason">
+            One digit can point to an entirely different build. Compare the IDs in groups of four, then copy
+            either one. The spacing stays intact.
+          </p>
+          <button id="find" class="link">
+            Reveal difference <svg><use href="#ic-arrow" /></svg>
+          </button>
+          <p id="answer" aria-live="polite"></p>
+        </div>
+      </section>
+      <section id="terminal" class="page" hidden>
+        <div class="panel ink" id="termPanel">
+          <div class="bar">
+            <label class="select"
+              ><select id="scene" aria-label="Terminal sample">
+                <option value="output">Release log</option>
+                <option value="editor">Editor</option>
+                <option value="tern">Tern diff</option>
+                <option value="type">Type freely</option></select
+              ><svg><use href="#ic-chev" /></svg
+            ></label>
+            <label class="select"
+              ><select id="family" aria-label="Terminal font">
+                <option value="custom">Shearwater Mono</option>
+                <option value="micro">Shearwater Micro</option>
+                <option value="system">System mono</option></select
+              ><svg><use href="#ic-chev" /></svg
+            ></label>
+            <div class="step">
+              <button class="icon" id="minus" aria-label="Decrease text size">−</button
+              ><output id="pt">13 px</output
+              ><button class="icon" id="plus" aria-label="Increase text size">+</button>
+            </div>
+            <button
+              class="icon"
+              id="invert"
+              aria-label="Invert terminal colors"
+              title="Invert terminal colors"
+            >
+              <svg><use href="#ic-sun" /></svg>
+            </button>
+          </div>
+          <div class="screen"><div id="tty"></div></div>
+          <div class="foot"><span id="engine">Thrush</span><span id="metrics"></span></div>
+        </div>
+        <div class="aside">
+          <span class="eyebrow">Mutation</span>
+          <h2 id="case">Eight points.</h2>
+          <p id="explain">
+            At 13 pt, every character in the Latin alphabet takes exactly 8 pt in all four styles. Switch
+            fonts and watch the column count.
+          </p>
+          <label id="gapLabel"
+            >Row height <output id="ratio">1.29×</output
+            ><input
+              type="range"
+              id="gap"
+              aria-label="Row height"
+              min="1.17"
+              max="1.85"
+              step="0.01"
+              value="1.29"
+          /></label>
+          <div id="widths" class="group" hidden>
+            <button data-cols="54">54 columns</button><button data-cols="55">55 columns</button>
+          </div>
+          <button id="clear" class="link" hidden>Clear text</button
+          ><button class="link" id="gpu">
+            GPU measurements <svg><use href="#ic-arrow" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="glyphs" class="page" hidden>
+        <div>
+          <div id="sets" class="group">
+            <button data-set="base" aria-pressed="true">Letters</button
+            ><button data-set="sign">Symbols</button><button data-set="latin">Accents</button>
+          </div>
+          <div id="map" aria-label="Character map"></div>
+        </div>
+        <aside id="inspect">
+          <div id="letter">0</div>
+          <div>
+            <h2 id="uname">Zero</h2>
+            <code id="code">U+0030</code>
+            <p id="why"></p>
+          </div>
+        </aside>
+      </section>
+      <section id="test" class="page" hidden>
+        <div id="game" class="panel ink">
+          <div id="ready">
+            <div class="group" aria-label="Test type">
+              <button data-kind="outcome" aria-pressed="true">Reports</button
+              ><button data-kind="digits">Commit IDs</button>
+            </div>
+            <h2 id="testTitle">Does the evidence support the claim?</h2>
+            <p id="testPrompt">
+              Read each short report. Choose Yes if the claim is accurate and No if it contradicts the
+              evidence. The font names stay hidden until the end.
+            </p>
+            <button class="primary" id="start">
+              Start <span id="rounds">16</span> trials <svg><use href="#ic-arrow" /></svg>
+            </button>
+          </div>
+          <div id="trial" hidden>
+            <div class="foot"><span id="count"></span><button id="abandon">End test</button></div>
+            <div id="story" class="reading">
+              <h3 id="statement"></h3>
+              <p id="detail"></p>
+            </div>
+            <div id="pair">
+              <div></div>
+              <div></div>
+            </div>
+            <div class="choices">
+              <button id="same"><span id="yes">Yes</span> <kbd id="yesKey">Y</kbd></button
+              ><button id="different"><span id="no">No</span> <kbd id="noKey">N</kbd></button>
+            </div>
+          </div>
+          <div id="results" hidden>
+            <h2>Your results</h2>
+            <div id="scores"></div>
+            <div id="mistakes"></div>
+            <button class="link" id="again">
+              Choose a test <svg><use href="#ic-rotate" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="aside">
+          <span class="eyebrow">Reading test</span>
+          <h2>Accuracy first.</h2>
+          <p id="testIntro">
+            Compare Shearwater and system type, each with and without bold evidence. Each setting gets two
+            true claims and two false ones in random order.
+          </p>
+          <p>Scores stay in this tab. Four answers per setting can’t establish a winner.</p>
+        </div>
+      </section>
+      <footer>
+        <span>Shearwater &nbsp; v0.2 &nbsp; / &nbsp; Evaluation build</span
+        ><span
+          ><a href="https://github.com/lostintangent/shearwater">GitHub</a> &nbsp; / &nbsp;
+          <a href="recursive-license.txt">Recursive license</a> &nbsp; / &nbsp;
+          <a href="thrush-license.txt">Thrush license</a></span
+        >
+      </footer>
+    </main>
+    <dialog id="journal">
+      <div class="dialogbar">
+        <b>Design notes</b
+        ><button class="icon" id="dismiss" aria-label="Close">
+          <svg><use href="#ic-close" /></svg>
+        </button>
+      </div>
+      <article id="notesBody"></article>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

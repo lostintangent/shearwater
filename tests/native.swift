@@ -1,0 +1,68 @@
+import AppKit
+import CoreText
+
+let styles = ["Regular", "Bold", "Italic", "BoldItalic"]
+for post in ["ShearwaterMicro","ShearwaterMono"] {
+    for style in styles {
+        let path = "dist/\(post)-\(style).ttf"
+        var error: Unmanaged<CFError>?
+        if !CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: path) as CFURL, .process, &error) {
+            fatalError("\(String(describing: error?.takeRetainedValue()))")
+        }
+    }
+}
+for micro in [false,true] {
+    let family = micro ? "Shearwater Micro" : "Shearwater Mono"
+    let post=family.replacingOccurrences(of:" ",with:"")
+    let pointSize:CGFloat=micro ? 12:13
+    let cell:CGFloat=micro ? 7:8
+    let desc = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute:family] as CFDictionary)
+    func face(_ size: CGFloat, _ index: Int) -> CTFont {
+        var f = CTFontCreateWithFontDescriptor(desc, size, nil)
+        if index & 1 == 1 { f = CTFontCreateCopyWithSymbolicTraits(f, 0, nil, .traitBold, .traitBold)! }
+        if index & 2 == 2 { f = CTFontCreateCopyWithSymbolicTraits(f, 0, nil, .traitItalic, .traitItalic)! }
+        return f
+    }
+    let list = NSFontManager.shared.availableFontFamilies
+    precondition(list.contains(family))
+    for index in styles.indices {
+        let f=face(pointSize,index)
+        let traits=CTFontGetSymbolicTraits(f)
+        print(CTFontCopyPostScriptName(f),traits.contains(.traitMonoSpace), CTFontGetAscent(f),CTFontGetDescent(f),CTFontGetXHeight(f),CTFontGetUnderlinePosition(f),CTFontGetUnderlineThickness(f))
+        precondition(CTFontCopyPostScriptName(f) as String == post+"-"+styles[index])
+        precondition(traits.contains(.traitMonoSpace))
+        for size in [6, 11, 12, 13, 14, 16, 24, 96] {
+            let font=face(CGFloat(size),index)
+            var text=Array("abcdefghijklmnopqrstuvwxyz0l│".utf16)
+            var ids=Array(repeating:CGGlyph(0),count:text.count)
+            precondition(CTFontGetGlyphsForCharacters(font,&text,&ids,ids.count))
+            var widths=Array(repeating:CGSize.zero,count:ids.count)
+            _=CTFontGetAdvancesForGlyphs(font,.horizontal,&ids,&widths,ids.count)
+            precondition(widths.allSatisfy { abs($0.width-CGFloat(size)*cell/pointSize) < 0.001 })
+            if CGFloat(size)==pointSize {precondition(widths[26].width==cell);print("advance",widths[26].width, "l top",CTFontGetBoundingRectsForGlyphs(font,.horizontal,&ids[27],nil,1).maxY, "box stroke",CTFontGetBoundingRectsForGlyphs(font,.horizontal,&ids[28],nil,1).width)}
+        }
+    }
+}
+
+// Paragraphs must retain their exact advance as Markdown emphasis resolves.
+let family = "Shearwater Text"
+var lengths = [Double]()
+for (index, style) in styles.enumerated() {
+    let path = "dist/ShearwaterText-\(style).ttf"
+    precondition(CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: path) as CFURL, .process, nil))
+    let font = CTFontCreateWithName("ShearwaterText-\(style)" as CFString, 16, nil)
+    let traits = CTFontGetSymbolicTraits(font)
+    precondition(CTFontCopyFamilyName(font) as String == family)
+    precondition(!traits.contains(.traitMonoSpace))
+    precondition(traits.contains(.traitBold) == (index & 1 == 1))
+    precondition(traits.contains(.traitItalic) == (index & 2 == 2))
+    let mono = CTFontCreateWithName("ShearwaterMono-\(style)" as CFString, 16, nil)
+    precondition(CTFontGetXHeight(font) == CTFontGetXHeight(mono))
+    precondition(CTFontGetAscent(font) == CTFontGetAscent(mono))
+    let label = NSAttributedString(string: "Only 121 of 124 tests ran. Production is still on build 1108.",
+                                   attributes: [.font: font])
+    let line = CTLineCreateWithAttributedString(label)
+    lengths.append(CTLineGetTypographicBounds(line, nil, nil, nil))
+}
+precondition(lengths.allSatisfy { abs($0 - lengths[0]) < 0.001 })
+print("Text widths in points at 16 pt", lengths)

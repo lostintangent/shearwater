@@ -1,0 +1,6 @@
+.venv/
+build/
+__pycache__/
+.playwright-cli/
+.DS_Store
+node_modules/

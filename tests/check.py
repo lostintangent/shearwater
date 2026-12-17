@@ -1,0 +1,107 @@
+"""Checks for the installable files and the web files, run from the project root."""
+
+import io
+import unicodedata as ud
+from pathlib import Path
+from fontTools.ttLib import TTFont
+import uharfbuzz as hb
+
+files = sorted(p for p in Path("dist").iterdir() if p.suffix in (".ttf", ".woff2"))
+assert len(files) == 24
+text_reference = None
+reference = None
+for file in files:
+    tt = TTFont(file, checkChecksums=2)
+    cmap = tt.getBestCmap()
+    if not reference:
+        reference = cmap
+    assert cmap == reference and len(cmap) == 421
+    assert set(range(32, 127)) | (set(range(160, 384)) - {173}) <= set(cmap)
+    prose = "Text" in file.stem
+    assert len(tt.getGlyphOrder()) == (422 if prose else 600)
+    assert tt["post"].isFixedPitch == int(not prose)
+    assert tt["OS/2"].panose.bProportion == (3 if prose else 9)
+    if prose:
+        widths = {n: tt["hmtx"][n][0] for n in tt.getGlyphOrder()}
+        if not text_reference:
+            text_reference = widths
+        assert text_reference == widths
+        assert widths["i"] < widths["n"] < widths["m"]
+        assert all(widths[cmap[ord(str(i))]] == 600 for i in range(10))
+    assert tt["name"].getDebugName(6) == file.stem
+    assert tt["OS/2"].usWeightClass == (700 if "Bold" in file.stem else 400)
+    assert tt["head"].macStyle == int("Bold" in file.stem) + 2 * int(
+        "Italic" in file.stem
+    )
+    micro = "Micro" in file.stem
+    em = tt["head"].unitsPerEm
+    size, expected = (12, 7) if micro else (13, 8)
+    cell = tt["hmtx"]["zero"][0]
+    assert cell * size == expected * em
+    assert tt["OS/2"].sxHeight * size == 7 * em
+    marks = {n for cp, n in cmap.items() if ud.combining(chr(cp))}
+    for n in tt.getGlyphOrder():
+        adv, bearing = tt["hmtx"][n]
+        assert adv == 0 if n in marks else adv > 0 if prose else adv == cell
+        g = tt["glyf"][n]
+        if not g.numberOfContours:
+            assert n in ("space", "uni00A0"), n
+            continue
+        assert -tt["OS/2"].usWinDescent <= g.yMin < g.yMax <= tt["OS/2"].usWinAscent, (
+            file,
+            n,
+            g.yMin,
+            g.yMax,
+        )
+        extra = 9 if prose and n not in marks else 0
+        assert (-cell if n in marks else -extra) <= g.xMin < g.xMax <= adv + extra, (
+            file,
+            n,
+            g.xMin,
+            g.xMax,
+        )
+        assert g.xMin == bearing, (file, n)
+    sfnt = io.BytesIO()
+    tt.flavor = None
+    tt.save(sfnt)
+    font = hb.Font(hb.Face(sfnt.getvalue()))
+
+    def shape(s, **features):
+        b = hb.Buffer()
+        b.add_str(s)
+        b.guess_segment_properties()
+        hb.shape(font, b, features)
+        expected = sum(
+            tt["hmtx"][cmap[ord(c)]][0]
+            for c in ud.normalize("NFC", s)
+            if not ud.combining(c)
+        )
+        assert sum(p.x_advance for p in b.glyph_positions) == expected, (file, s)
+        return [tt.getGlyphName(i.codepoint) for i in b.glyph_infos]
+
+    for text in (
+        "!= === ++ <= => -> /// 0011 | O0 I1li",
+        "- [x] **café** · [O1l](a_b.md) `id` · end",
+        "− - ⌃ ⊤ ⑂ ▌││",
+        "0" * 100,
+        "I ran the full suite. Of the 124 checks, only 121 ran. Waiting for sign-off.",
+    ):
+        assert shape(text) == [cmap[ord(c)] for c in text]
+    for cp in cmap:
+        if ud.normalize("NFD", chr(cp)) != chr(cp):
+            assert shape(ud.normalize("NFD", chr(cp))) == shape(chr(cp)), (file, cp)
+    if prose:
+        print(file.name, "ok")
+        continue
+    assert shape("a b\u00a0c", ss01=True) == [
+        "a",
+        "space.proof",
+        "b",
+        "nbsp.proof",
+        "c",
+    ]
+    assert shape("␣", ss03=True) == ["nbsp.proof"]
+    for token in ["7200ffff90a4FCDED0" * 3, "AAAA", "0", "abcdefeeeeFFFF0000"]:
+        names = [cmap[ord(c)] + ".p" + str(i % 8) for i, c in enumerate(token)]
+        assert shape(token + "-" + token, ss02=True) == names + ["hyphen"] + names
+    print(file.name, "ok")

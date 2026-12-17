@@ -1,0 +1,18 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "shearwater-specimen",
+      "dependencies": {
+        "@fontsource-variable/recursive": "5.3.1",
+        "thrush": "https://github.com/lostintangent/thrush/releases/download/v0.16.2/thrush-wasm.tgz",
+      },
+    },
+  },
+  "packages": {
+    "@fontsource-variable/recursive": ["@fontsource-variable/recursive@5.3.1", "", {}, "sha512-y9DBsexPQeQTUpIJ/mJf1Tap+mkylAipDpEDILrcFYhi3LHGSfS84MVxvByyfJbtkEbX+L7SI+fhycHcivaGag=="],
+
+    "thrush": ["thrush@https://github.com/lostintangent/thrush/releases/download/v0.16.2/thrush-wasm.tgz", {}, "sha512-S4Un1/tioVX7XOCo7uCITydTw+T8//AVQeXp9TQhd0BreeTgi2GBfEx2gY3aggdCPq/0kKyQ+dc0wjux9ouzyA=="],
+  }
+}
