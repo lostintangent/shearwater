@@ -3,6 +3,7 @@ four styles so emphasis does not disturb the surrounding line."""
 
 import unicodedata as ud
 
+from distinct import distinct
 from ink import box, clip, dot, stroke, union
 from letters import draw
 from repertoire import expand
@@ -119,6 +120,11 @@ def advance(c):
 
 
 def text_draw(bold, italic, voice=None):
+    stronger = voice and voice.endswith(" Distinct")
+    requested_italic = italic
+    if stronger:
+        voice = voice.split()[0]
+        italic = False
     g = draw(bold, italic)
     v = 122 if bold else 81
     h = 106 if bold else 72
@@ -194,6 +200,9 @@ def text_draw(bold, italic, voice=None):
 
     if voice:
         voice_draw(g, voice, bold, italic)
+        if stronger:
+            italic = requested_italic
+            distinct(g, voice, bold, italic)
 
     # Construct accents from these outlines before applying sidebearings.
     g = expand(g, bold, italic)
@@ -222,6 +231,9 @@ def text_draw(bold, italic, voice=None):
         # Only allow a small overhang in italics. In particular, prevent the
         # upper terminal of f touching the dot of a following i.
         allowance = 0 if c in "fj" or not italic else 9
+        if stronger and c.isalpha():
+            # Keep the new feet and exit strokes from joining across letters.
+            allowance = -25 if voice == "Quill" else -20
         left, _, right, _ = p.controlPointBounds
         scale = min(scale, (width + 2 * allowance) / (right - left))
         x = width / 2 - center * scale

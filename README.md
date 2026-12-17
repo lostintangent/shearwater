@@ -8,14 +8,16 @@ A type family for following different speakers through conversations, Markdown r
 
 **One typeface, three voices.** In the [team transcript](https://lostintangent.github.io/shearwater/#voices), follow Owen’s words from his own message into Lea’s reply and Mira’s handoff. Open a quotation to see its source. Turn the voices down to word openings or off entirely. The words stay in place.
 
-Shearwater Text includes Tide, Keel and Quill as [OpenType stylistic sets](TRY-ME.md#speaker-voices). They change letter construction while leaving bold and italic available for emphasis. The [web helper](proof/voices.js) in the download resolves explicit quotations back to their speakers. It never guesses identity from content. The transcript is a fictional example.
+[Match voices](https://lostintangent.github.io/shearwater/#match) gives you six short comparisons without names or speaker colors. Match one sentence to a different reply. The three choices always use identical wording. The score separates the original drawings from the stronger set, **Distinct**, now selected in the specimen. Each setting gets three trials, so this is a personal comparison. Nothing gets sent or saved.
+
+Shearwater Text includes Tide, Keel and Quill as [OpenType stylistic sets](TRY-ME.md#speaker-voices). Distinct gives Tide a forward pen stroke, Keel clipped corners and Quill high-contrast serifs. Every voice has separate bold, italic and bold italic drawings. Original keeps the quieter 0.3 shapes. The [web helper](proof/voices.js) in the download resolves explicit quotations back to their speakers. It never guesses identity from content. The transcript is a fictional example.
 
 The [reading sample](https://lostintangent.github.io/shearwater/#read) compares summary and evidence in Shearwater, system fonts and [Recursive](https://www.recursive.design/).
 
 | Family | Use | Starting size |
 | --- | --- | --- |
 | **Text** | Paragraphs and headings. Each character keeps its width through bold and italic. | 16–17 px |
-| **Mono** | Inline commands, logs and terminals. Shares its lowercase height and baseline with Text. | Same size as Text inline, or 13 px for an 8 px cell |
+| **Mono** | Inline commands, logs and terminals. Shares its lowercase height and baseline with neutral Text. | Same size as Text inline, or 13 px for an 8 px cell |
 | **Micro** | Narrow terminal panes. Reinforced stems, a 7 px cell and the lowercase height of Mono at 13 px. | 12 px |
 
 Each family has four styles with 421 mapped code points per style. [Review](https://lostintangent.github.io/shearwater/#review) shows optional OpenType features for inspecting hexadecimal IDs and whitespace. These need client support. No redistribution license has been selected for the original fonts and artwork.
@@ -48,11 +50,11 @@ python3 -m venv .venv
 .venv/bin/python tests/sheet.py
 ```
 
-The coordinate drawings in `sources/letters.py`, `sources/text.py`, `sources/voices.py` and `sources/repertoire.py` feed the TrueType and WOFF2 builds. The Micro cut reinforces stems and uses 1,536 units per em so 12 pt advances are exactly representable on the Mac. The archive contains the TTFs, WOFF2s, web CSS, mark and setup notes. Rebuilding the mark extracts the actual Bold s.
+The coordinate drawings in `sources/letters.py`, `sources/text.py`, `sources/voices.py`, `sources/distinct.py` and `sources/repertoire.py` feed the TrueType and WOFF2 builds. The Micro cut reinforces stems and uses 1,536 units per em so 12 pt advances are exactly representable on the Mac. The archive contains the TTFs, WOFF2s, web CSS, mark and setup notes. Rebuilding the mark extracts the actual Bold s.
 
 ## Native checks
 
-Run `swift tests/native.swift` on macOS. Fonts register for the process only. The test checks all three family names, traits and widths at eight sizes for the terminal families. It also checks the three voices, word openings, and stable text advances.
+Run `swift tests/native.swift` on macOS. Fonts register for the process only. The test checks all three family names, traits and widths at eight sizes for the terminal families. It also checks both settings for all three voices, word openings, and stable text advances.
 
 Run `bash tests/metal.sh` on macOS 27 with a Metal device and the Swift 6.4 command line tools. The script fetches a tagged Thrush source archive into `build/metal` and links the offscreen test against its debug products. The rows report workload, family, point size, display scale, advance, baseline, first-frame uploads, glyph RGBA bytes and padded staging bytes. Repeat frames must give identical pixels and zero additional glyph uploads. The editor proofs go into `build/`.
 

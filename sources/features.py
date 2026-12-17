@@ -1,7 +1,8 @@
 """Optional reading aids for shaped text. Normal cell rendering uses neither."""
 
-from string import hexdigits, ascii_letters
 import unicodedata as ud
+from string import ascii_letters, hexdigits
+
 from ink import box, stroke, union
 from letters import draw
 
@@ -75,7 +76,9 @@ def speaker_sets(paths, base, bold, italic, name):
         drawn = text_draw(bold, italic, voice)
         rules.append(f'feature {tag} {{ featureNames {{ name "{voice}"; }};')
         for c, original in base.items():
-            if not c.isalpha() or list(original) == list(drawn[c]):
+            if not c.isalpha() or (
+                not voice.endswith(" Distinct") and list(original) == list(drawn[c])
+            ):
                 continue
             source = name(c)
             target = source + "." + tag

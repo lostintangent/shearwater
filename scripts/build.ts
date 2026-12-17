@@ -38,4 +38,21 @@ for (const family of ["Text", "Mono", "Micro"]) {
 for (const [dest, src] of entries) {
   if (!(await Bun.write(outdir + "/" + dest, Bun.file(src)))) throw Error("Empty asset " + src)
 }
+// A reader returning from an older specimen may still have the previous
+// font cached. Version both the preload and the CSS request identically.
+async function versionLinks(file: string, paths: string[]) {
+  const target = outdir + "/" + file
+  let text = await Bun.file(target).text()
+  for (const path of paths) {
+    if (!text.includes(path)) continue
+    const bytes = await Bun.file(outdir + "/" + path).bytes()
+    const hash = new Bun.CryptoHasher("sha256").update(bytes).digest("hex").slice(0, 12)
+    text = text.replaceAll(path, path + "?v=" + hash)
+  }
+  await Bun.write(target, text)
+}
+const fonts = entries.map(([path]) => path).filter((path) => path.startsWith("fonts/"))
+await versionLinks("style.css", fonts)
+await versionLinks("app.js", ["notes.html"])
+await versionLinks("index.html", [...fonts, "style.css", "app.js"])
 console.log(`Built ${build.outputs.length + entries.length} files in ${outdir}`)

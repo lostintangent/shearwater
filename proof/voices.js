@@ -1,13 +1,13 @@
 // Public helper for Shearwater Text. This module has no DOM dependency.
 // Choose a slot from the participant ID in the host, never from the text.
 const tags = new Map([
-  ["tide", "ss04"],
-  ["keel", "ss05"],
-  ["quill", "ss06"],
+  ["tide", { full: "ss04", distinct: "ss08" }],
+  ["keel", { full: "ss05", distinct: "ss09" }],
+  ["quill", { full: "ss06", distinct: "ss10" }],
 ])
 
 export function voiceSettings(voice, mode = "full") {
-  const tag = tags.get(voice)
+  const tag = tags.get(voice)?.[mode === "distinct" ? "distinct" : "full"]
   if (!tag || mode === "off") return "normal"
   return mode === "initials" ? `"${tag}" 1, "ss07" 1` : `"${tag}" 1`
 }

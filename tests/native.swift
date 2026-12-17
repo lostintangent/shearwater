@@ -92,7 +92,7 @@ for style in styles {
     }
     let (plain,base) = shape([])
     var signatures = Set<[CGGlyph]>()
-    for tag in ["ss04","ss05","ss06"] {
+    for tag in ["ss04","ss05","ss06","ss08","ss09","ss10"] {
         let (full,w) = shape([tag])
         let (starts,u) = shape([tag,"ss07"])
         precondition(full.count == plain.count && starts.count == plain.count)
@@ -103,6 +103,6 @@ for style in styles {
         }
         signatures.insert(full)
     }
-    precondition(signatures.count == 3)
-    print("Three voices, full and initials", style, base)
+    precondition(signatures.count == 6)
+    print("Three voices, both settings, full and initials", style, base)
 }

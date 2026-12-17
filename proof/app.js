@@ -302,6 +302,17 @@ buttons("kind", (v) => {
   $("rounds").textContent = outcomes ? "16" : "12"
 })
 function restorePage() {
+  if (location.hash === "#match") {
+    // Let the browser finish fragment navigation before moving focus.
+    if (document.readyState !== "complete") {
+      window.addEventListener("load", () => requestAnimationFrame(restorePage), { once: true })
+      return
+    }
+    document.querySelector("[data-page=voices]").click()
+    $("tabs").scrollIntoView()
+    $("matchVoices").click()
+    return
+  }
   const choice = all("[data-page]").find((b) => b.dataset.page === location.hash.slice(1))
   if (choice) choice.click()
 }

@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test"
 import { resolveTranscript, voiceSettings } from "../proof/voices.js"
 
+import { rounds } from "../proof/match.js"
+
 const quote = (id, part, start, text) => ({ text, quote: { id, part, start } })
 const first = { id: 1, author: "owa", parts: ["I found 36 missing photos.", { text: "gallery/" }] }
 const second = { id: 2, author: "bea", parts: ["Owa reported ", quote(1, 0, 8, "36 missing photos")] }
@@ -52,4 +54,29 @@ test("unknown speakers and disabled voices always use neutral text", () => {
   expect(voiceSettings("unknown")).toBe("normal")
   expect(voiceSettings("tide", "initials")).toBe('"ss04" 1, "ss07" 1')
   expect(voiceSettings("quill")).toBe('"ss06" 1')
+})
+
+test("the original helper defaults remain stable and stronger voices are opt-in", () => {
+  expect(voiceSettings("tide", "distinct")).toBe('"ss08" 1')
+  expect(voiceSettings("keel", "distinct")).toBe('"ss09" 1')
+  expect(voiceSettings("quill", "distinct")).toBe('"ss10" 1')
+  expect(voiceSettings("unknown", "distinct")).toBe("normal")
+  expect(voiceSettings("keel")).toBe('"ss05" 1')
+})
+test("each voice appears once per setting, with fresh text and three choices", () => {
+  const speakers = ["keel", "quill", "tide"]
+  for (let i = 0; i < 10; i++) {
+    const trials = rounds()
+    expect(trials).toHaveLength(6)
+    expect(new Set(trials.flatMap((t) => t.words)).size).toBe(12)
+    for (const mode of ["full", "distinct"]) {
+      expect(
+        trials
+          .filter((t) => t.mode === mode)
+          .map((t) => t.voice)
+          .sort(),
+      ).toEqual(speakers)
+    }
+    for (const { options } of trials) expect([...options].sort()).toEqual(speakers)
+  }
 })

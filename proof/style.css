@@ -1743,10 +1743,6 @@ footer a:hover {
 #repeat:focus-visible {
   outline: 2px solid var(--green);
 }
-.voiceLine {
-  font-size: calc(var(--voice-px) * 1.38);
-  line-height: 1.32;
-}
 @media (max-width: 1050px) {
   #thread,
   #handoff,
@@ -1836,4 +1832,86 @@ footer a:hover {
 }
 #sourceWords [data-speaker] mark {
   font-feature-settings: inherit;
+}
+
+#matchVoices {
+  margin: 0;
+  font-size: 14px;
+  min-height: 28px;
+}
+#conversation .foot {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#voiceMatch {
+  max-width: 570px;
+}
+#matchContent {
+  padding: 26px 6% 32px;
+}
+#matchStep {
+  font: 13px var(--type);
+  letter-spacing: normal;
+  outline: none;
+}
+#matchContent h2 {
+  font-size: clamp(23px, 4vw, 28px);
+}
+#matchPrompt {
+  padding-block: 20px;
+  margin: 0 0 18px;
+  border-bottom: 1px solid var(--line);
+}
+#replies {
+  display: grid;
+  gap: 10px;
+}
+#replies button {
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 10px;
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 16px;
+}
+#replies button:hover,
+#replies button:focus-visible {
+  border-color: var(--green);
+  background: var(--faded);
+}
+#replies button > :first-child {
+  color: var(--soft);
+  font: 14px var(--type);
+}
+#replies .spoken {
+  margin: 0;
+}
+.matchNote {
+  font-size: 14px;
+  margin-top: 20px;
+}
+.scoreRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+}
+.scoreRow strong {
+  font: 700 23px var(--type);
+}
+@media (max-width: 550px) {
+  #conversation .foot {
+    gap: 6px;
+  }
+  #matchContent {
+    padding-block: 18px 22px;
+  }
+  #replies button {
+    padding: 11px 12px;
+    gap: 10px;
+  }
 }

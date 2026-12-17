@@ -1,12 +1,20 @@
 """Speaker drawings use the same origin, skeleton and metrics as Text.
 
-The three sets vary construction and stroke endings, never weight or slant.
+The original sets vary construction and stroke endings. See distinct.py for
+the stronger versions.
 Draw them before building accented letters so a voice travels through accents.
 """
 
-from ink import box, clip, cut, dot, oval, path, stroke, union
+from ink import box, cut, dot, oval, path, stroke, union
 
-VOICES = {"ss04": "Tide", "ss05": "Keel", "ss06": "Quill"}
+VOICES = {
+    "ss04": "Tide",
+    "ss05": "Keel",
+    "ss06": "Quill",
+    "ss08": "Tide Distinct",
+    "ss09": "Keel Distinct",
+    "ss10": "Quill Distinct",
+}
 
 
 def voice_draw(g, voice, bold, italic):

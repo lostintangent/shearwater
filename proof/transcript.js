@@ -1,10 +1,38 @@
 import { voiceSettings, resolveTranscript } from "./voices.js"
+import { setupMatch } from "./match.js"
 
 const $ = (id) => document.getElementById(id)
 const people = new Map([
-  ["mira", { name: "Mira", role: "Storage", voice: "tide", note: "Round bowls and a tilted e" }],
-  ["owen", { name: "Owen", role: "Testing", voice: "keel", note: "Flat shoulders and a square o" }],
-  ["lea", { name: "Lea", role: "Release", voice: "quill", note: "Short serifs and a looped g" }],
+  [
+    "mira",
+    {
+      name: "Mira",
+      role: "Storage",
+      voice: "tide",
+      note: "Round bowls and a tilted e",
+      distinct: "A forward lean and a looped l",
+    },
+  ],
+  [
+    "owen",
+    {
+      name: "Owen",
+      role: "Testing",
+      voice: "keel",
+      note: "Flat shoulders and a square o",
+      distinct: "Straight sides and clipped corners",
+    },
+  ],
+  [
+    "lea",
+    {
+      name: "Lea",
+      role: "Release",
+      voice: "quill",
+      note: "Short serifs and a looped g",
+      distinct: "Long stems and broad serifs",
+    },
+  ],
 ])
 
 // The source range, including its exact text, comes from a selection.
@@ -52,7 +80,7 @@ const data = resolveTranscript([
 ])
 const byId = new Map(data.map((t) => [t.id, t]))
 let focus = "all",
-  mode = "full",
+  mode = "distinct",
   display = "thread"
 function make(tag, cls, text) {
   const el = document.createElement(tag)
@@ -136,11 +164,21 @@ function renderVoices() {
     mode === "off"
       ? "Everyone uses the same letterforms."
       : selected
-        ? selected.name + " · " + voice[0].toUpperCase() + voice.slice(1) + " · " + selected.note
+        ? selected.name +
+          " · " +
+          voice[0].toUpperCase() +
+          voice.slice(1) +
+          " · " +
+          (mode === "distinct" ? selected.distinct : selected.note)
         : mode === "initials"
           ? "Only word openings carry the voice."
-          : "Each speaker keeps their own letterforms."
+          : mode === "distinct"
+            ? "A pen stroke, square corners and book serifs."
+            : "The original voices differ in just a few strokes."
   for (const b of document.querySelectorAll("[data-person]")) {
+    const signature = b.querySelector(".signature")
+    if (signature)
+      signature.style.fontFeatureSettings = voiceSettings(people.get(b.dataset.person).voice, mode)
     b.setAttribute("aria-pressed", b.dataset.person === focus && mode !== "off")
   }
   for (const b of document.querySelectorAll("[data-density]"))
@@ -166,7 +204,6 @@ export function transcript(buttons) {
     const voice = who.voice[0].toUpperCase() + who.voice.slice(1)
     b.append(make("span", "", who.name))
     const sample = make("span", "signature", "ag")
-    sample.style.fontFeatureSettings = voiceSettings(who.voice)
     sample.setAttribute("aria-hidden", "true")
     b.prepend(sample)
     b.setAttribute("aria-label", "Follow " + who.name + " in " + voice)
@@ -199,7 +236,7 @@ export function transcript(buttons) {
   })
   buttons("person", (id) => {
     focus = id
-    if (mode === "off") mode = "full"
+    if (mode === "off") mode = "distinct"
     renderVoices()
   })
   buttons("density", (v) => {
@@ -218,5 +255,6 @@ export function transcript(buttons) {
     $("voicePx").style.setProperty("--fill", ((px - 14) / 10) * 100 + "%")
   }
   $("voicePx").oninput()
+  setupMatch()
   renderVoices()
 }

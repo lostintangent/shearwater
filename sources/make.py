@@ -1,13 +1,14 @@
-from features import alternates, speaker_sets
-from repertoire import expand
 import unicodedata as ud
 from pathlib import Path
+
+from features import alternates, speaker_sets
 from fontTools import agl
-from fontTools.fontBuilder import FontBuilder
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.fontBuilder import FontBuilder
+from ink import box, cut, glyph
 from letters import draw
+from repertoire import expand
 from text import advance, text_draw
-from ink import glyph, box, cut
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
@@ -15,7 +16,7 @@ FAMILY = "Shearwater Mono"
 
 
 def name(c):
-    return agl.UV2AGL.get(ord(c), "uni%04X" % ord(c))
+    return agl.UV2AGL.get(ord(c), f"uni{ord(c):04X}")
 
 
 def build(bold, italic, micro=False, text=False):
@@ -85,16 +86,16 @@ def build(bold, italic, micro=False, text=False):
         caretSlopeRun=159 if italic else 0,
     )
     f.setupNameTable(
-        dict(
-            familyName=family,
-            styleName=style,
-            uniqueFontIdentifier=f"0.300;SHRW;{ps}",
-            fullName=family + " " + style,
-            psName=ps,
-            version="Version 0.300",
-            designer="Shearwater",
-            description="A type family for reading technical reports, conversations and terminal output.",
-        )
+        {
+            "familyName": family,
+            "styleName": style,
+            "uniqueFontIdentifier": f"0.400;SHRW;{ps}",
+            "fullName": family + " " + style,
+            "psName": ps,
+            "version": "Version 0.400",
+            "designer": "Shearwater",
+            "description": "A type family for reading technical reports, conversations and terminal output.",
+        }
     )
     flags = 32 * bold + italic
     f.setupOS2(
@@ -126,7 +127,7 @@ def build(bold, italic, micro=False, text=False):
         created=3880310400,
         modified=3880310400,
         macStyle=bold + 2 * italic,
-        fontRevision=0.3,
+        fontRevision=0.4,
     )
     if features:
         addOpenTypeFeaturesFromString(f.font, features)

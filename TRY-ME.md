@@ -1,4 +1,4 @@
-# Shearwater · 0.3
+# Shearwater · 0.4
 
 A family for reading team conversations, Markdown documents and terminal output. No redistribution license has been selected.
 
@@ -20,13 +20,21 @@ With Mono or Micro in a text client, request `font-feature-settings: "ss02" 1` o
 
 ## Speaker voices
 
-Shearwater Text includes three named OpenType stylistic sets across all four styles. Apply one per speaker using your app’s typography panel or the CSS below. The styles are drawn into the fonts. The app assigns them to messages.
+Each Shearwater Text style has three voices. Use one OpenType stylistic set per speaker. Each voice changes the drawings inside the letters’ original widths. [Try matching replies](https://lostintangent.github.io/shearwater/#match) to compare them at chat size.
+
+| Voice | Original | Distinct |
+| --- | --- | --- |
+| Tide | `ss04` · round bowls | `ss08` · flowing strokes with a forward lean |
+| Keel | `ss05` · a square o | `ss09` · straight sides with clipped corners |
+| Quill | `ss06` · short serifs | `ss10` · broad serifs with a smaller lowercase body |
+
+The specimen starts with Distinct. The CSS below uses those forms. For compatibility, calling `voiceSettings(voice)` still gives the original drawings. Pass `"distinct"`, `"initials"` or `"off"` as the second argument to switch. Initials uses the original sets on word openings.
 
 ```css
 .message { font-family: "Shearwater Text", system-ui, sans-serif; }
-.tide { font-feature-settings: "ss04"; }
-.keel { font-feature-settings: "ss05"; }
-.quill { font-feature-settings: "ss06"; }
+.tide { font-feature-settings: "ss08"; }
+.keel { font-feature-settings: "ss09"; }
+.quill { font-feature-settings: "ss10"; }
 .quiet-keel { font-feature-settings: "ss05", "ss07"; }
 .literal { font-family: "Shearwater Mono", monospace; font-feature-settings: normal; }
 ```
@@ -53,7 +61,7 @@ const excerpt = turns[1].runs[1]
 const span = document.createElement("span")
 span.textContent = excerpt.text
 span.style.fontFamily = '"Shearwater Text", system-ui'
-span.style.fontFeatureSettings = voiceSettings(voices.get(excerpt.speaker))
+span.style.fontFeatureSettings = voiceSettings(voices.get(excerpt.speaker), "distinct")
 ```
 
 Each string is the current author’s prose. A `{ text }` object is an unvoiced literal. References use a zero-based part index and UTF-16 offset within that part. Keep each quotation within one source part. A returned `chain` lists source ranges from the nearest to the earliest. The [specimen](https://github.com/lostintangent/shearwater/blob/main/proof/transcript.js) shows how to display those ranges and the surrounding context. Recompute after updates to the authorized history. Missing sources, mismatches and cuts through a grapheme fall back to unvoiced text. The helper uses `Intl.Segmenter` to check partial ranges.

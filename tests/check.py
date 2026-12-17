@@ -3,8 +3,9 @@
 import io
 import unicodedata as ud
 from pathlib import Path
-from fontTools.ttLib import TTFont
+
 import uharfbuzz as hb
+from fontTools.ttLib import TTFont
 
 files = sorted(p for p in Path("dist").iterdir() if p.suffix in (".ttf", ".woff2"))
 assert len(files) == 24
@@ -18,7 +19,7 @@ for file in files:
     assert cmap == reference and len(cmap) == 421
     assert set(range(32, 127)) | (set(range(160, 384)) - {173}) <= set(cmap)
     prose = "Text" in file.stem
-    assert len(tt.getGlyphOrder()) == (760 if prose else 600)
+    assert len(tt.getGlyphOrder()) == (1504 if prose else 600)
     assert tt["post"].isFixedPitch == int(not prose)
     assert tt["OS/2"].panose.bProportion == (3 if prose else 9)
     if prose:
@@ -53,6 +54,9 @@ for file in files:
             g.yMin,
             g.yMax,
         )
+        if n.endswith((".ss08", ".ss09", ".ss10")):
+            # Keep the new entry and exit strokes clear of adjacent letters.
+            assert g.xMin >= 20 and g.xMax <= adv - 20, (file, n)
         extra = 9 if prose and n not in marks else 0
         assert (-cell if n in marks else -extra) <= g.xMin < g.xMax <= adv + extra, (
             file,
@@ -66,7 +70,7 @@ for file in files:
     tt.save(sfnt)
     font = hb.Font(hb.Face(sfnt.getvalue()))
 
-    def shape(s, **features):
+    def shape(s, *, font=font, tt=tt, cmap=cmap, file=file, **features):
         b = hb.Buffer()
         b.add_str(s)
         b.guess_segment_properties()
@@ -95,7 +99,7 @@ for file in files:
         for name in tt.getGlyphOrder():
             if ".ss" in name:
                 assert widths[name] == widths[name.split(".ss")[0]]
-        for tag in ("ss04", "ss05", "ss06"):
+        for tag in ("ss04", "ss05", "ss06", "ss08", "ss09", "ss10"):
             all_letters = "".join(chr(cp) for cp in sorted(cmap) if chr(cp).isalpha())
             for text in (
                 "new original role",
@@ -121,10 +125,10 @@ for file in files:
             len(
                 {
                     tuple(shape("original", **{tag: True}))
-                    for tag in ("ss04", "ss05", "ss06")
+                    for tag in ("ss04", "ss05", "ss06", "ss08", "ss09", "ss10")
                 }
             )
-            == 3
+            == 6
         )
         print(file.name, "ok")
         continue
