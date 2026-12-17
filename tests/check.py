@@ -18,7 +18,7 @@ for file in files:
     assert cmap == reference and len(cmap) == 421
     assert set(range(32, 127)) | (set(range(160, 384)) - {173}) <= set(cmap)
     prose = "Text" in file.stem
-    assert len(tt.getGlyphOrder()) == (422 if prose else 600)
+    assert len(tt.getGlyphOrder()) == (760 if prose else 600)
     assert tt["post"].isFixedPitch == int(not prose)
     assert tt["OS/2"].panose.bProportion == (3 if prose else 9)
     if prose:
@@ -91,6 +91,41 @@ for file in files:
         if ud.normalize("NFD", chr(cp)) != chr(cp):
             assert shape(ud.normalize("NFD", chr(cp))) == shape(chr(cp)), (file, cp)
     if prose:
+        # Every alternate keeps its own source width, including accents.
+        for name in tt.getGlyphOrder():
+            if ".ss" in name:
+                assert widths[name] == widths[name.split(".ss")[0]]
+        for tag in ("ss04", "ss05", "ss06"):
+            all_letters = "".join(chr(cp) for cp in sorted(cmap) if chr(cp).isalpha())
+            for text in (
+                "new original role",
+                "étage. árbol! café",
+                "a\u0301 b o-O",
+                all_letters,
+            ):
+                text = ud.normalize("NFC", text)
+                base = shape(text)
+                assert len(base) == len(text)
+                full = [n + "." + tag if n + "." + tag in widths else n for n in base]
+                assert shape(text, **{tag: True}) == full
+                quiet = [
+                    n if i == 0 or not text[i - 1].isalpha() else base[i]
+                    for i, n in enumerate(full)
+                ]
+                assert shape(text, **{tag: True, "ss07": True}) == quiet
+            assert shape("0123456789 !=[] → ⌘", **{tag: True}) == shape(
+                "0123456789 !=[] → ⌘"
+            )
+            assert shape("e\u0301", **{tag: True}) == shape("é", **{tag: True})
+        assert (
+            len(
+                {
+                    tuple(shape("original", **{tag: True}))
+                    for tag in ("ss04", "ss05", "ss06")
+                }
+            )
+            == 3
+        )
         print(file.name, "ok")
         continue
     assert shape("a b\u00a0c", ss01=True) == [

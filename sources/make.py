@@ -1,4 +1,4 @@
-from features import alternates
+from features import alternates, speaker_sets
 from repertoire import expand
 import unicodedata as ud
 from pathlib import Path
@@ -28,7 +28,14 @@ def build(bold, italic, micro=False, text=False):
     chars = {ord(c): name(c) for c in g}
     paths = {".notdef": cut(box(85, 0, 515, 675), box(145, 60, 455, 615))}
     paths.update({name(c): p for c, p in g.items()})
-    features = alternates(paths, g, bold, italic, name, advance if text else None)
+    variants = {}
+    extra = ""
+    if text:
+        variants, extra = speaker_sets(paths, g, bold, italic, name)
+    features = (
+        alternates(paths, g, bold, italic, name, advance if text else None, variants)
+        + extra
+    )
     combining = {name(c) for c in g if ud.combining(c)}
     if micro:
         # At 12 pt keep the full seven-pixel x-height while tightening the grid.
@@ -58,6 +65,9 @@ def build(bold, italic, micro=False, text=False):
     f.setupCharacterMap(chars)
     f.setupGlyf({c: glyph(p) for c, p in paths.items()})
     widths = {name(c): advance(c) for c in g} if text else {}
+    for base, alternatives in variants.items():
+        for alternate in alternatives:
+            widths[alternate] = widths[base]
     f.setupHorizontalMetrics(
         {
             c: (
@@ -78,10 +88,10 @@ def build(bold, italic, micro=False, text=False):
         dict(
             familyName=family,
             styleName=style,
-            uniqueFontIdentifier=f"0.200;SHRW;{ps}",
+            uniqueFontIdentifier=f"0.300;SHRW;{ps}",
             fullName=family + " " + style,
             psName=ps,
-            version="Version 0.200",
+            version="Version 0.300",
             designer="Shearwater",
             description="A type family for reading technical reports, conversations and terminal output.",
         )
@@ -116,7 +126,7 @@ def build(bold, italic, micro=False, text=False):
         created=3880310400,
         modified=3880310400,
         macStyle=bold + 2 * italic,
-        fontRevision=0.2,
+        fontRevision=0.3,
     )
     if features:
         addOpenTypeFeaturesFromString(f.font, features)

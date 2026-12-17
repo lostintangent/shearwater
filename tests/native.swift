@@ -66,3 +66,43 @@ for (index, style) in styles.enumerated() {
 }
 precondition(lengths.allSatisfy { abs($0 - lengths[0]) < 0.001 })
 print("Text widths in points at 16 pt", lengths)
+
+// Requested OpenType features must produce real glyph changes in Core Text.
+// Use a fresh descriptor for each set so no traits leak between runs.
+for style in styles {
+    func shape(_ tags:[String]) -> ([CGGlyph], Double) {
+        let settings = tags.map { tag in
+            [kCTFontOpenTypeFeatureTag: tag, kCTFontOpenTypeFeatureValue: 1] as [CFString:Any]
+        }
+        let descriptor = CTFontDescriptorCreateWithAttributes([
+            kCTFontNameAttribute:"ShearwaterText-" + style,
+            kCTFontFeatureSettingsAttribute:settings
+        ] as CFDictionary)
+        let f = CTFontCreateWithFontDescriptor(descriptor, 17, nil)
+        precondition(CTFontCopyPostScriptName(f) as String == "ShearwaterText-" + style)
+        let label = NSAttributedString(string:"one green room", attributes:[.font:f])
+        let line = CTLineCreateWithAttributedString(label)
+        var glyphs = [CGGlyph]()
+        for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+            var buffer = [CGGlyph](repeating:0,count:CTRunGetGlyphCount(run))
+            CTRunGetGlyphs(run, CFRangeMake(0,0), &buffer)
+            glyphs.append(contentsOf:buffer)
+        }
+        return (glyphs,CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+    let (plain,base) = shape([])
+    var signatures = Set<[CGGlyph]>()
+    for tag in ["ss04","ss05","ss06"] {
+        let (full,w) = shape([tag])
+        let (starts,u) = shape([tag,"ss07"])
+        precondition(full.count == plain.count && starts.count == plain.count)
+        precondition(abs(w-base) < 0.001 && abs(u-base) < 0.001)
+        precondition(full != starts && starts != plain)
+        for i in plain.indices {
+            precondition(starts[i] == ([0,4,10].contains(i) ? full[i] : plain[i]), "Wrong initial in \(style) \(tag) at \(i)")
+        }
+        signatures.insert(full)
+    }
+    precondition(signatures.count == 3)
+    print("Three voices, full and initials", style, base)
+}

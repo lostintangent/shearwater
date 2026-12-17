@@ -1,3 +1,4 @@
+import { transcript } from "./transcript.js"
 import { reader, measure, conditions, reports, showReport, reviewMistakes } from "./reading.js"
 const $ = (id) => document.getElementById(id)
 const all = (s) => Array.from(document.querySelectorAll(s))
@@ -117,6 +118,7 @@ $("reset").onclick = () => {
   if ($("guides").hidden) $("toggle").click()
   setSize()
 }
+transcript(buttons)
 reader(buttons, range)
 buttons("page", async (v) => {
   if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v)
@@ -414,6 +416,7 @@ document.addEventListener("keydown", (e) => {
     e.altKey ||
     e.repeat ||
     $("journal").open ||
+    $("sourceDialog").open ||
     e.target.tagName === "INPUT"
   )
     return

@@ -29,7 +29,8 @@ with ZipFile(OUT / "Shearwater.zip", "w") as z:
         add("Desktop/" + desktop.name, desktop.read_bytes())
         add("Web/" + f.name, f.read_bytes())
     add("Web/Shearwater.css", css)
+    add("Web/voices.js", (ROOT / "proof/voices.js").read_bytes())
     add("Read me.md", (ROOT / "TRY-ME.md").read_bytes())
     add("Shearwater.svg", (ROOT / "proof/Shearwater.svg").read_bytes())
 with ZipFile(OUT / "Shearwater.zip") as z:
-    assert z.testzip() is None and len(z.namelist()) == 27
+    assert z.testzip() is None and len(z.namelist()) == 28

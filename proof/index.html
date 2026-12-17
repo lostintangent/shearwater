@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Shearwater · Type for reading agent output</title>
+    <title>Shearwater · Type for team conversations</title>
     <meta
       name="description"
-      content="Read a chat reply, check a Markdown report and follow a terminal log. Try Shearwater Text, Mono and Micro side by side with your system fonts."
+      content="Give teammates distinct voices in one typeface and follow their words into a handoff. Try Shearwater Text, Mono and Micro."
     />
     <link rel="preload" href="fonts/ShearwaterText-Regular.woff2" as="font" crossorigin />
     <link rel="icon" href="Shearwater.svg" type="image/svg+xml" />
@@ -127,8 +127,11 @@
           </div>
         </div>
       </section>
-      <div id="tabs" role="group" aria-label="Experiments">
-        <button data-page="read" aria-pressed="true">
+      <div id="tabs" role="group" aria-label="Specimens">
+        <button data-page="voices" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 9v6M16.5 3v18M21 9v6" /></svg>Voices
+        </button>
+        <button data-page="read">
           <svg><use href="#ic-read" /></svg>Reading
         </button>
         <button data-page="review">
@@ -144,7 +147,59 @@
           <svg><use href="#ic-clock" /></svg>Test
         </button>
       </div>
-      <section id="read" class="page">
+      <section id="voices" class="page">
+        <div class="panel" id="conversation">
+          <div class="bar">
+            <div class="group" aria-label="Conversation view">
+              <button data-view="thread" aria-pressed="true">Thread</button>
+              <button data-view="handoff">Handoff</button>
+              <button data-view="sideBySide">Same words</button>
+            </div>
+            <span id="channelLabel"># recovery</span>
+          </div>
+          <div id="thread" aria-label="Sample team conversation"></div>
+          <div id="handoff" hidden></div>
+          <div id="sideBySide" hidden>
+            <div class="repeatField">
+              <input
+                type="text"
+                id="repeat"
+                aria-label="Compare a sentence"
+                value="The gallery is still empty."
+                placeholder="The gallery is still empty."
+                maxlength="140"
+                spellcheck="false"
+              />
+              <button class="icon" id="defaultLine" aria-label="Restore sentence">
+                <svg><use href="#ic-rotate" /></svg>
+              </button>
+            </div>
+            <div id="lineList"></div>
+          </div>
+          <div class="foot"><span id="threadHint">Open an underlined quote to see the original.</span></div>
+        </div>
+        <div class="aside" id="voicePanel">
+          <span class="eyebrow">Shearwater Text</span>
+          <h2>Who said it?</h2>
+          <p>
+            Follow one teammate’s words, even when somebody else quotes them. Watch the letterforms change
+            while every word stays in place.
+          </p>
+          <div id="speakers" role="group" aria-label="Follow a speaker">
+            <button data-person="all" aria-pressed="true">All</button>
+          </div>
+          <p id="voiceSummary" aria-live="polite"></p>
+          <div class="group" id="density" aria-label="Where to show each voice">
+            <button data-density="off">Off</button><button data-density="initials">Word starts</button
+            ><button data-density="full" aria-pressed="true">Full voice</button>
+          </div>
+          <label id="voiceScale"
+            >Text size <output id="voiceSize">18 px</output
+            ><input type="range" id="voicePx" min="14" max="24" value="18" aria-label="Conversation size"
+          /></label>
+        </div>
+      </section>
+      <section id="read" class="page" hidden>
         <div class="panel" id="reader">
           <div class="bar">
             <div class="group" aria-label="Reading sample">
@@ -433,7 +488,7 @@ production   v2.4.0   live</samp></pre>
         </div>
       </section>
       <footer>
-        <span>Shearwater &nbsp; v0.2 &nbsp; / &nbsp; Evaluation build</span
+        <span>Shearwater &nbsp; v0.3 &nbsp; / &nbsp; Text · Mono · Micro</span
         ><span
           ><a href="https://github.com/lostintangent/shearwater">GitHub</a> &nbsp; / &nbsp;
           <a href="recursive-license.txt">Recursive license</a> &nbsp; / &nbsp;
@@ -441,6 +496,18 @@ production   v2.4.0   live</samp></pre>
         >
       </footer>
     </main>
+    <dialog id="sourceDialog" aria-labelledby="origin">
+      <div class="dialogbar">
+        <b id="origin">Source</b
+        ><button class="icon" id="closeSource" aria-label="Close original">
+          <svg><use href="#ic-close" /></svg>
+        </button>
+      </div>
+      <div id="sourceChain">
+        <div id="sourcePath"></div>
+        <div id="sourceWords"></div>
+      </div>
+    </dialog>
     <dialog id="journal">
       <div class="dialogbar">
         <b>Design notes</b

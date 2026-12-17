@@ -47,6 +47,7 @@ async (page) => {
   await click("#toggle")
   await click("#reset")
   assert((await page.inputValue("#headline")) === "Shearwater", "reset")
+  await tab("read")
   const compare = {}
   for (const doc of ["chat", "report"]) {
     await click("[data-doc=" + doc + "]")

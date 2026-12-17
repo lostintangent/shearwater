@@ -6,7 +6,7 @@ from ink import box, stroke, union
 from letters import draw
 
 
-def alternates(paths, g, bold, italic, name, advance=None):
+def alternates(paths, g, bold, italic, name, advance, variants):
     feature = ["languagesystem DFLT dflt; languagesystem latn dflt;"]
     for i, m in enumerate(c for c in g if ud.combining(c)):
         feature.append(
@@ -25,7 +25,8 @@ def alternates(paths, g, bold, italic, name, advance=None):
             center = advance(c) // 2 if advance else 300
             if italic and y:
                 center += 51
-            feature.append(f"pos base {name(c)} <anchor {center} {y}> mark @m{i};")
+            for form in [name(c), *variants.get(name(c), [])]:
+                feature.append(f"pos base {form} <anchor {center} {y}> mark @m{i};")
     feature.append("} mark;")
     if advance:
         return "\n".join(feature)
@@ -60,3 +61,38 @@ feature ss03 {{
         feature.append(f"sub @p{n} @hex' lookup to{(n + 1) % 8};")
     feature.append("sub @hex' lookup to0; } ss02;")
     return "\n".join(feature)
+
+
+def speaker_sets(paths, base, bold, italic, name):
+    """GSUB operates on glyphs, never on the original message or identity."""
+    from text import text_draw
+    from voices import VOICES
+
+    variants = {}
+    rules = []
+    letters = [name(c) for c in base if ud.category(c).startswith("L")]
+    for tag, voice in VOICES.items():
+        drawn = text_draw(bold, italic, voice)
+        rules.append(f'feature {tag} {{ featureNames {{ name "{voice}"; }};')
+        for c, original in base.items():
+            if not c.isalpha() or list(original) == list(drawn[c]):
+                continue
+            source = name(c)
+            target = source + "." + tag
+            variants.setdefault(source, []).append(target)
+            paths[target] = drawn[c]
+            letters.append(target)
+            rules.append(f"sub {source} by {target};")
+        rules.append(f"}} {tag};")
+    # After the full voice has been applied, restore a letter when preceded
+    # by another letter, whether that one is already restored or still voiced.
+    # The first letter of each uninterrupted run retains the speaker's form.
+    rules.append("@letters = [" + " ".join(letters) + "];")
+    rules.append('feature ss07 { featureNames { name "Voice on initials only"; };')
+    rules.append("lookupflag IgnoreMarks;")
+    for tag in VOICES:
+        src = [n for n, group in variants.items() if n + "." + tag in group]
+        voiced = " ".join(n + "." + tag for n in src)
+        rules.append(f"sub @letters [{voiced}]' by [{' '.join(src)}];")
+    rules.append("} ss07;")
+    return variants, "\n" + "\n".join(rules)

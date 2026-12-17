@@ -1,0 +1,118 @@
+async (page) => {
+  const assert = (condition, why) => {
+    if (!condition) throw Error(why)
+  }
+  const issues = []
+  page.on("pageerror", (e) => issues.push(e.message))
+  page.on("response", (res) => {
+    if (res.status() >= 400) issues.push(res.url())
+  })
+  await page.goto(new URL(".", page.url()).href)
+  await page.setViewportSize({ width: 1280, height: 960 })
+  const click = async (selector) => page.locator(selector).first().click()
+  await page.evaluate(() => document.fonts.ready)
+  await click("[data-page=voices]")
+  const count = await page.evaluate(() => {
+    let runs = 0
+    const $ = (id) => document.getElementById(id)
+    function positions(block) {
+      const origin = block.getBoundingClientRect()
+      const list = []
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
+      const range = new Range()
+      while (walker.nextNode()) {
+        const node = walker.currentNode
+        for (const m of node.data.matchAll(/\S+/gu)) {
+          range.setStart(node, m.index)
+          range.setEnd(node, m.index + 1)
+          const r = range.getBoundingClientRect()
+          list.push([m[0], Math.round(r.left - origin.left), Math.round(r.top - origin.top)])
+        }
+      }
+      return JSON.stringify(list)
+    }
+    for (const view of ["thread", "handoff"]) {
+      document.querySelector("[data-view=" + view + "]").click()
+      const panel = $("conversation")
+      for (const width of [288, 332, 380, 470, 560, 640, 720]) {
+        panel.style.width = width + "px"
+        for (const size of [14, 18, 24]) {
+          $("voicePx").value = size
+          $("voicePx").oninput()
+          document.querySelector("[data-density=off]").click()
+          const base = positions($(view))
+          for (const mode of ["initials", "full"]) {
+            document.querySelector("[data-density=" + mode + "]").click()
+            for (const speaker of ["mira", "owen", "lea", "all"]) {
+              document.querySelector("[data-person=" + speaker + "]").click()
+              if (positions($(view)) !== base) throw Error([view, width, size, mode, speaker].join(" "))
+              runs++
+            }
+          }
+        }
+      }
+      panel.style.width = ""
+    }
+    $("voicePx").value = 18
+    $("voicePx").oninput()
+    return runs
+  })
+  await click("#handoff .citation")
+  assert((await page.innerText("#sourcePath")) === "Owen → Lea → Mira", "source path")
+  assert(
+    (await page.locator("#sourceWords mark").allTextContents()).join("/") ===
+      "The gallery is still empty./The gallery is still empty.",
+    "source wording",
+  )
+  assert((await page.innerText("#sourceWords")).includes("36 missing files"), "source context")
+  await page.keyboard.press("Escape")
+  await click("[data-view=thread]")
+  await click("#source-test .byline")
+  const tags = await page
+    .locator("#thread .citation span")
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).fontFeatureSettings))
+  assert(tags[0] === "normal" && tags[1].includes("ss05"), "solo voice " + tags)
+  assert(
+    await page
+      .locator("#thread code")
+      .evaluate((el) => getComputedStyle(el).fontFeatureSettings === "normal"),
+    "technical text",
+  )
+  await click("#source-test .byline")
+  await click("[data-view=sideBySide]")
+  await page.fill("#repeat", "Reading three voices in one line.")
+  await page.evaluate(() => document.fonts.ready)
+  const rows = page.locator(".voiceLine")
+  const images = async () =>
+    Promise.all([0, 1, 2].map(async (i) => (await rows.nth(i).screenshot()).toString("base64")))
+  // With a common integer origin, any pixel changes come from the voice.
+  await page.addStyleTag({
+    content:
+      "#lineList .entry{height:126px;padding:20px 0;border:none}.voiceLine{height:72px;line-height:36px;margin-top:0}#lineList .speaker-line{height:26px}",
+  })
+  const full = await images()
+  assert(new Set(full).size === 3, "identical voice images")
+  await click("[data-density=off]")
+  const plain = await images()
+  await click("[data-density=initials]")
+  const quiet = await images()
+  assert(new Set(plain).size === 1, "neutral lines should match")
+  assert(
+    quiet.every((img, i) => img !== plain[i] && img !== full[i]),
+    "word starts setting",
+  )
+  await page.reload()
+  await page.waitForSelector("#thread")
+  for (const width of [320, 375, 390, 430, 600, 780, 820, 980, 1320]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const view of ["thread", "handoff", "sideBySide"]) {
+      await click("[data-view=" + view + "]")
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        view + " overflow at " + width,
+      )
+    }
+  }
+  assert(!issues.length, issues.join(" "))
+  return { stableLayouts: count, distinctVoices: 3, source: "Owen → Lea → Mira", issues }
+}

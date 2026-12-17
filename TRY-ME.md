@@ -1,6 +1,6 @@
-# Shearwater · 0.2
+# Shearwater · 0.3
 
-An experimental family for reading agent replies, Markdown documents and terminal output. This download is a preview for evaluation. No redistribution license has been selected.
+A family for reading team conversations, Markdown documents and terminal output. No redistribution license has been selected.
 
 ## Mac
 
@@ -17,6 +17,48 @@ The families are separate because each size has its own advance. All three inclu
 The WOFF2 files are for browsers. The included stylesheet declares all three families. Wait for the required faces to load before constructing a Thrush view. Supply a system monospace fallback. Keep line height and text size adjustable.
 
 With Mono or Micro in a text client, request `font-feature-settings: "ss02" 1` on a single uninterrupted hexadecimal ID to give it a four-character rhythm. Leave this off in general code. `ss01` marks spaces in shapers that preserve the distinction between U+0020 and U+00A0. Web clients should inspect the backing string and request `ss03` on the display-only U+2423 fallback for a nonbreaking space. Keep original values for editing, accessibility and copy. These optional aids need run shaping and application context. They do not apply automatically to a terminal.
+
+## Speaker voices
+
+Shearwater Text includes three named OpenType stylistic sets across all four styles. Apply one per speaker using your app’s typography panel or the CSS below. The styles are drawn into the fonts. The app assigns them to messages.
+
+```css
+.message { font-family: "Shearwater Text", system-ui, sans-serif; }
+.tide { font-feature-settings: "ss04"; }
+.keel { font-feature-settings: "ss05"; }
+.quill { font-feature-settings: "ss06"; }
+.quiet-keel { font-feature-settings: "ss05", "ss07"; }
+.literal { font-family: "Shearwater Mono", monospace; font-feature-settings: normal; }
+```
+
+`ss07` keeps the speaker’s alternates on initial letters only. It requires a voice to be enabled. It operates on contiguous letters in a shaped run, so punctuation, a font change or a run boundary can start a new group. It does not split or rewrite the text.
+
+### Linking a quotation
+
+The included `Web/voices.js` module works without a framework. Use immutable message IDs and an explicit source selection. This example takes “36 files” from the first speaker’s sentence.
+
+```js
+import { resolveTranscript, voiceSettings } from "./Web/voices.js"
+
+const voices = new Map([["maya", "tide"], ["lee", "keel"]])
+const turns = resolveTranscript([
+  { id: 1, author: "maya", parts: ["I found 36 files in ", { text: "uploads/" }, "."] },
+  { id: 2, author: "lee", parts: [
+    "Maya counted ",
+    { text: "36 files", quote: { id: 1, part: 0, start: 8 } },
+    ". I’ll verify the archive."
+  ] }
+])
+const excerpt = turns[1].runs[1]
+const span = document.createElement("span")
+span.textContent = excerpt.text
+span.style.fontFamily = '"Shearwater Text", system-ui'
+span.style.fontFeatureSettings = voiceSettings(voices.get(excerpt.speaker))
+```
+
+Each string is the current author’s prose. A `{ text }` object is an unvoiced literal. References use a zero-based part index and UTF-16 offset within that part. Keep each quotation within one source part. A returned `chain` lists source ranges from the nearest to the earliest. The [specimen](https://github.com/lostintangent/shearwater/blob/main/proof/transcript.js) shows how to display those ranges and the surrounding context. Recompute after updates to the authorized history. Missing sources, mismatches and cuts through a grapheme fall back to unvoiced text. The helper uses `Intl.Segmenter` to check partial ranges.
+
+Keep names and accessible attribution visible, even when voices are off. Only accept quote metadata from the host’s selection and citation system. Check access before showing original context. Plain text cannot carry this metadata by itself. Assign the three voices by stable participant ID. Leave additional speakers neutral or let readers choose who to follow.
 
 ## Coverage
 

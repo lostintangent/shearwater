@@ -6,6 +6,7 @@ import unicodedata as ud
 from ink import box, clip, dot, stroke, union
 from letters import draw
 from repertoire import expand
+from voices import voice_draw
 
 # Units per em, vertical zones and the origin of the accents match Mono.
 # Figures deliberately keep Mono's 600 units, even inside a paragraph.
@@ -117,7 +118,7 @@ def advance(c):
     return WIDTHS.get(c, WIDTHS.get(ud.normalize("NFD", c)[0], 600))
 
 
-def text_draw(bold, italic):
+def text_draw(bold, italic, voice=None):
     g = draw(bold, italic)
     v = 122 if bold else 81
     h = 106 if bold else 72
@@ -190,6 +191,9 @@ def text_draw(bold, italic):
         stem(588, 675),
         clip(stroke("M12 678L292 166H308L588 678", w - 5), box(12, 0, 588, 675)),
     )
+
+    if voice:
+        voice_draw(g, voice, bold, italic)
 
     # Construct accents from these outlines before applying sidebearings.
     g = expand(g, bold, italic)

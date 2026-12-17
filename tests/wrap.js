@@ -1,6 +1,7 @@
 async (page) => {
   await page.goto(new URL(".", page.url()).href)
   await page.setViewportSize({ width: 1320, height: 990 })
+  await page.click("[data-page=read]")
   return page.evaluate(async () => {
     const results = []
     for (const name of ["Recursive", "Shearwater Text", "Shearwater Mono"]) {
