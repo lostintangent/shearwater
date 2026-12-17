@@ -134,6 +134,7 @@ async (page) => {
     await page.waitForFunction(() => document.querySelector("#same").disabled === false)
     await page.waitForTimeout(48)
     const [a, b] = await page.locator("#pair div").allTextContents()
+    assert(a.length === 18 && b.length === 18, "IDs must render on separate lines")
     await click(a === b ? "#same" : "#different")
   }
   await page.waitForSelector("#scores div", { timeout: 1700 })

@@ -322,8 +322,8 @@ function show() {
   else {
     pair.style.fontFamily = t.style === 0 ? "var(--sys)" : "var(--type)"
     pair.style.fontFeatureSettings = t.style === 2 ? '"ss02"' : "normal"
-    pair.firstChild.textContent = t.a
-    pair.lastChild.textContent = t.b
+    pair.firstElementChild.textContent = t.a
+    pair.lastElementChild.textContent = t.b
   }
   pair.style.visibility = "visible"
   $("same").disabled = $("different").disabled = false
