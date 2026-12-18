@@ -19,7 +19,7 @@ export async function archive(mark: string) {
   files["Read me.md"] = strToU8(
     readme.replace("https://lostintangent.github.io/shearwater/Shearwater.svg", "Shearwater.svg"),
   )
-  for (const image of ["docs/voices-light.png", "docs/voices-dark.png"]) {
+  for (const [, image] of readme.matchAll(/\bsrc(?:set)?="(docs\/[\w-]+\.png)"/g)) {
     files[image] = await Bun.file(image).bytes()
   }
   files["Shearwater.svg"] = strToU8(mark)

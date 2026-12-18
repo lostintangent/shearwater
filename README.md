@@ -7,6 +7,8 @@ Shearwater is a family of fonts for the conversations, documents and terminal wi
 Tucked inside Shearwater Text is a little experiment. When someone quotes you, what if your words still looked like yours?
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/voices-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="docs/voices-phone-light.png">
   <source media="(prefers-color-scheme: dark)" srcset="docs/voices-dark.png">
   <img src="docs/voices-light.png" alt="Mira says the restore is complete. Owen says the gallery is still empty. Lea quotes both of them, keeping Mira’s sloping letters and Owen’s square ones inside her own serif text.">
 </picture>
