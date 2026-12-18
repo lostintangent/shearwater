@@ -1,13 +1,14 @@
 import type { SpeakerSet } from "./sets"
 import { advance } from "../text/spacing"
-/** Text is a proportional companion to Mono. Advances are shared by all
-four styles so emphasis does not disturb the surrounding line. */
+import type { Weight } from "../family"
+import { embolden, weightFor } from "../text/weight"
 import { distinct } from "../voices/distinct"
 import { box, clip, dot, stroke, union, Outline } from "../geometry/outline"
 import { drawMono } from "../terminal/mono"
 import { expand } from "../shared/repertoire"
 import { drawOriginal } from "../voices/original"
-export function drawVoiceBase(bold: boolean, requestedItalic: boolean, set?: SpeakerSet) {
+export function drawVoiceBase(weight: Weight, requestedItalic: boolean, set?: SpeakerSet) {
+  const bold = weight === 700
   const voice = set?.voice
   const stronger = set?.distinct
   let italic = stronger ? false : requestedItalic
@@ -74,6 +75,11 @@ export function drawVoiceBase(bold: boolean, requestedItalic: boolean, set?: Spe
     if (stronger) {
       italic = requestedItalic
       distinct(letters, voice, bold, italic)
+    }
+  }
+  if (weight === 550) {
+    for (const [c, p] of Object.entries(letters)) {
+      if (/\p{L}/u.test(c)) letters[c] = embolden(p, weightFor(c, weight))
     }
   }
   // Construct accents from these outlines before applying sidebearings.

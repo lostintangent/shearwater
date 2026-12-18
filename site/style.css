@@ -8,6 +8,13 @@
 @font-face {
   font-family: "Shearwater";
   font-style: normal;
+  font-weight: 550;
+  src: url("fonts/Shearwater-Emphasis.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater";
+  font-style: normal;
   font-weight: 700;
   src: url("fonts/Shearwater-Bold.woff2") format("woff2");
   font-display: swap;
@@ -17,6 +24,13 @@
   font-style: italic;
   font-weight: 400;
   src: url("fonts/Shearwater-Italic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater";
+  font-style: italic;
+  font-weight: 550;
+  src: url("fonts/Shearwater-EmphasisItalic.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {

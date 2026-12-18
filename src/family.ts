@@ -2,23 +2,29 @@
 // At 13 pt, a figure takes 8 pt and the lowercase body is 7 pt tall.
 export const grid = { em: 975, cell: 600 } as const
 export const families = [
-  { family: "Shearwater", fixed: false, revision: 0.602 },
+  { family: "Shearwater", fixed: false, revision: 0.7 },
   { family: "Shearwater Mono", fixed: true, revision: 0.501 },
 ] as const
 
 export const styles = {
-  Regular: { bold: false, italic: false },
-  Bold: { bold: true, italic: false },
-  Italic: { bold: false, italic: true },
-  "Bold Italic": { bold: true, italic: true },
+  Regular: { weight: 400, italic: false },
+  Bold: { weight: 700, italic: false },
+  Italic: { weight: 400, italic: true },
+  "Bold Italic": { weight: 700, italic: true },
+  Emphasis: { weight: 550, italic: false },
+  "Emphasis Italic": { weight: 550, italic: true },
 } as const
 
 export const faces = families.flatMap((cut) =>
-  Object.entries(styles).map(([style, traits]) => ({
-    ...cut,
-    ...traits,
-    style,
-    id: (cut.family + "-" + style).replaceAll(" ", ""),
-  })),
+  Object.entries(styles)
+    .filter(([, traits]) => !cut.fixed || traits.weight !== 550)
+    .map(([style, traits]) => ({
+      ...cut,
+      ...traits,
+      bold: traits.weight === 700,
+      style,
+      id: (cut.family + "-" + style).replaceAll(" ", ""),
+    })),
 )
 export type Face = (typeof faces)[number]
+export type Weight = Face["weight"]

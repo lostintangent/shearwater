@@ -2,13 +2,14 @@ import { Ot } from "ot-builder"
 import { grid, type Face } from "../family"
 
 export function metadata(face: Face, labels: Map<number, string>) {
-  const { family, style, id, bold, italic, revision, fixed } = face
+  const { family, style, id, bold, italic, revision, fixed, weight } = face
+  const emphasis = weight === 550
   const name = new Ot.Name.Table()
   const ids = Ot.Name.NameID
   const version = revision.toFixed(3)
   const strings = new Map<number, string>([
-    [ids.LegacyFamily, family],
-    [ids.LegacySubfamily, style],
+    [ids.LegacyFamily, emphasis ? family + " Emphasis" : family],
+    [ids.LegacySubfamily, emphasis ? (italic ? "Italic" : "Regular") : style],
     [ids.FullFontName, family + " " + style],
     [ids.PostscriptName, id],
     [ids.UniqueFontId, version + ";SHRW;" + id],
@@ -17,6 +18,12 @@ export function metadata(face: Face, labels: Map<number, string>) {
     [ids.Description, "A type family for reading technical reports, conversations and terminal output."],
     ...labels,
   ])
+  // Keep the intermediate pair in its own legacy four-style group, but
+  // show all six faces together to typographic-family-aware applications.
+  if (!fixed) {
+    strings.set(ids.PreferredFamily, family)
+    strings.set(ids.PreferredSubfamily, style)
+  }
   for (const [nameID, value] of strings) {
     name.records.push(
       { platformID: 1, encodingID: 0, languageID: 0, nameID, value: Buffer.from(value, "ascii") },
@@ -50,12 +57,12 @@ export function metadata(face: Face, labels: Map<number, string>) {
     usWinDescent: 240,
     sxHeight: 525,
     sCapHeight: 675,
-    usWeightClass: bold ? 700 : 400,
+    usWeightClass: weight,
     usWidthClass: 5,
     fsSelection: 128 | (bold ? 32 : 0) | (italic ? 1 : 0) | (!bold && !italic ? 64 : 0),
     achVendID: "SHRW",
     yStrikeoutPosition: 300,
-    yStrikeoutSize: bold ? 74 : 55,
+    yStrikeoutSize: bold ? 74 : emphasis ? 64 : 55,
     fsType: 0,
     usBreakChar: 32,
     usMaxContext: 2,
@@ -65,7 +72,7 @@ export function metadata(face: Face, labels: Map<number, string>) {
   const post = Object.assign(new Ot.Post.Table(2, 0), {
     italicAngle: italic ? -9 : 0,
     underlinePosition: -185,
-    underlineThickness: bold ? 70 : 58,
+    underlineThickness: bold ? 70 : emphasis ? 64 : 58,
     isFixedPitch: fixed,
   })
   return { name, head, hhea, os2, post, maxp: Ot.Maxp.Table.TrueType() }

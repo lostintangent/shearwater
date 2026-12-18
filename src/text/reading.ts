@@ -1,8 +1,9 @@
 /** Build Shearwater in the same coordinate system as Mono.
 The roman starts from the natural widths in roman.ts. Fit each letter to its
-established advance before expansion so the four styles wrap identically.
+established advance before expansion so all six styles wrap identically.
  */
 import { box, cut, move, oval, path, union, Drawings, clip } from "../geometry/outline"
+import type { Weight } from "../family"
 import { drawMono } from "../terminal/mono"
 import { expand } from "../shared/repertoire"
 import { seed, roman } from "./roman"
@@ -33,13 +34,21 @@ function baseForms(italic: boolean) {
   }
   return letters
 }
-export function readingForms(bold: boolean, italic: boolean) {
+export function readingForms(weight: Weight, italic: boolean) {
+  const bold = weight === 700
   const letters = baseForms(italic)
-  if (bold) {
+  if (weight !== 400) {
     for (const [c, p] of Object.entries(letters)) {
-      letters[c] = embolden(p, weightFor(c))
+      letters[c] = embolden(p, weightFor(c, weight))
     }
-    // Preserve a light gap on both sides of the zero's feather.
+  }
+  // The feather needs light on both sides, including at small sizes.
+  if (weight === 550) {
+    letters["0"] = union(
+      cut(oval(51, -12, 549, 687), oval(168, 60, 432, 615)),
+      path("M230 260Q215 413 374 427Q387 282 230 260Z"),
+    )
+  } else if (bold) {
     letters["0"] = union(
       cut(oval(42, -12, 558, 687), oval(175, 72, 425, 603)),
       path("M229 251Q204 419 374 429Q390 276 229 251Z"),
@@ -61,11 +70,11 @@ export function readingForms(bold: boolean, italic: boolean) {
       letters[c] = p
     }
   }
-  refineAccents(letters, bold, italic)
+  refineAccents(letters, weight, italic)
   return fitToAdvances(letters, italic)
 }
 
-function refineAccents(letters: Drawings, bold: boolean, italic: boolean) {
+function refineAccents(letters: Drawings, weight: Weight, italic: boolean) {
   // Thread tall carons between the ascender and its neighbour.
   for (const [c, root] of [
     ["ľ", "l"],
@@ -78,8 +87,14 @@ function refineAccents(letters: Drawings, bold: boolean, italic: boolean) {
     letters[c] = union(letter, move(mark, dx + (italic ? 13 : 0), 0))
   }
   // Use a softer diamond for dots and a tapered pen mark for acute and grave.
-  const accent = !bold ? path("M182 5L324 155L430 145L257 0Z") : path("M170 8L303 158L453 145L266 0Z")
-  const unit = bold ? 62 : 52
+  const accent = path(
+    weight === 400
+      ? "M182 5L324 155L430 145L257 0Z"
+      : weight === 550
+        ? "M177 6L314 156L441 145L261 0Z"
+        : "M170 8L303 158L453 145L266 0Z",
+  )
+  const unit = weight === 700 ? 62 : weight === 550 ? 56 : 52
   const dot = seed.transform(unit / 59, 0, 0, unit / 59, 300 - (124 * unit) / 59, 77 - (680 * unit) / 59)
   const marks: Drawings = {
     "́": accent,

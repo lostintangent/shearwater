@@ -2,10 +2,11 @@ import AppKit
 import CoreText
 
 let styles = ["Regular", "Bold", "Italic", "BoldItalic"]
+let readingStyles = styles + ["Emphasis", "EmphasisItalic"]
 let families = ["Shearwater", "Shearwater Mono"]
 for family in families {
     let post = family.replacingOccurrences(of: " ", with: "")
-    for style in styles {
+    for style in family == "Shearwater" ? readingStyles : styles {
         let path = "dist/\(post)-\(style).ttf"
         var error: Unmanaged<CFError>?
         if !CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: path) as CFURL, .process, &error) {
@@ -55,10 +56,37 @@ for family in families {
 }
 
 // Paragraphs must retain their exact advance as Markdown emphasis resolves.
+precondition(!available.contains("Shearwater Emphasis"))
+let registered = NSFontManager.shared.availableMembers(ofFontFamily: "Shearwater") ?? []
+precondition(Set(registered.compactMap { $0.first as? String }) == Set(readingStyles.map { "Shearwater-" + $0 }))
+for (weight, name) in [(NSFont.Weight.regular, "Regular"), (.medium, "Emphasis"), (.bold, "Bold")] {
+    let descriptor = CTFontDescriptorCreateWithAttributes([
+        kCTFontFamilyNameAttribute: "Shearwater",
+        kCTFontTraitsAttribute: [kCTFontWeightTrait: weight.rawValue],
+    ] as CFDictionary)
+    let face = CTFontCreateWithFontDescriptor(descriptor, 16, nil)
+    precondition(CTFontCopyPostScriptName(face) as String == "Shearwater-" + name)
+}
 var lengths = [Double]()
-for style in styles {
+for style in readingStyles {
     let font = CTFontCreateWithName("Shearwater-\(style)" as CFString, 16, nil)
-    let mono = CTFontCreateWithName("ShearwaterMono-\(style)" as CFString, 16, nil)
+    let traits = CTFontGetSymbolicTraits(font)
+    precondition(CTFontCopyFamilyName(font) as String == "Shearwater")
+    precondition(CTFontCopyPostScriptName(font) as String == "Shearwater-" + style)
+    precondition(traits.contains(.traitItalic) == style.contains("Italic"))
+    // Core Text can set the bold flag on intermediate weights. Test
+    // the numeric weight and which face is returned by a real request.
+    let weight = (CTFontCopyTraits(font) as NSDictionary)[kCTFontWeightTrait] as! CGFloat
+    if style.hasPrefix("Emphasis") {
+        precondition(weight > NSFont.Weight.regular.rawValue && weight < NSFont.Weight.bold.rawValue)
+        if style == "Emphasis" {
+            let italic = CTFontCreateCopyWithSymbolicTraits(font, 0, nil, .traitItalic, .traitItalic)!
+            precondition(CTFontCopyPostScriptName(italic) as String == "Shearwater-EmphasisItalic")
+        }
+    } else {
+        precondition(traits.contains(.traitBold) == style.contains("Bold"))
+    }
+    let mono = CTFontCreateWithName("ShearwaterMono-Regular" as CFString, 16, nil)
     precondition(CTFontGetXHeight(font) == CTFontGetXHeight(mono))
     precondition(CTFontGetAscent(font) == CTFontGetAscent(mono))
     let label = NSAttributedString(string: "Only 121 of 124 tests ran. Production is still on build 1108.",
@@ -71,7 +99,7 @@ print("Shearwater widths in points at 16 pt", lengths)
 
 // Requested OpenType features must produce real glyph changes in Core Text.
 // Use a fresh descriptor for each set so no traits leak between runs.
-for style in styles {
+for style in readingStyles {
     func shape(_ tags:[String]) -> ([CGGlyph], Double) {
         let settings = tags.map { tag in
             [kCTFontOpenTypeFeatureTag: tag, kCTFontOpenTypeFeatureValue: 1] as [CFString:Any]
@@ -113,7 +141,7 @@ for style in styles {
 // Verify the whole Braille range, including its deliberately empty pattern.
 let signs = "⌘⇧⌥⌃⌫⌦⏎⎋⇥⇪↗↳↺⎿❯▶⏺✔✘⚠⚑✻✦⁂❦⌁◧◨▤❐✎◐◷╭╮╰╯░⑂"
 for post in ["Shearwater", "ShearwaterMono"] {
-    for style in styles {
+    for style in post == "Shearwater" ? readingStyles : styles {
         let face = CTFontCreateWithName("\(post)-\(style)" as CFString, 13, nil)
         var chars = Array(signs.utf16) + Array(UInt16(0x2800)...UInt16(0x28ff))
         var ids = [CGGlyph](repeating: 0, count: chars.count)
@@ -124,4 +152,4 @@ for post in ["Shearwater", "ShearwaterMono"] {
         precondition(advances.allSatisfy { $0.width == 8 })
     }
 }
-print("Developer signs and Braille resolved in all eight faces")
+print("Developer signs and Braille resolved in all ten faces")

@@ -130,11 +130,16 @@ for (const face of faces)
       assert.equal(data.os2!.panose.bProportion, fixed ? 9 : 3)
       const name = (id: number) =>
         data.name!.records.find((r) => r.nameID === id && r.platformID === 3)?.value
-      assert.equal(name(1), fixed ? "Shearwater Mono" : "Shearwater")
-      assert.equal(name(2), face.style)
+      const emphasis = face.style.startsWith("Emphasis")
+      assert.equal(name(1), fixed ? "Shearwater Mono" : emphasis ? "Shearwater Emphasis" : "Shearwater")
+      assert.equal(name(2), emphasis ? (italic ? "Italic" : "Regular") : face.style)
+      if (!fixed) {
+        assert.equal(name(16), "Shearwater")
+        assert.equal(name(17), face.style)
+      }
       assert.equal(name(4), face.family + " " + face.style)
       assert.equal(name(6), face.id)
-      assert.equal(data.os2!.usWeightClass, bold ? 700 : 400)
+      assert.equal(data.os2!.usWeightClass, bold ? 700 : emphasis ? 550 : 400)
       assert.equal(data.head.macStyle, Number(bold) + 2 * Number(italic))
       const em = data.head.unitsPerEm
       const size = 13

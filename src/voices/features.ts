@@ -6,11 +6,11 @@ import { drawVoiceBase } from "./base"
 import { speakerSets } from "./sets"
 
 export function speakerFeatures(glyphs: Glyphs, features: Substitutions, reference: Drawings) {
-  const { bold, italic } = glyphs.face
+  const { weight, italic } = glyphs.face
   const letters = Object.keys(reference).filter((c) => /\p{L}/u.test(c))
   const restore = new Map<Ot.Glyph, Ot.Glyph>()
   for (const set of speakerSets) {
-    const shapes = drawVoiceBase(bold, italic, set)
+    const shapes = drawVoiceBase(weight, italic, set)
     const mapping = new Map<Ot.Glyph, Ot.Glyph>()
     for (const c of letters) {
       // The original, sparse sets are relative to their shared skeleton,
