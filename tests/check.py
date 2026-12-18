@@ -5,7 +5,30 @@ import unicodedata as ud
 from pathlib import Path
 
 import uharfbuzz as hb
+from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.ttLib import TTFont
+
+
+def check_crossbars(tt):
+    """Measure the actual white gaps in 'fifth' at the height of the bars."""
+    glyphs = tt.getGlyphSet()
+
+    def inset(name, y, right):
+        letter = glyphs[name]
+        for distance in range(letter.width):
+            x = letter.width - 1 - distance if right else distance
+            pen = PointInsidePen(glyphs, (x, y))
+            letter.draw(pen)
+            if pen.getResult():
+                return distance
+        raise AssertionError((name, y, "missing stroke"))
+
+    for y in (470, 482, 493):
+        for left, right in zip("fift", "ifth"):
+            gap = inset(left, y, True) + inset(right, y, False)
+            # Leave at least 1.25 px of outline clearance at 14 px.
+            assert gap * 14 >= 1.25 * tt["head"].unitsPerEm, (left, right, gap)
+
 
 files = sorted(p for p in Path("dist").iterdir() if p.suffix in (".ttf", ".woff2"))
 assert len(files) == 24
@@ -27,6 +50,7 @@ for file in files:
     assert tt["post"].isFixedPitch == int(not prose)
     assert tt["OS/2"].panose.bProportion == (3 if prose else 9)
     if prose:
+        check_crossbars(tt)
         widths = {n: tt["hmtx"][n][0] for n in tt.getGlyphOrder()}
         if not text_reference:
             text_reference = widths

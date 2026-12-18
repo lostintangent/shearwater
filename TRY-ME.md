@@ -1,6 +1,8 @@
-# Shearwater · 0.5
+# Shearwater · 0.6
 
 A family for reading team conversations, Markdown documents and terminal output. No redistribution license has been selected.
+
+Text 0.6 gives the upright a rising bar on e and an open lower loop on g. The italic has a single-storey a and a descending f. If you already have 0.5, only the four Text files have changed. Mono and Micro retain their 0.5 version numbers.
 
 ## Mac
 
@@ -76,6 +78,6 @@ Keep names and accessible attribution visible, even when voices are off. Only ac
 
 ## Coverage
 
-Each style maps 713 Unicode code points. Coverage centers on printable ASCII, Latin-1 letters, Latin Extended-A, selected combining marks, review signs, math and common box and block characters. Leave CJK, emoji, other scripts, missing symbols and private icons to the host. Thrush draws its own terminal geometry. The first build is unhinted. Verify small sizes, fallback, text scaling and selection on your target devices before distribution.
+Each style maps 713 Unicode code points. Coverage centers on printable ASCII, Latin-1 letters, Latin Extended-A, selected combining marks, review signs, math and common box and block characters. Leave CJK, emoji, other scripts, missing symbols and private icons to the host. Thrush draws its own terminal geometry. The fonts are unhinted. Verify small sizes, fallback, text scaling and selection on your target devices before distribution.
 
 The SVG mark contains a vector outline of the lowercase s from Shearwater Mono Bold.

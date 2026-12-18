@@ -271,7 +271,13 @@ function restorePage() {
   if (location.hash === "#essay") {
     document.querySelector("[data-page=read]").click()
     document.querySelector("[data-doc=essay]").click()
-    $("tabs").scrollIntoView()
+    // WebKit can scroll to the essay itself after the reader opens, hiding
+    // the controls for comparing the same page in the system font.
+    const showReader = () => {
+      if (location.hash === "#essay") $("tabs").scrollIntoView()
+    }
+    if (document.readyState === "complete") showReader()
+    else window.addEventListener("load", () => requestAnimationFrame(showReader), { once: true })
     return
   }
   if (location.hash === "#match") {

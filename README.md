@@ -4,9 +4,11 @@
 
 **For long reads and one-character changes.**
 
-A developer reading an AI reply moves between two kinds of attention. First you follow the argument. Then you stop at the file name, the version number or the sentence that made someone hold a release. Shearwater is designed to make that shift feel natural.
+Shearwater is a type family for the parts of a product you settle in to read. Text carries the paragraph. Mono takes over for a command or a file name. Micro fits a narrow terminal split.
 
 [Try it in the browser](https://lostintangent.github.io/shearwater/) · [Download the fonts](https://lostintangent.github.io/shearwater/fonts/Shearwater.zip) · [Installation and coverage](TRY-ME.md)
+
+**New in Text 0.6.** Type “evening” into the specimen. The bars of the two e’s rise slightly, the shoulders of the n’s start thin and the g turns back under the word. Try the same word in italic to see how the pen changes direction. The new drawing keeps the letter widths and speaker alternates from 0.5. Mono and Micro are unchanged.
 
 **Read a whole page.** Try [The last word](https://lostintangent.github.io/shearwater/#essay) at your usual reading size. Adjust the line spacing. Shearwater Text gives each letter its own width and keeps that width through bold and italic. Mono shares its baseline and lowercase height, so an inline command sits comfortably in a sentence.
 
@@ -56,7 +58,7 @@ python3 -m venv .venv
 .venv/bin/python tests/sheet.py
 ```
 
-The coordinate drawings in `sources/letters.py`, `sources/text.py`, `sources/voices.py`, `sources/distinct.py` and `sources/repertoire.py` feed the TrueType and WOFF2 builds. The Micro cut reinforces stems and uses 1,536 units per em so 12 pt advances are exactly representable on the Mac. The archive contains the TTFs, WOFF2s, web CSS, mark and setup notes. Rebuilding the mark extracts the actual Bold s.
+The Text drawings live in `sources/roman.py` and `sources/text_details.py`. The builder in `sources/reading.py` fits them to the widths in `sources/text.py` and adds the accents. The original voice reference stays in `text.py` so changes to the default face leave the OpenType substitutions intact. The terminal drawings and shared symbols start in `sources/letters.py`, `sources/repertoire.py` and `sources/signs.py`. The Micro cut reinforces stems and uses 1,536 units per em so 12 pt advances are exactly representable on the Mac. The archive contains the TTFs, WOFF2s, web CSS, mark and setup notes. Rebuilding the mark extracts the actual Bold s.
 
 ## Native checks
 

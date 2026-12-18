@@ -39,11 +39,11 @@ again / Two storeys in Regular and a single bowl in Italic give the same word tw
 backup / The tall stroke arrives first. The bowl rejoins it low enough to leave a pocket of light at the bottom.
 cache / The two ends stop short of closing. A little more ink here and cache starts filling up with o’s.
 edited / The upright on the right outgrows the bowl. Look for it just before the full stop in a sentence.
-evidence / The long, level bar leaves an opening on the right. Watch that gap in a run of small, bold letters.
-first / The hook stops before it reaches the dot of the i. Keeping the two strokes apart leaves each letter visible in code.
-flight / The long stroke falls below the line and turns back under its own bowl. It gives a common letter a little flourish.
+evidence / In Text the bar rises gently to the right. In Mono and Micro it runs level. All three leave an opening below the tip.
+fifth / In Text the first f leaves room for the dot of the i. The second stops short of the crossbar of the t.
+evening / Upright Text gives g a small bowl and an open loop below the line. Switch to italic and the tail flows from the right side of a larger bowl.
 history / A tall stem rises above the familiar shoulder of n. Its height breaks up a row of arches.
-minimum / The dot has a little air beneath it. In Mono a wide foot centers the slim stem within its cell.
+minimum / The dot in upright Text is a soft diamond with a little air below it. In Mono a wide foot centers the slim stem within its cell.
 join / A low hook distinguishes j from i. Both dots rise to the same height.
 keyboard / Two diagonals meet at a small joint. Too much ink there would close the little white notch.
 little / Look for a small turn at the foot. In the terminal faces a flag at the top adds another clue beside 1 and I.
@@ -101,7 +101,7 @@ alphabet(
 1Il 101 / A sloping flag and a wide foot give the thinnest digit a full place in a column of figures.
 2026 / A curve turns into a long slope and a flat foot. Compare it with Z at the end of a line.
 3 of 38 / The short horizontal at the waist separates the two curves. The lower curve reaches a little farther out.
-404 / The upright ends below the tip. The open top helps it stay distinct from 9 in a small status code.
+404 / Follow the diagonal down to the crossbar. In Text the three strokes enclose a triangle. Look for it in the two fours of 404.
 55 files / A straight top bends into a round belly. The abrupt turn on the left distinguishes it from S.
 6 of 9 / Follow the outer curve to the small eye below. Rotate the drawing to find its companion in 9.
 7 days / The top bar reaches out beyond a steep diagonal. The silhouette leaves a very different gap from 1.

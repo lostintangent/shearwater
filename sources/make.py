@@ -7,6 +7,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from ink import box, cut, glyph
 from letters import draw
+from reading import reading_forms
 from repertoire import expand
 from signs import signs
 from text import advance, text_draw
@@ -28,13 +29,18 @@ def build(bold, italic, micro=False, text=False):
     ps = family.replace(" ", "") + "-" + style.replace(" ", "")
     g = text_draw(bold, italic) if text else expand(draw(bold, italic), bold, italic)
     g.update(signs(bold))
+    # The original voices are sparse substitutions against their original
+    # reference. Changing the default must not turn every letter into an alternate.
+    if text:
+        voice_reference = g
+        g = {**voice_reference, **reading_forms(bold, italic)}
     chars = {ord(c): name(c) for c in g}
     paths = {".notdef": cut(box(85, 0, 515, 675), box(145, 60, 455, 615))}
     paths.update({name(c): p for c, p in g.items()})
     variants = {}
     extra = ""
     if text:
-        variants, extra = speaker_sets(paths, g, bold, italic, name)
+        variants, extra = speaker_sets(paths, voice_reference, bold, italic, name)
     features = (
         alternates(paths, g, bold, italic, name, advance if text else None, variants)
         + extra
@@ -87,14 +93,15 @@ def build(bold, italic, micro=False, text=False):
         caretSlopeRise=1000,
         caretSlopeRun=159 if italic else 0,
     )
+    revision = 0.6 if text else 0.5
     f.setupNameTable(
         {
             "familyName": family,
             "styleName": style,
-            "uniqueFontIdentifier": f"0.500;SHRW;{ps}",
+            "uniqueFontIdentifier": f"{revision:.3f};SHRW;{ps}",
             "fullName": family + " " + style,
             "psName": ps,
-            "version": "Version 0.500",
+            "version": f"Version {revision:.3f}",
             "designer": "Shearwater",
             "description": "A type family for reading technical reports, conversations and terminal output.",
         }
@@ -129,7 +136,7 @@ def build(bold, italic, micro=False, text=False):
         created=3880310400,
         modified=3880310400,
         macStyle=bold + 2 * italic,
-        fontRevision=0.5,
+        fontRevision=revision,
     )
     if features:
         addOpenTypeFeaturesFromString(f.font, features)
