@@ -97,6 +97,31 @@ for style in readingStyles {
 precondition(lengths.allSatisfy { abs($0 - lengths[0]) < 0.001 })
 print("Shearwater widths in points at 16 pt", lengths)
 
+// These sequences have no precomposed form in Shearwater. Core Text
+// should place the separate accent above the body and below the ascent.
+for style in readingStyles {
+    let font = CTFontCreateWithName("Shearwater-\(style)" as CFString, 975, nil)
+    for pair in ["H\u{301}", "h\u{301}", "d\u{301}", "l\u{30a}", "j\u{301}", "g\u{301}", "t\u{30a}"] {
+        let label = NSAttributedString(string: pair, attributes: [.font: font])
+        let line = CTLineCreateWithAttributedString(label)
+        var boxes = [CGRect]()
+        for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+            let n = CTRunGetGlyphCount(run)
+            var ids = [CGGlyph](repeating: 0, count: n)
+            var positions = [CGPoint](repeating: .zero, count: n)
+            CTRunGetGlyphs(run, CFRangeMake(0, 0), &ids)
+            CTRunGetPositions(run, CFRangeMake(0, 0), &positions)
+            for i in 0..<n {
+                let box = CTFontGetBoundingRectsForGlyphs(font, .horizontal, &ids[i], nil, 1)
+                boxes.append(box.offsetBy(dx: positions[i].x, dy: positions[i].y))
+            }
+        }
+        precondition(boxes.count == 2, pair)
+        precondition(boxes[1].minY - boxes[0].maxY >= 20, pair)
+        precondition(boxes[1].maxY <= CTFontGetAscent(font).rounded(), pair)
+    }
+}
+
 // Requested OpenType features must produce real glyph changes in Core Text.
 // Use a fresh descriptor for each set so no traits leak between runs.
 for style in readingStyles {

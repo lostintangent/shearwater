@@ -27,18 +27,19 @@ export class Substitutions {
   contextual(
     tag: string,
     label: string,
-    cases: { after?: Set<Ot.Glyph>; replace: Map<Ot.Glyph, Ot.Glyph> }[],
+    cases: { after?: Set<Ot.Glyph>; before?: Set<Ot.Glyph>; replace: Map<Ot.Glyph, Ot.Glyph> }[],
     ignoreGlyphs?: Set<Ot.Glyph>,
   ) {
-    const rules = cases.map(({ after, replace }) => {
+    const rules = cases.map(({ after, before, replace }) => {
       const apply = new Ot.Gsub.Single({ mapping: replace })
       this.table.lookups.push(apply)
       const input = new Set(replace.keys())
-      const match = after ? [after, input] : [input]
+      const match = [...(after ? [after] : []), input, ...(before ? [before] : [])]
+      const start = after ? 1 : 0
       return {
         match,
-        inputBegins: match.length - 1,
-        inputEnds: match.length,
+        inputBegins: start,
+        inputEnds: start + 1,
         applications: [{ at: 0, apply }],
       }
     })
@@ -70,15 +71,22 @@ export function positioning(glyphs: Glyphs) {
       const below = "\u0327\u0328".includes(c)
       const origin = -300
       const markAnchors = below ? [null, anchor(origin, 0)] : [anchor(origin, 589), null]
-      attach.marks.set(forms[0], { markAnchors })
-      classes.set(forms[0], Ot.Gdef.GlyphClass.Mark)
+      for (const g of forms) {
+        attach.marks.set(g, { markAnchors })
+        classes.set(g, Ot.Gdef.GlyphClass.Mark)
+      }
     } else if (/^[a-zA-Z]$/.test(c)) {
-      const high = /[A-Zbdfhijkl]/.test(c)
+      let y = /[A-Zbdfhijkl]/.test(c) ? 732 : 589
+      if (!glyphs.face.fixed) {
+        // The italic entries and the ear of g rise above the x-height.
+        y = /[A-Zbdfhkl]/.test(c) ? 756 : c === "t" ? 727 : italic || c === "g" ? 607 : 589
+      }
       const center = Math.floor(Number(forms[0].horizontal.end) / 2)
-      const top = italic ? center + 51 : center
+      const tilt = glyphs.face.fixed ? 51 : Math.min(51, Math.max(0, center - 133))
+      const top = italic ? center + tilt : center
       for (const g of forms) {
         classes.set(g, Ot.Gdef.GlyphClass.Base)
-        attach.bases.set(g, { baseAnchors: [anchor(top, high ? 732 : 589), anchor(center, 0)] })
+        attach.bases.set(g, { baseAnchors: [anchor(top, y), anchor(center, 0)] })
       }
     }
   }

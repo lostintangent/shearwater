@@ -110,12 +110,14 @@ const margins: Record<string, number> = {
   "012345689": 32,
   "7": 38,
   jiılťľ: 16,
-  TAVWYKX: 14,
+  TAVWYX: 28,
+  KMZR: 25,
   kvwxyz: 24,
   oegca: 26,
 }
 export function marginFor(char: string, italic: boolean) {
   const root = char.normalize("NFD")[0]
+  if (italic && /[A-Z]/.test(root)) return /[AMRTVWXYZ]/.test(root) ? 24 : 19
   if (char === "f") return italic ? 4 : 25
   if (root === "t" && char !== "ť") return 30
   if ("mnh".includes(root)) return italic ? 38 : 31

@@ -5,6 +5,7 @@ import { expand } from "../shared/repertoire"
 import { signs } from "../shared/symbols"
 import { drawMono } from "../terminal/mono"
 import { terminalFeatures } from "../terminal/features"
+import { combiningForms } from "../text/accents"
 import { figureFeatures } from "../text/figures"
 import { readingForms } from "../text/reading"
 import { drawVoiceBase } from "../voices/base"
@@ -23,6 +24,7 @@ export function compile(face: Face) {
   const substitutions = new Substitutions()
   if (fixed) terminalFeatures(glyphs, substitutions, base)
   else {
+    combiningForms(glyphs, substitutions, alphabet)
     speakerFeatures(glyphs, substitutions, base)
     figureFeatures(glyphs, substitutions, alphabet)
   }

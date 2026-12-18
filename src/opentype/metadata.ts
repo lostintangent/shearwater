@@ -56,7 +56,7 @@ export function metadata(face: Face, labels: Map<number, string>) {
     usWinAscent: 900,
     usWinDescent: 240,
     sxHeight: 525,
-    sCapHeight: fixed ? 675 : 695,
+    sCapHeight: fixed ? 675 : 715,
     usWeightClass: weight,
     usWidthClass: 5,
     fsSelection: 128 | (bold ? 32 : 0) | (italic ? 1 : 0) | (!bold && !italic ? 64 : 0),

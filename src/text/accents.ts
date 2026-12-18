@@ -1,5 +1,8 @@
 // Compose marks on the final body of the letter. If a hat needs to
 // narrow for an i, the stem underneath it should still be an i.
+import type { Ot } from "ot-builder"
+import type { Glyphs } from "../opentype/glyphs"
+import type { Substitutions } from "../opentype/layout"
 import type { Weight } from "../family"
 import { box, clip, move, path, union, type Drawings, type Outline } from "../geometry/outline"
 import { seed } from "./roman"
@@ -52,6 +55,17 @@ function carons(letters: Drawings, weight: Weight, italic: boolean) {
     const sx = Math.min(1, (mark.bounds[0] - 38 - l) / (top.bounds[2] - l))
     letters[c] = union(body.transform(sx, 0, 0, 1, l * (1 - sx), 0), mark)
   }
+}
+
+// Shorten only the portion above the x-height. Scaling the whole letter
+// would lower the shoulder of h and lift the descender of an italic f.
+function shortAscender(body: Outline, italic: boolean) {
+  const y = 560
+  const s = (715 - y) / (797 - y)
+  const lean = italic ? 0.154 * (1 - s) : 0
+  const foot = clip(body, box(-12, -245, 980, y + 1))
+  const stem = clip(body, box(-12, y, 980, 910))
+  return union(foot, stem.transform(1, 0, -lean, s, lean * y, y * (1 - s)))
 }
 
 export function accents(letters: Drawings, shared: Drawings, weight: Weight, italic: boolean) {
@@ -115,11 +129,38 @@ export function accents(letters: Drawings, shared: Drawings, weight: Weight, ita
       if (base === "i" || base === "j") body = withoutDot(base)
       const ascender = base === "l"
       const high = /[A-Z]/.test(base)
-      if (ascender) body = body.transform(1, 0, 0, 0.9, 0, 0)
-      const y = ascender ? 771 : high ? 733 : base === "g" ? 604 : 590
-      const sy = ascender ? 0.79 : high ? 0.84 : 1
+      if (ascender) body = shortAscender(body, italic)
+      const y = ascender ? 771 : high ? 750 : italic || base === "g" ? 607 : 590
+      const sy = ascender ? 0.79 : high ? 0.76 : 1
       letters[c] = union(body, fitted(top[mark], width, center + (italic ? 56 : 0), y, sy))
     }
   }
   carons(letters, weight, italic)
+}
+
+// Use the same shortened ascenders and flatter accents when the input
+// has no precomposed character. Neither the line nor the text has to change.
+export function combiningForms(glyphs: Glyphs, features: Substitutions, letters: Drawings) {
+  const shortened = new Map<Ot.Glyph, Ot.Glyph>()
+  for (const c of "bdfhijkl") {
+    const body = letters[c]
+    const compact = "ij".includes(c)
+      ? clip(body, box(-10, -240, advance(c) + 10, 580))
+      : shortAscender(body, glyphs.face.italic)
+    shortened.set(glyphs.base(c), glyphs.alternate(c, "accented", compact))
+  }
+  const upper = new Map<Ot.Glyph, Ot.Glyph>()
+  const narrow = new Map<Ot.Glyph, Ot.Glyph>()
+  for (const c of "́̀̈̇̂̃̄̊̆̌̋") {
+    const compact = letters[c].transform(1, 0, 0, 0.76, 0, 589 * 0.24)
+    upper.set(glyphs.base(c), glyphs.alternate(c, "upper", compact))
+    const small = fitted(move(letters[c], 600, -589), 266, 133, 589, 0.76)
+    narrow.set(glyphs.base(c), glyphs.alternate(c, "narrow", move(small, -433)))
+  }
+  const forms = (s: string) => new Set(Array.from(s).flatMap((c) => glyphs.forms.get(c)!))
+  features.contextual("ccmp", "Accents", [
+    { before: new Set(upper.keys()), replace: shortened },
+    { after: forms("Ifijlrt"), replace: narrow },
+    { after: forms("ABCDEFGHJKLMNOPQRSTUVWXYZbdhk"), replace: upper },
+  ])
 }

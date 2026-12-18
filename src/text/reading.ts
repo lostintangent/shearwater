@@ -1,28 +1,30 @@
 /** Build Shearwater in the same coordinate system as Mono.
-The roman starts from the natural widths in roman.ts. Fit each letter to its
-established advance before expansion so all six styles wrap identically.
+Fit each drawing inside the same advance at all three weights. The upright
+and cursive alphabets share a baseline and lowercase height.
  */
 import { box, move, union, Drawings, clip } from "../geometry/outline"
 import type { Weight } from "../family"
 import { drawMono } from "../terminal/mono"
 import { expand } from "../shared/repertoire"
 import { accents } from "./accents"
-import { roman } from "./roman"
+import { lowercase } from "./roman"
+import { capitals } from "./capitals"
 import { advance, marginFor } from "./spacing"
 import { sentence } from "./details"
-import { figures, zero } from "./figures"
+import { figures, currencies } from "./figures"
 import { cursive } from "./italic"
 import { weightFor, embolden } from "./weight"
 
-function baseForms(italic: boolean) {
+function baseForms(weight: Weight, italic: boolean) {
+  const roman = { ...lowercase(weight), ...capitals(weight, italic) }
   const letters: Drawings = {}
   for (const [c, { ink, width }] of Object.entries(roman)) {
-    const [sx, sy] = [advance(c) / width, /\p{Ll}/u.test(c) ? 525 / 512 : 695 / 693]
+    const [sx, sy] = [advance(c) / width, /\p{Ll}/u.test(c) ? 525 / 512 : 715 / 693]
     // Keep s slightly narrower than a proportional stretch.
     const original = c === "s" ? ink.transform(0.949, 0, 0, 1, 15.3, 0) : ink
     letters[c] = original.transform(sx, 0, 0, sy, 300 * (1 - sx), 0)
   }
-  Object.assign(letters, figures())
+  Object.assign(letters, figures(weight), currencies(weight, letters))
   letters["9"] = letters["6"].transform(-1, 0, 0, -1, 600, 676)
   Object.assign(letters, sentence())
   letters[")"] = letters["("].transform(-1, 0, 0, 1, 600, 0)
@@ -30,20 +32,19 @@ function baseForms(italic: boolean) {
   letters["¡"] = letters["!"].transform(-1, 0, 0, -1, 600, 525)
   letters["¿"] = letters["?"].transform(-1, 0, 0, -1, 600, 525)
   letters["‐"] = letters["‑"] = letters["-"]
-  if (italic) Object.assign(letters, cursive)
+  if (italic) Object.assign(letters, cursive(weight))
   letters["ı"] = clip(letters["i"], box(0, -30, 600, 600))
   return letters
 }
 
 export function readingForms(weight: Weight, italic: boolean) {
   const bold = weight === 700
-  const letters = baseForms(italic)
+  const letters = baseForms(weight, italic)
   if (weight !== 400) {
     for (const [c, p] of Object.entries(letters)) {
-      letters[c] = embolden(p, weightFor(c, weight))
+      if (!/[a-zA-Zı0-9°%$£€¢¥]/.test(c)) letters[c] = embolden(p, weightFor(c, weight))
     }
   }
-  letters["0"] = zero(weight)
   if (italic) {
     for (const [c, p] of Object.entries(letters)) {
       if (!"‐‑-–—".includes(c)) {
@@ -56,7 +57,7 @@ export function readingForms(weight: Weight, italic: boolean) {
   const ext = expand(original, bold, italic)
   // Keep the primary punctuation above. Use the new letters for extended Latin.
   for (const [c, p] of Object.entries(ext)) {
-    if (!(c in letters) && ((/\p{L}/u.test(c) && c.charCodeAt(0) > 127) || "©®™€¢¼½¾¹²³".includes(c))) {
+    if (!(c in letters) && ((/\p{L}/u.test(c) && c.charCodeAt(0) > 127) || "©®™¼½¾¹²³".includes(c))) {
       letters[c] = p
     }
   }

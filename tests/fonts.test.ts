@@ -46,6 +46,39 @@ for (const [left, groups] of Object.entries(kerning)) {
   }
 }
 
+// For a pair that has no precomposed form, the mark still needs its
+// own air above the letter, within the ascent and at zero advance.
+function checkAccents(font: hb.Font) {
+  for (const base of "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") {
+    const ordinary = font.glyphHAdvance(font.nominalGlyph(base.codePointAt(0)!)!)
+    for (const mark of "́̀̈̇̂̃̄̊̆̌̋") {
+      const sample = base + mark
+      const buffer = new hb.Buffer()
+      buffer.addText(sample)
+      buffer.guessSegmentProperties()
+      hb.shape(font, buffer)
+      const pos = buffer.getGlyphPositions()
+      if (pos.length === 1) {
+        const composed = sample.normalize("NFC")
+        assert.equal(composed.length, 1, sample)
+        assert.equal(font.nominalGlyph(composed.codePointAt(0)!), buffer.getGlyphInfos()[0].codepoint, sample)
+        continue
+      }
+      assert.equal(pos.length, 2, sample)
+      assert.equal(pos[0].xAdvance, ordinary, sample)
+      const [letter, accent] = buffer.getGlyphInfos().map((g) => font.glyphExtents(g.codepoint)!)
+      const top = pos[1].yOffset + accent.yBearing
+      assert.equal(pos[1].xAdvance, 0, sample)
+      if ("Ifijlrt".includes(base)) {
+        const left = pos[0].xAdvance + pos[1].xOffset + accent.xBearing
+        assert(left >= 10 && left + accent.width <= ordinary - 10, sample + " overhang")
+      }
+      assert(top <= 897, sample + " at " + top)
+      assert(top + accent.height >= letter.yBearing + 20, sample + " is too close")
+    }
+  }
+}
+
 function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed: boolean) {
   const nominal = (c: string) => font.nominalGlyph(c.codePointAt(0)!)!
   function shape(text: string, ...tags: string[]) {
@@ -88,6 +121,7 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     return
   }
 
+  checkAccents(font)
   const digits = "0123456789"
   const standard = shape(digits)
   const aligned = standard.map((n) => n + ".tnum")
@@ -148,7 +182,7 @@ for (const face of faces)
       const positions = buffer.getGlyphPositions()
       assert.equal(positions.length, 2)
       assert.equal(positions[1].xAdvance, 0)
-      assert.equal(positions[1].yOffset, 732 - 589)
+      assert.equal(positions[1].yOffset, (face.fixed ? 732 : 756) - 589)
       const cmap = new Map(Array.from(data.cmap!.unicode.entries(), ([cp, g]) => [cp, g.name!]))
       reference ??= cmap
       assert.deepEqual(cmap, reference)
@@ -160,7 +194,7 @@ for (const face of faces)
         assert.equal(font.glyphToPath(id).split("M").length - 1, bits.toString(2).replaceAll("0", "").length)
       }
       const { fixed, bold, italic } = face
-      assert.equal(data.glyphs.items.length, fixed ? 892 : 1808)
+      assert.equal(data.glyphs.items.length, fixed ? 892 : 1838)
       assert.equal(data.post!.isFixedPitch, fixed)
       assert.equal(data.os2!.panose.bProportion, fixed ? 9 : 3)
       const name = (id: number) =>
@@ -179,7 +213,7 @@ for (const face of faces)
       const em = data.head.unitsPerEm
       const size = 13
       const cell = font.glyphHAdvance(font.nominalGlyph("│".codePointAt(0)!)!)
-      assert.equal(Number(data.os2!.sCapHeight), fixed ? 675 : 695)
+      assert.equal(Number(data.os2!.sCapHeight), fixed ? 675 : 715)
       assert.equal(cell * size, 8 * em)
       assert.equal(Number(data.os2!.sxHeight) * size, 7 * em)
       const chars = Array.from(cmap.keys(), (cp) => String.fromCodePoint(cp))
@@ -188,7 +222,7 @@ for (const face of faces)
       for (const [id, g] of data.glyphs.items.entries()) {
         const name = g.name!,
           w = font.glyphHAdvance(id),
-          mark = marks.has(name)
+          mark = marks.has(name) || /\.(upper|narrow)$/.test(name)
         assert(!widths.has(name), name)
         widths.set(name, w)
         assert(mark ? w === 0 : fixed ? w === cell : w > 0, name)

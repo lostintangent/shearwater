@@ -1,67 +1,145 @@
 import { Ot } from "ot-builder"
 import { grid, type Weight } from "../family"
-import { cut, move, oval, path, union, type Drawings, type Outline } from "../geometry/outline"
+import { box, cut, move, oval, path, union, type Drawings, type Outline } from "../geometry/outline"
 import type { Glyphs } from "../opentype/glyphs"
 import type { Substitutions } from "../opentype/layout"
 import { advance } from "./spacing"
-import { embolden, weightFor } from "./weight"
+import { pen } from "./pen"
 
-export function zero(weight: Weight) {
-  if (weight === 700) return cut(oval(42, -12, 558, 687), oval(175, 72, 425, 603))
-  if (weight === 550) return cut(oval(51, -12, 549, 687), oval(168, 60, 432, 615))
-  return cut(
-    path(
-      "M312 687C475 687 541 551 541 354C541 134 452 -12 289 -12C125 -12 59 124 59 320C59 543 148 687 312 687Z",
-    ),
-    path(
-      "M290 626C200 626 162 512 162 353C162 169 205 49 310 49C400 49 438 160 438 324C438 512 393 626 290 626Z",
-    ),
-  )
+// A short, sloping flag for prose. Give it room to open on the tabular grid.
+function one(weight: Weight, tabular: boolean) {
+  const { draw } = pen(weight)
+  return tabular
+    ? draw(
+        "M92 544L319 686L358 678Q351 630 351 542V183Q351 103 362 66L505 46V0H106V46L240 66Q251 100 251 185V566L120 497Z",
+        "M81 549L339 688L386 679Q378 628 378 541V185Q378 101 390 75L515 53V0H94V53L222 75Q232 106 232 184V535L111 488Z",
+      )
+    : draw(
+        "M143 556L323 686L366 678Q358 628 358 542V181Q358 103 368 62L458 44V0H157V44L249 62Q258 107 258 188V559L166 512Z",
+        "M130 561L339 688L390 677Q382 627 382 541V181Q382 99 392 70L468 53V0H143V53L227 70Q236 110 236 190V536L153 494Z",
+      )
 }
 
-export function figures() {
+// The two bowls need more light than the counter of a scaled-down zero.
+function percent(weight: Weight) {
+  const { draw } = pen(weight)
+  const bowl = cut(
+    draw(
+      "M114 688C194 688 242 627 242 530C242 415 182 345 98 345C18 345 -30 405 -30 503C-30 616 30 688 114 688Z",
+      "M114 688C199 688 252 628 252 530C252 414 188 345 98 345C13 345 -40 404 -40 503C-40 619 24 688 114 688Z",
+    ),
+    draw(
+      "M101 645C58 645 36 598 36 530C36 446 63 388 111 388C154 388 176 435 176 503C176 587 149 645 101 645Z",
+      "M101 637C66 637 49 592 49 530C49 451 72 396 111 396C146 396 163 441 163 503C163 582 140 637 101 637Z",
+    ),
+  )
+  const slash = draw("M51 -9L481 688H548L118 -9Z", "M38 -9L468 688H561L131 -9Z")
+  return union(bowl, slash, bowl.transform(-1, 0, 0, -1, 600, 678))
+}
+
+// Reuse the drawn S, c, C and Y. Keep the vertical strokes out of the
+// counters so a dollar sign stays open next to a small figure.
+export function currencies(weight: Weight, letters: Drawings) {
+  const { mix, draw } = pen(weight)
+  const w = mix(22, 29)
+  const stem = (x: number, lo: number, hi: number) => box(x - w, lo, x + w, hi)
   return {
-    // A raised ring, small enough to sit beside a measurement.
-    "°": cut(oval(158, 404, 442, 688), oval(215, 460, 385, 632)),
-    "1": path(
-      "M133 559L327 686L359 679V178Q359 105 367 66L450 44V0H166V44L253 65Q262 125 262 192V565L160 515Z",
+    $: union(letters.S.transform(0.9, 0, 0, 0.93, 30, 6), stem(304, 655, 775), stem(287, -98, 18)),
+    "¢": union(letters.c, stem(312, 506, 644), stem(321, -110, 12)),
+    "€": union(
+      letters.C.transform(0.91, 0, 0, 0.94, 48, 4),
+      box(25, 246 - w, 407, 246 + w),
+      box(45, 402 - w, 438, 402 + w),
     ),
-    "2": path(
-      "M73 581Q164 687 301 687C433 687 506 612 506 506C506 383 417 282 179 85H426L501 101L516 0H66V63C280 268 403 383 403 503C403 572 362 618 280 618Q185 618 110 531Z",
+    "¥": union(
+      letters.Y.transform(1, 0, 0, 0.95, 0, 0),
+      box(80, 155 - w, 520, 155 + w),
+      box(80, 294 - w, 520, 294 + w),
     ),
-    "3": path(
-      "M79 592Q164 687 305 687C419 687 492 628 492 536Q492 426 362 366C469 353 523 298 523 208C523 71 407 -12 249 -12Q130 -12 57 49L94 119Q173 52 263 52C357 52 419 106 419 192C419 281 348 323 233 323H193V381H217C328 381 393 438 393 519Q393 621 283 621Q190 621 112 542Z",
+    "£": union(
+      draw(
+        "M51 47C135 76 165 135 159 260L147 464C138 611 233 688 365 688Q464 688 534 632L498 541Q426 624 344 624C274 624 245 566 249 490L261 287Q270 135 164 74H383Q488 74 557 126L532 0H47Z",
+        "M40 50C118 86 142 142 136 260L123 461C114 615 222 688 371 688Q487 688 549 634L508 515Q438 617 358 617C291 617 264 565 269 492L282 285Q290 143 182 89H370Q499 89 570 151L541 0H35Z",
+      ),
+      box(47, 304 - w - 5, 424, 304 + w + 5),
     ),
-    "4": cut(path("M43 238L365 678L442 690V236H546V164H442V0H350V164H43Z"), path("M350 236V546L123 236Z")),
-    "5": path(
-      "M126 675H503L488 591H192L175 410Q214 418 267 418C424 418 521 344 521 212C521 77 411 -12 256 -12Q136 -12 60 55L98 124Q174 51 268 51C358 51 418 107 418 202C418 312 329 360 213 353L97 339Z",
+  }
+}
+
+// Lining figures sit a little below the capitals. The stroke through a
+// curved side has a different weight from the one across the top. The
+// foot of 2 ends in the same lifting gesture as the last stroke of z.
+export function figures(weight: Weight) {
+  const { mix, draw } = pen(weight)
+  const ring = mix(56, 74)
+  return {
+    "%": percent(weight),
+    "°": cut(oval(158, 404, 442, 688), oval(158 + ring, 404 + ring, 442 - ring, 688 - ring)),
+    "0": cut(
+      draw(
+        "M313 688C478 688 541 549 541 354C541 134 452 -12 287 -12C122 -12 59 124 59 320C59 543 148 688 313 688Z",
+        "M314 688C482 688 558 549 558 354C558 134 458 -12 286 -12C118 -12 42 125 42 320C42 545 142 688 314 688Z",
+      ),
+      draw(
+        "M288 630C198 630 164 511 164 355C164 168 205 46 311 46C401 46 436 161 436 321C436 514 393 630 288 630Z",
+        "M287 624C217 624 191 504 191 357C191 170 224 52 313 52C385 52 409 167 409 319C409 506 378 624 287 624Z",
+      ),
+    ),
+    "1": one(weight, false),
+    "2": draw(
+      "M81 581Q163 688 300 688C427 688 513 616 513 509C513 386 409 294 174 73H348Q448 73 517 115L505 0H67V53C277 264 407 392 407 506C407 576 362 626 283 626Q190 626 117 521Z",
+      "M67 586Q151 688 302 688C440 688 532 617 532 507C532 379 413 282 207 84H346Q457 84 533 138L518 0H55V59C257 267 383 391 383 497C383 571 343 620 275 620Q185 620 110 496Z",
+    ),
+    "3": draw(
+      "M82 592Q170 688 307 688C416 688 495 627 495 538Q495 425 359 364C466 351 525 302 525 210C525 76 403 -12 249 -12Q133 -12 63 43L97 128Q162 47 259 47C352 47 418 107 418 197C418 277 357 328 254 328L184 322L194 381H225C336 381 392 442 392 526Q392 628 282 628Q191 628 114 530Z",
+      "M66 598Q159 688 315 688C438 688 513 627 513 537Q513 429 373 367C484 350 542 300 542 209C542 68 412 -12 240 -12Q115 -12 46 44L88 151Q159 53 252 53C338 53 393 111 393 185C393 264 337 323 243 323L166 316L176 385H219C316 385 369 439 369 521Q369 622 275 622Q180 622 105 505Z",
+    ),
+    "4": cut(
+      draw(
+        "M49 231L361 676L444 691Q437 631 437 520V237L546 245V169H437V121Q437 50 452 0H327Q338 47 338 126V169H49Z",
+        "M34 234L342 675L474 691Q461 628 461 520V242L552 250V164H461V121Q461 50 477 0H302Q315 47 315 126V164H34Z",
+      ),
+      draw("M338 237V554L118 237Z", "M315 242V548L108 242Z"),
+    ),
+    "5": draw(
+      "M128 676H508L485 588Q446 600 364 600H187L169 404Q224 416 283 416C427 416 524 342 524 211C524 72 412 -12 254 -12Q136 -12 66 43L101 128Q175 48 266 48C355 48 417 107 417 201C417 317 320 360 206 350L97 334Z",
+      "M113 676H531L504 573Q465 588 371 588H183L169 410Q224 424 291 424C448 424 541 343 541 207C541 66 420 -12 244 -12Q112 -12 49 44L90 150Q163 55 254 55C341 55 392 111 392 193C392 302 315 348 190 345L81 328Z",
     ),
     "6": cut(
-      path(
-        "M480 636C319 604 190 506 170 338Q250 422 349 422C468 422 537 345 537 221C537 88 433 -12 296 -12C144 -12 63 97 63 279C63 499 218 660 465 693Z",
+      draw(
+        "M487 629C320 596 197 493 170 333Q246 420 349 420C462 420 536 344 536 226C536 90 432 -12 296 -12C142 -12 64 99 64 276C64 499 223 658 466 693Z",
+        "M515 618C362 590 237 484 197 332Q266 425 362 425C483 425 550 343 550 226C550 80 440 -12 288 -12C121 -12 50 101 50 280C50 504 219 662 482 693Z",
       ),
-      path("M164 270C164 122 216 48 304 48C384 48 436 116 436 204C436 302 397 352 316 352Q231 352 164 270Z"),
+      draw(
+        "M168 262C168 122 217 46 305 46C384 46 432 117 432 205C432 303 392 354 317 354Q232 354 168 262Z",
+        "M193 254C193 123 233 52 306 52C364 52 404 115 404 202C404 296 372 350 315 350Q242 350 193 254Z",
+      ),
     ),
-    "7": path("M63 675H539V614Q342 288 246 -6H138Q222 188 452 592H153L79 574Z"),
+    "7": draw(
+      "M80 676H524V625C388 406 284 188 244 -7H125C206 194 321 403 451 596H241Q135 596 68 555Z",
+      "M74 676H531V617C395 391 300 185 262 -7H99C181 197 298 399 441 584H244Q130 584 61 537Z",
+    ),
     "8": cut(
       cut(
-        path(
-          "M301 688C433 688 513 622 513 531Q513 425 390 360C491 305 536 256 536 179C536 62 432 -12 291 -12C152 -12 62 54 62 158Q62 276 209 338C124 383 83 438 83 514C83 617 178 688 301 688Z",
+        draw(
+          "M308 688C439 688 517 621 517 529Q517 427 387 361C488 305 536 254 536 177C536 61 430 -12 288 -12C151 -12 64 55 64 155Q64 276 210 337C127 386 84 435 84 517C84 618 176 688 308 688Z",
+          "M311 688C449 688 531 622 531 529Q531 423 400 361C507 302 548 253 548 175C548 59 436 -12 283 -12C137 -12 52 55 52 155Q52 276 196 337C112 392 70 439 70 515C70 622 174 688 311 688Z",
         ),
-        path("M333 388Q421 436 421 520C421 585 370 631 299 631Q179 631 179 535Q179 448 333 388Z"),
+        draw(
+          "M330 391Q420 438 420 522C420 587 371 634 300 634Q184 634 184 538Q184 451 330 391Z",
+          "M347 406Q402 444 402 518C402 581 360 628 300 628Q204 628 204 545Q204 481 347 406Z",
+        ),
       ),
-      path("M268 310Q158 262 158 168C158 99 213 46 300 46C385 46 437 93 437 159Q437 243 268 310Z"),
+      draw(
+        "M266 309Q166 258 166 170C166 99 211 44 297 44C384 44 435 92 435 157Q435 238 266 309Z",
+        "M246 292Q194 254 194 171C194 101 232 50 301 50C380 50 408 94 408 149Q408 209 246 292Z",
+      ),
     ),
   }
 }
 
 function lean(p: Outline, italic: boolean) {
   return italic ? p.transform(1, 0, 0.154, 1, -0.154 * 310, 0) : p
-}
-
-function wideOne(weight: Weight, italic: boolean) {
-  const digit = path("M87 531L329 685L364 678V64L512 48V0H111V47L268 64V552L116 484Z")
-  return lean(weight === 400 ? digit : embolden(digit, weightFor("1", weight)), italic)
 }
 
 function feather(weight: Weight) {
@@ -84,7 +162,7 @@ export function figureFeatures(glyphs: Glyphs, substitutions: Substitutions, let
   for (const digit of "0123456789") {
     const glyph = glyphs.base(digit)
     const dx = (grid.cell - advance(digit)) / 2
-    const cell = digit === "1" ? wideOne(weight, italic) : move(letters[digit], dx)
+    const cell = digit === "1" ? lean(one(weight, true), italic) : move(letters[digit], dx)
     const aligned = glyphs.add(glyph.name + ".tnum", cell)
     table.set(glyph, aligned)
     if (digit === "0") {
