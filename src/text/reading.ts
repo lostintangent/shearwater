@@ -16,7 +16,7 @@ import { weightFor, embolden } from "./weight"
 function baseForms(italic: boolean) {
   const letters: Drawings = {}
   for (const [c, { ink, width }] of Object.entries(roman)) {
-    const [sx, sy] = [advance(c) / width, /\p{Ll}/u.test(c) ? 525 / 512 : 675 / 693]
+    const [sx, sy] = [advance(c) / width, /\p{Ll}/u.test(c) ? 525 / 512 : 695 / 693]
     // Keep s slightly narrower than a proportional stretch.
     const original = c === "s" ? ink.transform(0.949, 0, 0, 1, 15.3, 0) : ink
     letters[c] = original.transform(sx, 0, 0, sy, 300 * (1 - sx), 0)
