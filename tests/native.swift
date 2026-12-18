@@ -160,12 +160,17 @@ for style in readingStyles {
         let (_, width) = shape(["tnum"], String(digit))
         precondition(abs(width - 17.0 * 8 / 13) < 0.001)
     }
-    let opening = "To see. Try again. We waited. Yes, you. Take 12."
+    let opening = "To see. Try again. We waited. Yes, you. Take 12. WAV, AV1 and YAML."
     let (_, composed) = shape([], opening)
     let (_, to) = shape([], "To")
     let (_, cap) = shape([], "T")
     let (_, lower) = shape([], "o")
     precondition(to < cap + lower - 1)
+    let (_, wave) = shape([], "WAV")
+    let (_, w) = shape([], "W")
+    let (_, a) = shape([], "A")
+    let (_, v) = shape([], "V")
+    precondition(wave < w + a + v - 2)
     let (plain,base) = shape([])
     var signatures = Set<[CGGlyph]>()
     for tag in ["ss04","ss05","ss06","ss08","ss09","ss10"] {

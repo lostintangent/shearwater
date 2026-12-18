@@ -47,7 +47,7 @@ export class Substitutions {
   }
 }
 
-function wordStarts(glyphs: Glyphs) {
+function letterPairs(glyphs: Glyphs) {
   const pairs = new Ot.Gpos.Pair()
   const zero = Ot.Gpos.ZeroAdjustment
   for (const [cap, groups] of Object.entries(kerning)) {
@@ -91,7 +91,7 @@ export function positioning(glyphs: Glyphs) {
     }
   }
   const features: Ot.Gpos.Feature[] = [{ tag: "mark", lookups: [attach] }]
-  if (!glyphs.face.fixed) features.push({ tag: "kern", lookups: [wordStarts(glyphs)] })
+  if (!glyphs.face.fixed) features.push({ tag: "kern", lookups: [letterPairs(glyphs)] })
   const lookups = features.flatMap((feature) => feature.lookups)
   return { gdef, gpos: new Ot.Gpos.Table(scripts(features), features, lookups) }
 }

@@ -11,6 +11,9 @@ export function distinct(letters: Drawings, voice: Voice, bold: boolean, italic:
   // Build on upright forms. Apply the slope after drawing because a sloped
   // ascender needs different clearance from a dot or a short shoulder.
   const slope = (voice === "Tide" ? 0.118 : 0) + (italic ? 0.15 : 0)
+  // Tide already leans. Adding the full italic slope to the capitals
+  // would bring the two diagonals of AV together in Bold Italic.
+  const capSlope = voice === "Tide" && italic ? 0.16 : slope
   draw[voice](letters, bold)
   for (const c of "abcdefghijklmnopqrstuvwxyzı" + uppercase) {
     let p = letters[c]
@@ -25,7 +28,8 @@ export function distinct(letters: Drawings, voice: Voice, bold: boolean, italic:
       p = p.transform(0.91, 0, 0, 1, 27, 0)
     }
     if (slope) {
-      p = p.transform(1, 0, slope, 1, -slope * 295, 0)
+      const lean = uppercase.includes(c) ? capSlope : slope
+      p = p.transform(1, 0, lean, 1, -lean * 295, 0)
     }
     letters[c] = p
   }

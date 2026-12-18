@@ -36,12 +36,12 @@ function checkCrossbars(font: hb.Font, em: number) {
     }
 }
 
-const wordStarts = new Map<string, number>()
+const pairAdjustments = new Map<string, number>()
 for (const [left, groups] of Object.entries(kerning)) {
   for (const [right, amount] of Object.entries(groups)) {
     for (const letter of right) {
-      assert(!wordStarts.has(left + letter), left + letter)
-      wordStarts.set(left + letter, amount)
+      assert(!pairAdjustments.has(left + letter), left + letter)
+      pairAdjustments.set(left + letter, amount)
     }
   }
 }
@@ -93,7 +93,7 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     const nfc = text.normalize("NFC")
     const expected = Array.from(nfc).reduce((w, c, index) => {
       const width = tags.includes("tnum") && /[0-9]/.test(c) ? grid.cell : font.glyphHAdvance(nominal(c))
-      const adjustment = fixed ? 0 : (wordStarts.get(nfc.slice(index, index + 2)) ?? 0)
+      const adjustment = fixed ? 0 : (pairAdjustments.get(nfc.slice(index, index + 2)) ?? 0)
       return w + width + adjustment
     }, 0)
     assert.equal(
@@ -103,8 +103,8 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     )
     return buffer.getGlyphInfos().map((item) => font.glyphName(item.codepoint))
   }
-  const starts = Array.from(wordStarts.keys()).join(" ")
-  for (const text of [...samples, starts])
+  const pairs = Array.from(pairAdjustments.keys()).join(" ")
+  for (const text of [...samples, pairs])
     assert.deepEqual(
       shape(text),
       Array.from(text, (c) => font.glyphName(nominal(c))),
@@ -140,9 +140,15 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
   const tags = ["ss04", "ss05", "ss06", "ss08", "ss09", "ss10"]
   const letters = chars.filter((c) => /\p{L}/u.test(c)).join("")
   for (const tag of tags) {
-    shape(starts, tag)
-    shape(starts, tag, "ss07")
-    for (const sample of ["new original role", "étage. árbol! café", "a\u0301 b o-O", letters]) {
+    shape(pairs, tag)
+    shape(pairs, tag, "ss07")
+    for (const sample of [
+      "new original role",
+      "étage. árbol! café",
+      "a\u0301 b o-O",
+      "WAV and YAML or AV1",
+      letters,
+    ]) {
       const text = sample.normalize("NFC")
       const base = shape(text)
       assert.equal(base.length, text.length)
