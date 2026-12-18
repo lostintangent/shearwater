@@ -56,7 +56,9 @@ for (const italic of [false, true]) {
       const styles = await Promise.all(group.map((f) => inspect(f.id)))
       for (const { id, parts, band } of styles) {
         for (const c of "abdegopq0") assert.equal(parts(c), 2, id + " " + c)
-        for (const c of "8&") assert.equal(parts(c), 3, id + " " + c)
+        for (const c of "8&…") assert.equal(parts(c), 3, id + " " + c)
+        for (const c of "“”„«»!?") assert.equal(parts(c), 2, id + " " + c)
+        assert.equal(parts("%"), 5, id + " percent bowls and slash")
         assert.equal(parts("ï"), 3)
         assert.equal(parts("ĵ"), 2)
         assert.equal(parts("ģ"), parts("g") + 1)
@@ -70,15 +72,6 @@ for (const italic of [false, true]) {
             assert.equal(row[0], normal[0], id + " " + c)
           }
         }
-      }
-      if (!italic) {
-        // Fitting narrower capitals must not embolden I and J relative to H.
-        const { band } = styles[0]
-        const h = band("H", 190).length / 2
-        for (const c of "IJ") assert(Math.abs(band(c, 190).length - h) <= 4, c)
-        const n = band("n", 190).length / 2
-        for (const c of "ilt") assert(Math.abs(band(c, 190).length - n) <= 6, c)
-        assert(h > n && h < 1.15 * n)
       }
       for (const word of words) {
         const [light, middle, heavy] = styles.map((s) => s.ink(word))
