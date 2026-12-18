@@ -120,6 +120,23 @@ function checkStrokes(font: hb.Font, { italic, weight }: Face) {
   const [bottom, top] = measure(font, "o").layers
   assert(top.length >= 40 && top.length <= 63 && bottom.length >= 40 && bottom.length <= 64, "o thins")
   assert(top.start - bottom.end >= 390, "o counter")
+  if (italic) {
+    // The period and colon should follow the bottom of the slant. Hold
+    // the same clearances in “minimum” and “Wednesday. We tried again.”
+    const dot = measure(font, ".").scan(55)[0]
+    near("italic full stop", dot.start, 33, 4)
+    near("bottom dot of colon", measure(font, ":").scan(55)[0].start, dot.start, 1)
+    const after = (left: string, right: string) => {
+      const last = measure(font, left).scan(252).at(-1)!
+      const first = measure(font, right).scan(252)[0]
+      return font.glyphHAdvance(font.nominalGlyph(left.charCodeAt(0))!) - last.end + first.start
+    }
+    const nn = after("n", "n")
+    for (const c of "md") near(c + "n", after(c, "n"), nn, 35)
+    near("np", after("n", "p"), nn, 14)
+    const y = measure(font, "Y").scan(710)[0]
+    assert(y.start >= 110, "italic Y crowds the preceding word")
+  }
   const zero = measure(font, "0").scan(335)
   assert.equal(zero.length, 2)
   assert(zero[1].start - zero[0].end >= 202, "zero counter")
@@ -168,9 +185,13 @@ const kerned = Object.entries(kerning).flatMap(([left, groups]) =>
   Object.keys(groups).flatMap((group) => Array.from(group, (right) => left + right)),
 )
 const caps = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+const lowercase = caps.toLowerCase()
+const beforeStop = Array.from(caps + lowercase + "0123456789").flatMap((left) =>
+  Array.from(".,:;…", (right) => left + right),
+)
 const ordinary = [
   ...kerned,
-  ...Array.from(caps).flatMap((left) => Array.from(caps + caps.toLowerCase(), (right) => left + right)),
+  ...Array.from(caps).flatMap((left) => Array.from(caps + lowercase, (right) => left + right)),
   ..."fi ft kb vw ry oo “W r” I’ 11 10 00 22 77 0%".split(" "),
 ]
 const modes = [
@@ -190,7 +211,7 @@ function checkGaps(font: hb.Font) {
   }
   const checked = new Set<string>()
   for (const tags of modes) {
-    const pairs = tags.length ? kerned : ordinary
+    const pairs = [...(tags.length ? kerned : ordinary), ...beforeStop]
     const buf = new hb.Buffer()
     buf.addText(pairs.join(" "))
     buf.guessSegmentProperties()

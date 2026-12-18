@@ -5,7 +5,7 @@ import { FontIo, Ot } from "ot-builder"
 import * as hb from "harfbuzzjs"
 import { decompress } from "wawoff2"
 import { faces, grid } from "../src/family"
-import { kerning } from "../src/text/kerning"
+import { kerning, stops } from "../src/text/kerning"
 
 const ctx = createCanvas(1, 1).getContext("2d")
 const samples = [
@@ -126,6 +126,20 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     const widths = Array.from(group, (c) => font.glyphHAdvance(nominal(c)))
     assert.equal(new Set(widths).size, 1, group)
   }
+  // A full stop is free to tuck under the last letter of a word, but
+  // changing style before it must not change the width of the line.
+  for (const [c, offset] of Object.entries(stops)) {
+    for (const mark of [".", ","]) {
+      const buffer = new hb.Buffer()
+      buffer.addText(c + mark)
+      buffer.guessSegmentProperties()
+      hb.shape(font, buffer)
+      const [left, right] = buffer.getGlyphPositions()
+      assert.equal(left.xAdvance, font.glyphHAdvance(nominal(c)))
+      assert.equal(right.xAdvance, font.glyphHAdvance(nominal(mark)))
+      assert.equal(right.xOffset, offset)
+    }
+  }
   const digits = "0123456789"
   const standard = shape(digits)
   const aligned = standard.map((n) => n + ".tnum")
@@ -150,7 +164,7 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
       "new original role",
       "étage. árbol! café",
       "a\u0301 b o-O",
-      "WAV and YAML or AV1",
+      "WAV. We read YAML, AVATAR and AV1. On Wednesday, we tried WAV, CSV, JSON and XML.",
       letters,
     ]) {
       const text = sample.normalize("NFC")

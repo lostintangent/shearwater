@@ -3,7 +3,7 @@ import { box, cut, move, union, type Outline } from "../geometry/outline"
 import type { Weight } from "../family"
 import { pen } from "./pen"
 
-export function sentence(weight: Weight) {
+export function sentence(weight: Weight, italic: boolean) {
   const { draw, mix } = pen(weight)
   const point = draw(
     "M239 46Q232 63 246 84L273 111Q300 132 329 109L354 84Q375 57 354 29L330 4Q298 -21 272 3L245 28Z",
@@ -13,6 +13,14 @@ export function sentence(weight: Weight) {
     "M211 -108Q294 -45 287 11C255 11 234 33 234 64Q234 123 297 123C343 123 367 88 367 43Q367 -59 239 -146Z",
     "M203 -101Q289 -40 284 6C246 6 221 32 221 68Q221 137 296 137C351 137 380 96 380 44Q380 -63 237 -150Z",
   )
+  // Tuck the descending tail under the italic dot. Its tip must clear
+  // the previous letter when the whole mark moves left on the slant.
+  const pause = italic
+    ? draw(
+        "M241 -108Q299 -43 287 11C255 11 234 33 234 64Q234 123 297 123C343 123 367 88 367 43Q367 -59 268 -146Z",
+        "M239 -101Q294 -39 284 6C246 6 221 32 221 68Q221 137 296 137C351 137 380 96 380 44Q380 -63 273 -150Z",
+      )
+    : comma
   // The comma and the apostrophe leave the line in the same direction.
   // Keep enough air between the two strokes of an opening quotation.
   const close = draw(
@@ -54,9 +62,9 @@ export function sentence(weight: Weight) {
   return {
     "&": ampersand,
     ".": point,
-    ",": comma,
+    ",": pause,
     ":": union(point, move(point, 0, 366)),
-    ";": union(comma, move(point, 0, 366)),
+    ";": union(pause, move(point, 0, 366)),
     "’": close,
     "‘": opening,
     "“": pair(opening),

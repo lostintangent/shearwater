@@ -1,5 +1,5 @@
 import { Ot, Sigma } from "ot-builder"
-import { kerning } from "../text/kerning"
+import { kerning, stops } from "../text/kerning"
 import type { Glyphs } from "./glyphs"
 
 function scripts<L>(features: Ot.GsubGpos.FeatureT<L>[]) {
@@ -60,6 +60,18 @@ function letterPairs(glyphs: Glyphs) {
   return pairs
 }
 
+// Apply offsets in a separate lookup. A pair that positions both glyphs
+// must not skip the second pair in a sequence such as WAV.
+function placeStops(glyphs: Glyphs) {
+  const pairs = new Ot.Gpos.Pair()
+  const zero = Ot.Gpos.ZeroAdjustment
+  const marks = [".", ","].flatMap((c) => glyphs.forms.get(c)!)
+  for (const [c, dX] of Object.entries(stops)) {
+    pairs.adjustments.set(glyphs.forms.get(c)!, marks, [zero, { ...zero, dX }])
+  }
+  return pairs
+}
+
 export function positioning(glyphs: Glyphs) {
   const { italic } = glyphs.face
   const gdef = new Ot.Gdef.Table()
@@ -91,7 +103,7 @@ export function positioning(glyphs: Glyphs) {
     }
   }
   const features: Ot.Gpos.Feature[] = [{ tag: "mark", lookups: [attach] }]
-  if (!glyphs.face.fixed) features.push({ tag: "kern", lookups: [letterPairs(glyphs)] })
+  if (!glyphs.face.fixed) features.push({ tag: "kern", lookups: [letterPairs(glyphs), placeStops(glyphs)] })
   const lookups = features.flatMap((feature) => feature.lookups)
   return { gdef, gpos: new Ot.Gpos.Table(scripts(features), features, lookups) }
 }

@@ -24,7 +24,7 @@ function baseForms(weight: Weight, italic: boolean) {
   }
   Object.assign(letters, figures(weight, italic), currencies(weight, letters))
   letters["9"] = letters["6"].transform(-1, 0, 0, -1, 600, 676)
-  Object.assign(letters, sentence(weight))
+  Object.assign(letters, sentence(weight, italic))
   letters[")"] = letters["("].transform(-1, 0, 0, 1, 600, 0)
   letters['"'] = union(move(letters["'"], -89), move(letters["'"], 89))
   letters["¡"] = letters["!"].transform(-1, 0, 0, -1, 600, 525)
@@ -54,27 +54,32 @@ export function readingForms(weight: Weight, italic: boolean) {
       letters[c] = p
     }
   }
-  fitToAdvances(letters, italic)
+  fitToAdvances(letters, weight, italic)
   accents(letters, ext, weight, italic)
   return letters
 }
 
-function fitToAdvances(letters: Drawings, italic: boolean) {
+function fitToAdvances(letters: Drawings, weight: Weight, italic: boolean) {
+  // Make room for the heavier mark on the left, including after a serif.
+  const stopCenter = weight === 700 ? 286 : weight === 550 ? 293 : 300
   for (const [k, shape] of Object.entries(letters)) {
     let p = shape
     const a = advance(k)
     if (!a || !p.hasInk) {
       continue
     }
-    const margin = marginFor(k, italic)
+    // Low italic punctuation follows the feet of the letters. A colon
+    // has the same baseline dot as a period even though its top leans out.
+    const low = italic && ".,:;…".includes(k)
+    const margin = low ? 0 : marginFor(k, italic)
     if ("æœ".includes(k)) {
       p = p.transform(1.425, 0, 0, 1, -127.5, 0)
     }
     // An italic O has handles beyond its sides. Fitting to those handles
     // narrows the bowl even though all its ink is already inside the cell.
-    const [l, , r] = /\p{Lu}/u.test(k) ? p.bounds : p.controlPointBounds
+    const [l, , r] = low || /\p{Lu}/u.test(k) ? p.bounds : p.controlPointBounds
     const sx = Math.min(1, (a - 2 * margin) / (r - l))
-    const center = "‘’“”„‚.,:;»«…".includes(k) ? (l + r) / 2 : 300
+    const center = low ? stopCenter : "‘’“”„‚.,:;»«…".includes(k) ? (l + r) / 2 : 300
     const dx = Math.max(margin - l * sx, Math.min(a - margin - r * sx, a / 2 - center * sx))
     letters[k] = p.transform(sx, 0, 0, 1, dx, 0)
   }

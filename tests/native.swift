@@ -216,10 +216,12 @@ let text =
     + "To keep watching the post you have to turn halfway toward the back of the boat, a full 45°. "
     + "Now put the post a hundred metres away and make the same short trip. " + "Your head turns just 5.7°. "
     + "At a kilometre you need barely half a degree. "
-    + "You could follow that post with the smallest flick of your eyes."
+    + "You could follow that post with the smallest flick of your eyes. "
+    + "On Wednesday, the recording was a WAV. We tried the file on the ferry. "
+    + "Of the two, only one was in the JSON file."
 let phrases = [
     "ten metres", "The ferry", "To keep", "turn halfway", "45°", "Your head", "just 5.7°", "You could",
-    "smallest flick",
+    "smallest flick", "Wednesday", "WAV", "We tried", "ferry.", "Of the two,", "JSON",
 ]
 let points = text.indices.filter { $0 == text.startIndex || text[text.index(before: $0)].isWhitespace }.map {
     $0.utf16Offset(in: text)

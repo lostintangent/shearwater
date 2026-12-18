@@ -1,6 +1,5 @@
 // Close the space under a capital's crossbar and between opposing diagonals.
-// Every style and voice, including initials, shares these adjustments. Leave
-// periods, quotes and spaces independent of the style of the adjacent word.
+// Every style and voice, including initials, shares these adjustments.
 export const kerning = {
   A: { V: -142, W: -99, Y: -98, T: -92, OCGQ: -32 },
   D: { A: -42, VY: -42, W: -31, X: -34 },
@@ -13,4 +12,20 @@ export const kerning = {
   F: { A: -91, acdegoqsàáåçèéòóø: -45, r: -18 },
   P: { A: -96, adoqgàáåòóø: -24 },
   K: { OCGQ: -42, cdegoqçèéòó: -26, uyw: -40 },
+} as const
+
+// Bring punctuation under an open right side without taking space out of
+// the line. A Markdown run can end before the stop or immediately after it.
+export const stops = {
+  T: -85,
+  V: -85,
+  W: -72,
+  Y: -85,
+  P: -84,
+  F: -85,
+  r: -80,
+  v: -52,
+  w: -53,
+  y: -41,
+  f: -42,
 } as const
