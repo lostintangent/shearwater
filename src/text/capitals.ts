@@ -52,6 +52,7 @@ export function capitals(weight: Weight, italic: boolean) {
     )
   }
 
+  const uStem = italic ? 232 : 225
   return {
     A: letter(
       649,
@@ -150,7 +151,7 @@ export function capitals(weight: Weight, italic: boolean) {
     ),
     R: letter(
       634,
-      post(92, 106, [106, 157], 160),
+      post(92, 106, [111, 165], 160),
       capBowl(693, 287, 535),
       draw(
         "M265 312L366 319L477 164C539 81 579 38 646 27L636 -6Q524 -37 436 77Z",
@@ -176,7 +177,7 @@ export function capitals(weight: Weight, italic: boolean) {
       714,
       draw(
         "M66 693H209Q194 618 194 478V274C194 130 251 52 370 52C482 52 545 127 545 264V478Q545 619 529 693H646Q631 622 631 478V268C631 92 528 -13 348 -13C158 -13 80 89 80 255V477Q80 625 66 693Z",
-        "M49 693H242Q225 615 225 477V274C225 135 266 60 374 60C479 60 527 136 527 266V476Q527 619 511 693H666Q650 622 650 478V271C650 88 535 -13 337 -13C151 -13 62 91 62 255V476Q62 625 49 693Z",
+        `M49 693H${uStem + 17}Q${uStem} 615 ${uStem} 477V274C${uStem} 135 266 60 374 60C479 60 527 136 527 266V476Q527 619 511 693H666Q650 622 650 478V271C650 88 535 -13 337 -13C151 -13 62 91 62 255V476Q62 625 49 693Z`,
       ),
     ),
     V: letter(

@@ -1,7 +1,7 @@
 import type { SpeakerSet } from "./sets"
 import { advance } from "../text/spacing"
 import type { Weight } from "../family"
-import { embolden, weightFor } from "../text/weight"
+import { embolden } from "../text/weight"
 import { distinct } from "../voices/distinct"
 import { box, clip, dot, stroke, union, Outline } from "../geometry/outline"
 import { drawMono } from "../terminal/mono"
@@ -79,7 +79,10 @@ export function drawVoiceBase(weight: Weight, requestedItalic: boolean, set?: Sp
   }
   if (weight === 550) {
     for (const [c, p] of Object.entries(letters)) {
-      if (/\p{L}/u.test(c)) letters[c] = embolden(p, weightFor(c, weight))
+      if (/\p{L}/u.test(c)) {
+        const amount = "ijıltfr".includes(c) ? 14 : "mwaegs".includes(c) ? 16 : 19
+        letters[c] = embolden(p, amount)
+      }
     }
   }
   // Construct accents from these outlines before applying sidebearings.

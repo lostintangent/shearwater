@@ -13,7 +13,6 @@ import { advance, marginFor } from "./spacing"
 import { sentence } from "./details"
 import { figures, currencies } from "./figures"
 import { cursive } from "./italic"
-import { weightFor, embolden } from "./weight"
 
 function baseForms(weight: Weight, italic: boolean) {
   const roman = { ...lowercase(weight), ...capitals(weight, italic) }
@@ -24,9 +23,9 @@ function baseForms(weight: Weight, italic: boolean) {
     const original = c === "s" ? ink.transform(0.949, 0, 0, 1, 15.3, 0) : ink
     letters[c] = original.transform(sx, 0, 0, sy, 300 * (1 - sx), 0)
   }
-  Object.assign(letters, figures(weight), currencies(weight, letters))
+  Object.assign(letters, figures(weight, italic), currencies(weight, letters))
   letters["9"] = letters["6"].transform(-1, 0, 0, -1, 600, 676)
-  Object.assign(letters, sentence())
+  Object.assign(letters, sentence(weight))
   letters[")"] = letters["("].transform(-1, 0, 0, 1, 600, 0)
   letters['"'] = union(move(letters["'"], -89), move(letters["'"], 89))
   letters["¡"] = letters["!"].transform(-1, 0, 0, -1, 600, 525)
@@ -40,11 +39,6 @@ function baseForms(weight: Weight, italic: boolean) {
 export function readingForms(weight: Weight, italic: boolean) {
   const bold = weight === 700
   const letters = baseForms(weight, italic)
-  if (weight !== 400) {
-    for (const [c, p] of Object.entries(letters)) {
-      if (!/[a-zA-Zı0-9°%$£€¢¥]/.test(c)) letters[c] = embolden(p, weightFor(c, weight))
-    }
-  }
   if (italic) {
     for (const [c, p] of Object.entries(letters)) {
       if (!"‐‑-–—".includes(c)) {

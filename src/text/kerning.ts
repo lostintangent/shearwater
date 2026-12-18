@@ -6,7 +6,7 @@ export const kerning = {
   V: { acdegoqsàáåçèéòóø: -64, âãäêëôõö: -30, pruy: -24 },
   W: { acdegoqsàáåçèéòóø: -44, âãäêëôõö: -28 },
   Y: { acdegoqsàáåçèéòóø: -86, pruy: -44, âãäêëôõö: -32 },
-  F: { acdegoqrsàáåçèéòóø: -42 },
+  F: { acdegoqsàáåçèéòóø: -42, r: -18 },
   P: { adoqgàáåòóø: -22 },
   K: { cdegoqçèéòó: -26, uyw: -40 },
 } as const

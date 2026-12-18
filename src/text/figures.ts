@@ -69,9 +69,12 @@ export function currencies(weight: Weight, letters: Drawings) {
 // Lining figures sit a little below the capitals. The stroke through a
 // curved side has a different weight from the one across the top. The
 // foot of 2 ends in the same lifting gesture as the last stroke of z.
-export function figures(weight: Weight) {
+export function figures(weight: Weight, italic: boolean) {
   const { mix, draw } = pen(weight)
   const ring = mix(56, 74)
+  // Fitting the leaning zero narrows its counter at the heavier end.
+  const left = italic ? 183 : 191
+  const right = 600 - left
   return {
     "%": percent(weight),
     "°": cut(oval(158, 404, 442, 688), oval(158 + ring, 404 + ring, 442 - ring, 688 - ring)),
@@ -82,7 +85,7 @@ export function figures(weight: Weight) {
       ),
       draw(
         "M288 630C198 630 164 511 164 355C164 168 205 46 311 46C401 46 436 161 436 321C436 514 393 630 288 630Z",
-        "M287 624C217 624 191 504 191 357C191 170 224 52 313 52C385 52 409 167 409 319C409 506 378 624 287 624Z",
+        `M287 624C217 624 ${left} 504 ${left} 357C${left} 170 224 52 313 52C385 52 ${right} 167 ${right} 319C${right} 506 378 624 287 624Z`,
       ),
     ),
     "1": one(weight, false),
@@ -145,11 +148,11 @@ function lean(p: Outline, italic: boolean) {
 function feather(weight: Weight) {
   switch (weight) {
     case 400:
-      return path("M232 267Q225 410 375 425Q383 286 232 267Z")
+      return path("M232 261Q225 406 368 421Q375 276 232 261Z")
     case 550:
-      return path("M230 260Q215 413 374 427Q387 282 230 260Z")
+      return path("M238 255Q221 416 362 425Q379 264 238 255Z")
     case 700:
-      return path("M229 251Q204 419 374 429Q390 276 229 251Z")
+      return path("M247 248Q216 418 353 430Q384 260 247 248Z")
   }
 }
 
@@ -166,7 +169,9 @@ export function figureFeatures(glyphs: Glyphs, substitutions: Substitutions, let
     const aligned = glyphs.add(glyph.name + ".tnum", cell)
     table.set(glyph, aligned)
     if (digit === "0") {
-      const marked = union(cell, lean(feather(weight), italic))
+      // The feather already has its own slope. Leaning it again pushes
+      // the tip into the right side of a Bold Italic zero.
+      const marked = union(cell, move(feather(weight), italic ? 4 : 0))
       const normal = glyphs.alternate(digit, "feather", move(marked, -dx))
       const alignedMarked = glyphs.add("zero.tnum.feather", marked)
       zeros.set(glyph, normal)

@@ -111,17 +111,23 @@ const margins: Record<string, number> = {
   "7": 38,
   jiılťľ: 16,
   TAVWYX: 28,
-  KMZR: 25,
+  KMZROCQS: 26,
+  "&“”„": 37,
+  "()!¡": 26,
   kvwxyz: 24,
   oegca: 26,
 }
 export function marginFor(char: string, italic: boolean) {
   const root = char.normalize("NFD")[0]
-  if (italic && /[A-Z]/.test(root)) return /[AMRTVWXYZ]/.test(root) ? 24 : 19
+  if (italic && /[A-Z]/.test(root)) {
+    if ("AR".includes(root)) return 37
+    return "MOTVWXYZ".includes(root) ? 24 : 19
+  }
+  if (italic && root === "b") return 21
   if (char === "f") return italic ? 4 : 25
   if (root === "t" && char !== "ť") return 30
   if ("mnh".includes(root)) return italic ? 38 : 31
-  if (root === "r") return italic ? 13 : 27
+  if (root === "r") return italic ? 20 : 27
   if (italic && "aud".includes(root)) return 36
   if (italic && root === "s") return 28
   for (const [group, margin] of Object.entries(margins)) if (group.includes(char)) return margin
