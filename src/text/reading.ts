@@ -77,7 +77,7 @@ function fitToAdvances(letters: Drawings, weight: Weight, italic: boolean) {
     }
     // An italic O has handles beyond its sides. Fitting to those handles
     // narrows the bowl even though all its ink is already inside the cell.
-    const [l, , r] = low || /\p{Lu}/u.test(k) ? p.bounds : p.controlPointBounds
+    const [l, , r] = low || /[\p{Lu}0-9]/u.test(k) ? p.bounds : p.controlPointBounds
     const sx = Math.min(1, (a - 2 * margin) / (r - l))
     const center = low ? stopCenter : "‘’“”„‚.,:;»«…".includes(k) ? (l + r) / 2 : 300
     const dx = Math.max(margin - l * sx, Math.min(a - margin - r * sx, a / 2 - center * sx))

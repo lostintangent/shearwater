@@ -140,6 +140,12 @@ function checkStrokes(font: hb.Font, { italic, weight }: Face) {
   const zero = measure(font, "0").scan(335)
   assert.equal(zero.length, 2)
   assert(zero[1].start - zero[0].end >= 202, "zero counter")
+  // Measure the diagonal of 7 perpendicular to the curve. The top bar
+  // alone can make a faint diagonal look heavy enough by total area.
+  const seven = measure(font, "7")
+  const dash = seven.scan(335)[0]
+  const diagonal = seven.thickness((dash.start + dash.end) / 2, 335)
+  assert(diagonal >= (italic ? [63, 78, 90] : [75, 92, 110])[index], "7 diagonal " + diagonal)
   for (const y of [155, 518]) {
     const ink = measure(font, "%").scan(y)
     assert.equal(ink.length, 3, "percent bowl and slash")

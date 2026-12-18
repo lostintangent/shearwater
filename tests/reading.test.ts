@@ -74,6 +74,13 @@ for (const italic of [false, true]) {
           }
         }
       }
+      // A number often carries the whole stress in an answer. Measure
+      // both steps so that even a short value still has a separate Bold.
+      for (const value of ["5.7°", "45°", "1,024", "99.5%"]) {
+        const [plain, emphasis, bold] = styles.map((s) => s.ink(value))
+        assert(emphasis >= plain * (italic ? 1.13 : 1.15), value + " needs more emphasis")
+        assert(bold >= emphasis * 1.09, value + " is too close to Bold")
+      }
       for (const word of words) {
         const [light, middle, heavy] = styles.map((s) => s.ink(word))
         assert(light < middle && middle < heavy, word)
