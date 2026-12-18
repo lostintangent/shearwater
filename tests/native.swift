@@ -2,7 +2,9 @@ import AppKit
 import CoreText
 
 let styles = ["Regular", "Bold", "Italic", "BoldItalic"]
-for post in ["ShearwaterMicro","ShearwaterMono"] {
+let families = ["Shearwater", "Shearwater Mono"]
+for family in families {
+    let post = family.replacingOccurrences(of: " ", with: "")
     for style in styles {
         let path = "dist/\(post)-\(style).ttf"
         var error: Unmanaged<CFError>?
@@ -11,51 +13,51 @@ for post in ["ShearwaterMicro","ShearwaterMono"] {
         }
     }
 }
-for micro in [false,true] {
-    let family = micro ? "Shearwater Micro" : "Shearwater Mono"
-    let post=family.replacingOccurrences(of:" ",with:"")
-    let pointSize:CGFloat=micro ? 12:13
-    let cell:CGFloat=micro ? 7:8
-    let desc = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute:family] as CFDictionary)
-    func face(_ size: CGFloat, _ index: Int) -> CTFont {
-        var f = CTFontCreateWithFontDescriptor(desc, size, nil)
-        if index & 1 == 1 { f = CTFontCreateCopyWithSymbolicTraits(f, 0, nil, .traitBold, .traitBold)! }
-        if index & 2 == 2 { f = CTFontCreateCopyWithSymbolicTraits(f, 0, nil, .traitItalic, .traitItalic)! }
-        return f
-    }
-    let list = NSFontManager.shared.availableFontFamilies
-    precondition(list.contains(family))
-    for index in styles.indices {
-        let f=face(pointSize,index)
-        let traits=CTFontGetSymbolicTraits(f)
-        print(CTFontCopyPostScriptName(f),traits.contains(.traitMonoSpace), CTFontGetAscent(f),CTFontGetDescent(f),CTFontGetXHeight(f),CTFontGetUnderlinePosition(f),CTFontGetUnderlineThickness(f))
-        precondition(CTFontCopyPostScriptName(f) as String == post+"-"+styles[index])
-        precondition(traits.contains(.traitMonoSpace))
-        for size in [6, 11, 12, 13, 14, 16, 24, 96] {
-            let font=face(CGFloat(size),index)
-            var text=Array("abcdefghijklmnopqrstuvwxyz0l│".utf16)
-            var ids=Array(repeating:CGGlyph(0),count:text.count)
-            precondition(CTFontGetGlyphsForCharacters(font,&text,&ids,ids.count))
-            var widths=Array(repeating:CGSize.zero,count:ids.count)
-            _=CTFontGetAdvancesForGlyphs(font,.horizontal,&ids,&widths,ids.count)
-            precondition(widths.allSatisfy { abs($0.width-CGFloat(size)*cell/pointSize) < 0.001 })
-            if CGFloat(size)==pointSize {precondition(widths[26].width==cell);print("advance",widths[26].width, "l top",CTFontGetBoundingRectsForGlyphs(font,.horizontal,&ids[27],nil,1).maxY, "box stroke",CTFontGetBoundingRectsForGlyphs(font,.horizontal,&ids[28],nil,1).width)}
+// AppKit can cache the first list it returns. Register both families first.
+let available = NSFontManager.shared.availableFontFamilies
+for family in families {
+    let post = family.replacingOccurrences(of: " ", with: "")
+    precondition(available.contains(family), family)
+    let descriptor = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: family] as CFDictionary)
+    for (index, style) in styles.enumerated() {
+        var face = CTFontCreateWithFontDescriptor(descriptor, 13, nil)
+        if index & 1 == 1 {
+            face = CTFontCreateCopyWithSymbolicTraits(face, 0, nil, .traitBold, .traitBold)!
+        }
+        if index & 2 == 2 {
+            face = CTFontCreateCopyWithSymbolicTraits(face, 0, nil, .traitItalic, .traitItalic)!
+        }
+        let fixed = family == "Shearwater Mono"
+        let traits = CTFontGetSymbolicTraits(face)
+        precondition(CTFontCopyFamilyName(face) as String == family)
+        precondition(CTFontCopyPostScriptName(face) as String == post + "-" + style)
+        precondition(traits.contains(.traitMonoSpace) == fixed)
+        precondition(traits.contains(.traitBold) == (index & 1 == 1))
+        precondition(traits.contains(.traitItalic) == (index & 2 == 2))
+        print(CTFontCopyFamilyName(face), CTFontCopyPostScriptName(face), CTFontGetXHeight(face))
+        if !fixed { continue }
+        for size: CGFloat in [6, 11, 12, 13, 14, 16, 24, 96] {
+            let font = CTFontCreateCopyWithAttributes(face, size, nil, nil)
+            var text = Array("abcdefghijklmnopqrstuvwxyz0l│".utf16)
+            var ids = [CGGlyph](repeating: 0, count: text.count)
+            precondition(CTFontGetGlyphsForCharacters(font, &text, &ids, ids.count))
+            var widths = [CGSize](repeating: .zero, count: ids.count)
+            _ = CTFontGetAdvancesForGlyphs(font, .horizontal, &ids, &widths, ids.count)
+            precondition(widths.allSatisfy { abs($0.width - size * 8 / 13) < 0.001 })
+            if size == 13 {
+                precondition(widths[26].width == 8)
+                let box = CTFontGetBoundingRectsForGlyphs(font, .horizontal, &ids[28], nil, 1)
+                precondition(box.width > 0)
+                print("Mono advance", widths[26].width, "box stroke", box.width)
+            }
         }
     }
 }
 
 // Paragraphs must retain their exact advance as Markdown emphasis resolves.
-let family = "Shearwater Text"
 var lengths = [Double]()
-for (index, style) in styles.enumerated() {
-    let path = "dist/ShearwaterText-\(style).ttf"
-    precondition(CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: path) as CFURL, .process, nil))
-    let font = CTFontCreateWithName("ShearwaterText-\(style)" as CFString, 16, nil)
-    let traits = CTFontGetSymbolicTraits(font)
-    precondition(CTFontCopyFamilyName(font) as String == family)
-    precondition(!traits.contains(.traitMonoSpace))
-    precondition(traits.contains(.traitBold) == (index & 1 == 1))
-    precondition(traits.contains(.traitItalic) == (index & 2 == 2))
+for style in styles {
+    let font = CTFontCreateWithName("Shearwater-\(style)" as CFString, 16, nil)
     let mono = CTFontCreateWithName("ShearwaterMono-\(style)" as CFString, 16, nil)
     precondition(CTFontGetXHeight(font) == CTFontGetXHeight(mono))
     precondition(CTFontGetAscent(font) == CTFontGetAscent(mono))
@@ -65,7 +67,7 @@ for (index, style) in styles.enumerated() {
     lengths.append(CTLineGetTypographicBounds(line, nil, nil, nil))
 }
 precondition(lengths.allSatisfy { abs($0 - lengths[0]) < 0.001 })
-print("Text widths in points at 16 pt", lengths)
+print("Shearwater widths in points at 16 pt", lengths)
 
 // Requested OpenType features must produce real glyph changes in Core Text.
 // Use a fresh descriptor for each set so no traits leak between runs.
@@ -75,11 +77,11 @@ for style in styles {
             [kCTFontOpenTypeFeatureTag: tag, kCTFontOpenTypeFeatureValue: 1] as [CFString:Any]
         }
         let descriptor = CTFontDescriptorCreateWithAttributes([
-            kCTFontNameAttribute:"ShearwaterText-" + style,
+            kCTFontNameAttribute:"Shearwater-" + style,
             kCTFontFeatureSettingsAttribute:settings
         ] as CFDictionary)
         let f = CTFontCreateWithFontDescriptor(descriptor, 17, nil)
-        precondition(CTFontCopyPostScriptName(f) as String == "ShearwaterText-" + style)
+        precondition(CTFontCopyPostScriptName(f) as String == "Shearwater-" + style)
         let label = NSAttributedString(string:"one green room", attributes:[.font:f])
         let line = CTLineCreateWithAttributedString(label)
         var glyphs = [CGGlyph]()
@@ -110,17 +112,16 @@ for style in styles {
 // Resolve the actual keyboard, shell and status signs in each face.
 // Verify the whole Braille range, including its deliberately empty pattern.
 let signs = "⌘⇧⌥⌃⌫⌦⏎⎋⇥⇪↗↳↺⎿❯▶⏺✔✘⚠⚑✻✦⁂❦⌁◧◨▤❐✎◐◷╭╮╰╯░⑂"
-for cut in ["Text", "Mono", "Micro"] {
+for post in ["Shearwater", "ShearwaterMono"] {
     for style in styles {
-        let size: CGFloat = cut == "Micro" ? 12 : 13
-        let face = CTFontCreateWithName("Shearwater\(cut)-\(style)" as CFString, size, nil)
+        let face = CTFontCreateWithName("\(post)-\(style)" as CFString, 13, nil)
         var chars = Array(signs.utf16) + Array(UInt16(0x2800)...UInt16(0x28ff))
         var ids = [CGGlyph](repeating: 0, count: chars.count)
         precondition(CTFontGetGlyphsForCharacters(face, &chars, &ids, chars.count))
         precondition(ids.allSatisfy { $0 != 0 })
         var advances = [CGSize](repeating: .zero, count: ids.count)
         _ = CTFontGetAdvancesForGlyphs(face, .horizontal, &ids, &advances, ids.count)
-        precondition(advances.allSatisfy { $0.width == (cut == "Micro" ? 7 : 8) })
+        precondition(advances.allSatisfy { $0.width == 8 })
     }
 }
-print("Developer signs and Braille resolved in all twelve faces")
+print("Developer signs and Braille resolved in all eight faces")

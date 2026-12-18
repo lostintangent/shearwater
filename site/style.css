@@ -1,29 +1,29 @@
 @font-face {
-  font-family: "Shearwater Text";
+  font-family: "Shearwater";
   font-style: normal;
   font-weight: 400;
-  src: url("fonts/ShearwaterText-Regular.woff2") format("woff2");
+  src: url("fonts/Shearwater-Regular.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Shearwater Text";
+  font-family: "Shearwater";
   font-style: normal;
   font-weight: 700;
-  src: url("fonts/ShearwaterText-Bold.woff2") format("woff2");
+  src: url("fonts/Shearwater-Bold.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Shearwater Text";
+  font-family: "Shearwater";
   font-style: italic;
   font-weight: 400;
-  src: url("fonts/ShearwaterText-Italic.woff2") format("woff2");
+  src: url("fonts/Shearwater-Italic.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Shearwater Text";
+  font-family: "Shearwater";
   font-style: italic;
   font-weight: 700;
-  src: url("fonts/ShearwaterText-BoldItalic.woff2") format("woff2");
+  src: url("fonts/Shearwater-BoldItalic.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
@@ -208,7 +208,7 @@ header {
   border-bottom: 1px solid var(--line);
 }
 h1 {
-  font: 700 18px var(--type);
+  font: 700 18px var(--text);
   letter-spacing: -0.5px;
   gap: 12px;
 }
@@ -342,6 +342,14 @@ nav svg {
 }
 #cuts button {
   font: 14px var(--type);
+}
+#cuts [data-cut="1"],
+#cuts [data-cut="3"] {
+  font-style: italic;
+}
+#cuts [data-cut="2"],
+#cuts [data-cut="3"] {
+  font-weight: 700;
 }
 .range {
   gap: 17px;
@@ -586,15 +594,6 @@ p {
   overflow: auto;
   font-family: var(--type);
   color: var(--type-color, #f9fcfb);
-}
-#swapCut {
-  color: var(--green);
-  min-height: 36px;
-  font-size: 13px;
-}
-#swapCut:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 #metrics {
   letter-spacing: 0;
@@ -894,34 +893,6 @@ dialog::backdrop {
   }
 }
 
-@font-face {
-  font-family: "Shearwater Micro";
-  font-style: normal;
-  font-weight: 400;
-  src: url("fonts/ShearwaterMicro-Regular.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater Micro";
-  font-style: normal;
-  font-weight: 700;
-  src: url("fonts/ShearwaterMicro-Bold.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater Micro";
-  font-style: italic;
-  font-weight: 400;
-  src: url("fonts/ShearwaterMicro-Italic.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater Micro";
-  font-style: italic;
-  font-weight: 700;
-  src: url("fonts/ShearwaterMicro-BoldItalic.woff2") format("woff2");
-  font-display: swap;
-}
 #map button {
   font-style: inherit;
   font-weight: inherit;
@@ -947,7 +918,7 @@ dialog::backdrop {
 }
 /* Public reading specimen */
 :root {
-  --text: "Shearwater Text", system-ui, sans-serif;
+  --text: "Shearwater", system-ui, sans-serif;
 }
 #facePicker select {
   height: 42px;
@@ -1181,8 +1152,14 @@ dialog::backdrop {
     padding-block: 12px;
   }
   #cuts button {
-    font-size: clamp(10px, 2.93vw, 12px);
+    font-size: 16px;
     padding: 0 2px;
+  }
+  #cuts button span {
+    display: none;
+  }
+  #cuts button::before {
+    content: "Aa";
   }
   #reader .group button {
     padding-inline: 7px;
@@ -1204,9 +1181,6 @@ dialog::backdrop {
   #cuts {
     gap: 1px;
     padding-inline: 2px;
-  }
-  #cuts button {
-    font-size: 10px;
   }
   #reader .bar {
     padding-inline: 7px;

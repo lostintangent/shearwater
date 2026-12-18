@@ -80,7 +80,7 @@ export function quadratics(svg: string) {
   return contours.map(roundContour).filter((points) => points.length >= 3)
 }
 
-// Ink is rounded on the design grid before scaling Micro to its final em.
+// Remove duplicate points after rounding the contour to the design grid.
 function roundContour(points: Point[]) {
   const result: Point[] = []
   for (const { x, y, control } of points) {

@@ -36,11 +36,11 @@ function range(el) {
 }
 let auto = true
 function setSize() {
-  const family = "Shearwater " + $("face").value
+  const family = $("face").value
   const canvas = document.createElement("canvas").getContext("2d")
   canvas.font = '100px "' + family + '"'
   const units = canvas.measureText("Shearwater").width / 100
-  const fit = Math.floor($("type").clientWidth / (units + ($("face").value === "Text" ? 0.04 : -0.24)))
+  const fit = Math.floor($("type").clientWidth / (units + (family === "Shearwater" ? 0.04 : -0.24)))
   slider.max = Math.max(60, Math.round(fit * 1.38))
   if (auto) slider.value = fit
   $("type").style.setProperty("--px", slider.value + "px")
@@ -48,14 +48,15 @@ function setSize() {
   range(slider)
 }
 function setFamily() {
-  const face = $("face").value
+  const family = $("face").value
+  const reading = family === "Shearwater"
   for (const el of [$("type"), $("letter"), $("map"), $("inUse"), $("cuts")]) {
-    el.style.setProperty("--type", '"Shearwater ' + face + '", monospace')
+    el.style.setProperty("--type", `"${family}", ${reading ? "system-ui" : "monospace"}`)
   }
-  headline.style.letterSpacing = face === "Text" ? "0em" : "-0.032em"
+  headline.style.letterSpacing = reading ? "0em" : "-0.032em"
   auto = true
   setSize()
-  document.fonts.load('100px "Shearwater ' + face + '"').then(setSize)
+  document.fonts.load('100px "' + family + '"').then(setSize)
   document.querySelector("#map [aria-pressed=true]")?.click()
 }
 $("face").onchange = setFamily
@@ -88,7 +89,7 @@ $("toggle").onclick = () => {
 }
 $("reset").onclick = () => {
   auto = true
-  $("face").value = "Text"
+  $("face").value = "Shearwater"
   setFamily()
   headline.value = "Shearwater"
   headline.scrollLeft = 0

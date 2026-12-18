@@ -1,8 +1,8 @@
 import { Ot } from "ot-builder"
-import type { Face } from "../family"
+import { grid, type Face } from "../family"
 
 export function metadata(face: Face, labels: Map<number, string>) {
-  const { family, style, id, bold, italic, revision, em, fixed, units } = face
+  const { family, style, id, bold, italic, revision, fixed } = face
   const name = new Ot.Name.Table()
   const ids = Ot.Name.NameID
   const version = revision.toFixed(3)
@@ -28,13 +28,13 @@ export function metadata(face: Face, labels: Map<number, string>) {
     created: timestamp,
     modified: timestamp,
     fontRevision: revision,
-    unitsPerEm: em,
+    unitsPerEm: grid.em,
     macStyle: (bold ? 1 : 0) | (italic ? 2 : 0),
     flags: 3,
     lowestRecPPEM: 3,
   })
-  const ascender = units(897),
-    descender = units(-240)
+  const ascender = 897,
+    descender = -240
   const hhea = Object.assign(new Ot.MetricHead.Hhea(), {
     ascender,
     descender,
@@ -46,16 +46,16 @@ export function metadata(face: Face, labels: Map<number, string>) {
     sTypoAscender: ascender,
     sTypoDescender: descender,
     sTypoLineGap: 0,
-    usWinAscent: units(900),
-    usWinDescent: units(240),
-    sxHeight: units(525),
-    sCapHeight: units(675),
+    usWinAscent: 900,
+    usWinDescent: 240,
+    sxHeight: 525,
+    sCapHeight: 675,
     usWeightClass: bold ? 700 : 400,
     usWidthClass: 5,
     fsSelection: 128 | (bold ? 32 : 0) | (italic ? 1 : 0) | (!bold && !italic ? 64 : 0),
     achVendID: "SHRW",
-    yStrikeoutPosition: units(300),
-    yStrikeoutSize: units(bold ? 74 : 55),
+    yStrikeoutPosition: 300,
+    yStrikeoutSize: bold ? 74 : 55,
     fsType: 0,
     usBreakChar: 32,
     usMaxContext: 2,
@@ -64,8 +64,8 @@ export function metadata(face: Face, labels: Map<number, string>) {
   os2.panose.bProportion = fixed ? 9 : 3
   const post = Object.assign(new Ot.Post.Table(2, 0), {
     italicAngle: italic ? -9 : 0,
-    underlinePosition: units(-185),
-    underlineThickness: units(bold ? 70 : 58),
+    underlinePosition: -185,
+    underlineThickness: bold ? 70 : 58,
     isFixedPitch: fixed,
   })
   return { name, head, hhea, os2, post, maxp: Ot.Maxp.Table.TrueType() }

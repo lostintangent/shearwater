@@ -4,7 +4,6 @@ const el = document.querySelector("#canvas")
 const q = new URLSearchParams(location.search)
 const size = +(q.get("px") || 13)
 const fontFamily = {
-  micro: '"Shearwater Micro", monospace',
   custom: '"Shearwater Mono", monospace',
   system: 'ui-monospace, "SF Mono", Menlo, monospace',
   menlo: "Menlo, monospace",

@@ -25,7 +25,7 @@ Open http://127.0.0.1:4833/ after Bun builds the fonts. The Terminal tab embeds 
 
 | Command | Output |
 | --- | --- |
-| `bun run fonts` | Twelve TTFs, twelve WOFF2s, the character index, bird mark and `Shearwater.zip` in `dist/` |
+| `bun run fonts` | Eight TTFs, eight WOFF2s, the character index, bird mark and `Shearwater.zip` in `dist/` |
 | `bun run build` | The fonts and a self-contained site in `build/pages/shearwater/` |
 | `bun test ./tests` | Checks the built fonts, archive, attribution and voice selection |
 | `bun run sheets` | Four Mono proof sheets in `build/` using the built TTFs |
@@ -43,10 +43,10 @@ Edit `shoulder` to change both arches, run `bun run fonts` and refresh the local
 
 | Subsystem | What it owns |
 | --- | --- |
-| [Family](src/family.ts) | The three cuts and four styles, design units, version numbers and file names |
+| [Family](src/family.ts) | The two families and four styles, design units, version numbers and file names |
 | [Geometry](src/geometry) | Paths, strokes, boolean operations and conversion to oriented TrueType contours |
 | [Text](src/text) | Roman letters, numerals, punctuation, cursive forms, weight and spacing |
-| [Terminal](src/terminal) | Mono drawings, Micro’s reinforced stems, space markers and groups of four hex digits |
+| [Terminal](src/terminal) | Mono drawings, space markers and groups of four hex digits |
 | [Shared](src/shared) | Extended Latin, accent composition, keyboard symbols, box drawing and Braille |
 | [Voices](src/voices) | Tide, Keel and Quill, their shared skeleton, OpenType sets and initials |
 | [OpenType](src/opentype) | Glyph registration, metadata, mark anchors, substitution rules and binary encoding |
@@ -58,7 +58,7 @@ The [GitHub workflow](.github/workflows/specimen.yml) builds and verifies each p
 
 ## Native checks
 
-Run `swift tests/native.swift` on macOS. Fonts register for the process only. The test checks all three family names, traits and widths at eight sizes for the terminal families. It also checks both settings for all three voices, word openings, and stable text advances.
+Run `swift tests/native.swift` on macOS. Fonts register for the process only. The test checks both family names, style traits and Mono widths at eight sizes. It also checks both settings for all three voices, word openings, and stable text advances.
 
 Run `bash tests/metal.sh` on macOS 27 with a Metal device and the Swift 6.4 command line tools. The script fetches a tagged Thrush source archive into `build/metal` and links the offscreen test against its debug products. The rows report workload, family, point size, display scale, advance, baseline, first-frame uploads, glyph RGBA bytes and padded staging bytes. Repeat frames must give identical pixels and zero additional glyph uploads. The editor proofs go into `build/`.
 
@@ -83,11 +83,11 @@ The [layout comparison](tests/wrap.js) checks whether words change lines as emph
 
 ## Web integration
 
-The packaged CSS uses paths relative to the WOFF2 files in `Web/`. Wait for the required faces to load before constructing a Thrush view. Supply a system monospace fallback. Keep line height and text size adjustable. Test selection, text scaling and fallback on target devices. The fonts are unhinted.
+Use `Shearwater` for prose and `Shearwater Mono` for code. The packaged CSS uses paths relative to the WOFF2 files in `Web/`. Wait for the required faces to load before constructing a Thrush view. Supply a system monospace fallback. Keep line height and text size adjustable. Test selection, text scaling and fallback on target devices. The fonts are unhinted.
 
 ### Inspecting commands and identifiers
 
-With Mono or Micro in a text client, request `font-feature-settings: "ss02" 1` on a single uninterrupted hexadecimal ID to give it a four-character rhythm. Leave this off in general code. `ss01` marks spaces in shapers that preserve the distinction between U+0020 and U+00A0. Web clients should inspect the backing string and request `ss03` on the display-only U+2423 fallback for a nonbreaking space. Keep original values for editing, accessibility and copy. These optional aids need run shaping and application context. They do not apply automatically to a terminal.
+With Mono in a text client, request `font-feature-settings: "ss02" 1` on a single uninterrupted hexadecimal ID to give it a four-character rhythm. Leave this off in general code. `ss01` marks spaces in shapers that preserve the distinction between U+0020 and U+00A0. Web clients should inspect the backing string and request `ss03` on the display-only U+2423 fallback for a nonbreaking space. Keep original values for editing, accessibility and copy. These optional aids need run shaping and application context. They do not apply automatically to a terminal.
 
 ### Developer symbols
 
@@ -97,7 +97,7 @@ Try `❯ git status`, `⎿ 3 files`, `⑂ main`, `⇧⌘P` and `⚠ Retry` in an
 
 ### Speaker voices
 
-Each Shearwater Text style has three voices. Use one OpenType stylistic set per speaker. Each voice changes the drawings inside the letters’ original widths. Use **Same words** in [Voices](https://lostintangent.github.io/shearwater/#voices) to compare them at chat size.
+Each Shearwater style has three voices. Use one OpenType stylistic set per speaker. Each voice changes the drawings inside the letters’ original widths. Use **Same words** in [Voices](https://lostintangent.github.io/shearwater/#voices) to compare them at chat size.
 
 | Voice | Original | Distinct |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Each Shearwater Text style has three voices. Use one OpenType stylistic set per 
 The specimen starts with Distinct. The CSS below uses those forms. For compatibility, calling `voiceSettings(voice)` still gives the original drawings. Pass `"distinct"`, `"initials"` or `"off"` as the second argument to switch. Initials uses the original sets on word openings.
 
 ```css
-.message { font-family: "Shearwater Text", system-ui, sans-serif; }
+.message { font-family: "Shearwater", system-ui, sans-serif; }
 .tide { font-feature-settings: "ss08"; }
 .keel { font-feature-settings: "ss09"; }
 .quill { font-feature-settings: "ss10"; }
@@ -137,7 +137,7 @@ const turns = resolveTranscript([
 const excerpt = turns[1].runs[1]
 const span = document.createElement("span")
 span.textContent = excerpt.text
-span.style.fontFamily = '"Shearwater Text", system-ui'
+span.style.fontFamily = '"Shearwater", system-ui'
 span.style.fontFeatureSettings = voiceSettings(voices.get(excerpt.speaker), "distinct")
 ```
 

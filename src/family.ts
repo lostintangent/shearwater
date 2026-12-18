@@ -1,10 +1,10 @@
-export const families = {
-  Text: { cell: 600, em: 975, designEm: 975, fixed: false, revision: 0.601 },
-  Mono: { cell: 600, em: 975, designEm: 975, fixed: true, revision: 0.501 },
-  // 12 / 1536 is exactly representable. A fractional excess over 7pt
-  // causes Thrush to allocate an extra pixel to every Micro cell.
-  Micro: { cell: 525, em: 1536, designEm: 900, fixed: true, revision: 0.501 },
-} as const
+// Both families share a baseline, an x-height and a 600-unit figure width.
+// At 13 pt, a figure takes 8 pt and the lowercase body is 7 pt tall.
+export const grid = { em: 975, cell: 600 } as const
+export const families = [
+  { family: "Shearwater", fixed: false, revision: 0.602 },
+  { family: "Shearwater Mono", fixed: true, revision: 0.501 },
+] as const
 
 export const styles = {
   Regular: { bold: false, italic: false },
@@ -13,15 +13,12 @@ export const styles = {
   "Bold Italic": { bold: true, italic: true },
 } as const
 
-export const faces = Object.entries(families).flatMap(([cut, metrics]) =>
+export const faces = families.flatMap((cut) =>
   Object.entries(styles).map(([style, traits]) => ({
-    ...metrics,
+    ...cut,
     ...traits,
-    cut,
     style,
-    family: "Shearwater " + cut,
-    id: "Shearwater" + cut + "-" + style.replace(" ", ""),
-    units: (n: number) => Math.round((n * metrics.em) / metrics.designEm),
+    id: (cut.family + "-" + style).replaceAll(" ", ""),
   })),
 )
 export type Face = (typeof faces)[number]

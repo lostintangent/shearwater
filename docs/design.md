@@ -6,13 +6,13 @@ An AI can write another thousand words while you’re reading these. You still g
 
 ## Start with an ordinary word
 
-Read the word “evening” slowly. The first e lifts a little, the second repeats it, and the g takes its time turning back under the word. In Shearwater Text 0.6 we wanted a trace of the writer’s hand to carry through the whole paragraph.
+Read the word “evening” slowly. The first e lifts a little, the second repeats it, and the g takes its time turning back under the word. In Shearwater 0.6 we wanted a trace of the writer’s hand to carry through the whole paragraph.
 
 The e has an eight-degree rise in its bar. The arch of n starts fine where it meets the upright and gathers weight as it comes down. The lower loop of g stays open on the left. Close that loop and “beginning” gets two little pools of ink below the line.
 
 Now try “a fifth of a second.” In an early drawing the crossbars of f and t almost met at small sizes. We shortened the arms of both letters. The word takes the same space and the strokes are easier to pick apart.
 
-Try “minimum”. Seven letters, a fence of vertical strokes and very little else. In Text, the m has room to spread and the i takes only the space it needs. The white under each arch ought to feel related to the white between letters. Cover the dots and see how much work those two specks were doing.
+Try “minimum”. Seven letters, a fence of vertical strokes and very little else. In Shearwater, the m has room to spread and the i takes only the space it needs. The white under each arch ought to feel related to the white between letters. Cover the dots and see how much work those two specks were doing.
 
 A letter can be easy to recognize on its own and hard to pick out among neighbors. [Research on visual crowding](https://pubmed.ncbi.nlm.nih.gov/18217835/) describes that problem. [Chung’s spacing experiment](https://pubmed.ncbi.nlm.nih.gov/11923275/) found no additional reading speed benefit from opening the spaces beyond the standard setting. Our design choice is to tune the space around each shape. A blanket increase would also pull apart the words we’re trying to hold together.
 
@@ -38,7 +38,7 @@ These are ordinary Unicode characters with original drawings. The string `->` st
 
 In [experiments with brief exposures](https://doi.org/10.1075/idj.20.3.02haz), lettering influenced people’s first impressions of a page’s emotional tone. That gives a designer a reason to be careful with voices. The speaker’s name and the link to the source carry the attribution. The lettering gives the reader a second way to follow it. A confident-looking sentence still needs evidence.
 
-**Follow a voice.** In Voices, pick Owen or press his name in the thread. Everyone else returns to plain Shearwater Text. Owen’s own sentence and its quoted appearances keep the square bowls of Keel. Open the underlined words in Handoff to see the original sentence and the intervening reply. You can turn every voice off and still inspect the source.
+**Follow a voice.** In Voices, pick Owen or press his name in the thread. Everyone else returns to plain Shearwater. Owen’s own sentence and its quoted appearances keep the square bowls of Keel. Open the underlined words in Handoff to see the original sentence and the intervening reply. You can turn every voice off and still inspect the source.
 
 ## One alphabet, three voices
 
@@ -64,13 +64,13 @@ Use **Same words** to compare a line of your own at the size you read. **Initial
 
 “The deployment succeeded.” A few words later, you learn that it landed on staging. Customers are still on the old build. How quickly can you tell which part of the answer matters?
 
-**Keep the same reading size.** Shearwater Text shares its baseline, lowercase height and figure widths with Mono. In a report you can read a sentence, glance at an inline version number and follow it into a log. Micro fits a tighter terminal when every column counts.
+**Keep the same reading size.** Shearwater shares its baseline, lowercase height and figure widths with Mono. In a report you can read a sentence, glance at an inline version number and follow it into a log.
 
 **Change what stands out without losing your place.** On the Reading tab, switch from Summary to Evidence. The same words stay in the document. Only their weight changes. The chat and release notes are fictional. The essay takes its line numbers from [Tern’s review pane](https://github.com/lostintangent/tern/blob/c98da25/Sources/Tern/Review/ReviewPane.swift#L87) and uses a sample sentence. The emphasized phrases are hand-picked. A real client would need to know which evidence supports the claim and keep the facts accessible in plain text.
 
 ## What stays put
 
-Each Text character has the same advance in Regular, Italic, Bold and Bold Italic. A bold word can keep its place when a chat client finishes formatting a reply. Replacing text, removing Markdown delimiters, changing size or switching to a fallback font can still move lines.
+Each character in Shearwater has the same advance in Regular, Italic, Bold and Bold Italic. A bold word can keep its place when a chat client finishes formatting a reply. Replacing text, removing Markdown delimiters, changing size or switching to a fallback font can still move lines.
 
 **A layout check.** We measured the chat and Markdown passages at 45 content widths from 280 to 720 CSS pixels, in steps of 10, at 15, 17 and 20 px. For each layout, we compared plain text with both kinds of emphasis. Each entry counts comparisons where at least one word in a paragraph or heading changed lines, out of 540 per browser.
 
@@ -85,14 +85,14 @@ The [test](../tests/wrap.js) keeps text, CSS size, line height and width constan
 
 1. **Make a wrong character easy to describe.** Zero has a feather inside it. Capital I has two slabs, one has a sloping flag, lowercase l turns up at the foot, and the pipe extends below the line. A mathematical minus shares the plus sign’s width and center. A hyphen is shorter and lower. Try `O1l → 01I` and `− - [x]` under inverse video.
 2. **Preserve the line when emphasis changes.** Each letter keeps its advance across the four styles of a cut. In Mono, Italic changes the construction of a, f, i and l. There are no operator ligatures. A selected character, an error column and a cursor should always agree. Leave emoji and international fallback to the host and wide-cell accounting to Thrush.
-3. **Design at the size people use.** Mono at 13 and Micro at 12 both give the lowercase body seven points and the caps nine. Micro narrows the cell and reinforces thin stems. In 560 pt of usable width you can fit 70 Mono or 80 Micro cells at these sizes. The price is less air in m and w. Test long sessions and dark themes before choosing density.
+3. **Design at the size people use.** At 13 pt, Mono gives the lowercase body seven points and the caps nine. Try the same paragraph in the terminal and in a document, then check the gaps in *minimum* and *coffee*.
 4. **Let the app know what the text means.** Only apply these features to an identified run. A font cannot know what shipped or whether a command is safe. Keep the literal text, an accessible description and a way to turn the treatment off.
 
 The [Royal Danish Academy’s letter studies](https://kglakademi.dk/da/centre-visibility-design/research-findings) inform the foot on l and the double-storey a. [Beier and Oderkerk](https://doi.org/10.1016/j.apergo.2022.103709) motivate testing open counters. Those experiments concerned letter recognition. [Wallace and colleagues](https://jdobr.es/pdf/Wallace-etal-2022-Font-Individuals.pdf) found that different readers did best with different fonts in passage reading. None of these results establishes a best coding font. That is why an option and a comparison matter.
 
 ## Meaning without changing the bytes
 
-**Compare identifiers.** In a commit detail or build receipt, the app marks the complete hexadecimal ID. The Mono and Micro `ss02` feature alternates four ordinary and four heavier characters from the left, without separators or extra width. Non-hex characters reset the count. Use a single shaping run and keep the start visible. Avoid the treatment when bold already denotes a change.
+**Compare identifiers.** In a commit detail or build receipt, the app marks the complete hexadecimal ID. Mono’s `ss02` feature alternates four ordinary and four heavier characters from the left, without separators or extra width. Non-hex characters reset the count. Use a single shaping run and keep the start visible. Avoid the treatment when bold already denotes a change.
 
 **Inspect an exact command.** The `ss01` feature draws a low cup for a space and a stemmed cup for a nonbreaking space. Chromium can normalize both before shaping. A client can read the original input and request a marked open-box alternate with `ss03` on a separate display layer. Preserve the original characters for selection, copying and accessibility. This covers two kinds of space. Tabs, direction controls and other invisible characters need separate handling.
 
@@ -102,16 +102,14 @@ Shearwater uses [OpenType stylistic sets](https://learn.microsoft.com/en-us/typo
 
 ## The cost of one more pixel
 
-[Thrush v0.16.2](https://github.com/lostintangent/thrush/releases/tag/v0.16.2) rounds column **positions** to the nearest pixel, but rounds the [glyph tile width](https://github.com/lostintangent/thrush/blob/v0.16.2/Sources/ThrushCore/Viewport/RowBuilder.swift) up. At 13 pt the Mac system mono advance was 8.036 pt. Mono measures exactly 8. Micro uses 896 units in a 1,536-unit em so Core Text returns exactly 7 at 12 pt. An earlier mathematically equivalent build returned just over 7 and lost the benefit.
+[Thrush v0.16.2](https://github.com/lostintangent/thrush/releases/tag/v0.16.2) rounds column **positions** to the nearest pixel, but rounds the [glyph tile width](https://github.com/lostintangent/thrush/blob/v0.16.2/Sources/ThrushCore/Viewport/RowBuilder.swift) up. At 13 pt the Mac system mono advance was 8.036 pt. Mono measures exactly 8.
 
 These are first-use glyph pixels in bytes, system → Shearwater, for the 94 printable non-space ASCII characters in all four styles. The repeat frame added zero glyph uploads in each case.
 
 | Renderer and cut | 1× | 2× |
 | --- | ---: | ---: |
 | Metal · Mono 13 | 230,112 → 204,544 | 843,744 → 794,112 |
-| Metal · Micro 12 | 180,480 → 157,920 | 699,360 → 652,736 |
 | WebGL · Mono 13 | 204,544 → 204,544 | 794,112 → 794,112 |
-| WebGL · Micro 12 | 180,480 → 157,920 | 699,360 → 652,736 |
 
 On an M4 Pro, the offscreen [Metal renderer](https://github.com/lostintangent/thrush/blob/v0.16.2/Sources/Thrush/Renderer/GlyphAtlas.swift) reported 376 first-frame uploads. The table sums their tile widths × row height × four channels. Its staging buffer still aligns each row to 256 bytes, and the allocated texture page stays the same size. The [WebGL test](https://github.com/lostintangent/thrush/blob/v0.16.2/Wasm/src/view/atlas.ts) counts glyph-page bytes passed to `texSubImage2D` in Chromium. It uses the system monospace stack as the comparison. At 14 px and 2×, Mono cost **more**, 974,592 vs 920,448 bytes. These measurements say nothing about frame rate or battery life.
 

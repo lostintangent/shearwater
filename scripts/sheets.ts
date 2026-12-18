@@ -12,7 +12,7 @@ const lines = [
   "~/dev/thrush  git diff --stat  a881O4...a88104",
   "The quick brown fox jumps over the lazy dog.",
 ]
-for (const { id, style, bold, italic } of faces.filter((f) => f.cut === "Mono")) {
+for (const { id, style, bold, italic } of faces.filter((f) => f.fixed)) {
   const canvas = createCanvas(1550, 882)
   const ctx = canvas.getContext("2d")
   if (!GlobalFonts.registerFromPath("dist/" + id + ".ttf", id)) throw Error("Cannot render " + id)

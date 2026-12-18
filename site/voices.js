@@ -1,4 +1,4 @@
-// Public helper for Shearwater Text. This module has no DOM dependency.
+// Public helper for Shearwater. This module has no DOM dependency.
 // Choose a slot from the participant ID in the host, never from the text.
 const tags = new Map([
   ["tide", { full: "ss04", distinct: "ss08" }],

@@ -12,7 +12,7 @@ export async function makeMark() {
 }
 
 export async function characterGuide() {
-  const bytes = await Bun.file("dist/ShearwaterText-Regular.ttf").bytes()
+  const bytes = await Bun.file("dist/Shearwater-Regular.ttf").bytes()
   const font = FontIo.readFont(FontIo.readSfntOtf(Buffer.from(bytes)), Ot.ListGlyphStoreFactory)
   const points = Array.from(font.cmap!.unicode.entries(), ([cp]) => cp).sort((a, b) => a - b)
   // The site draws the 256 Braille patterns in a separate chart.

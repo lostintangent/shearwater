@@ -30,7 +30,7 @@ import Metal
         ].joined(separator:"\r\n")
         for example in [false,true] {
             for scale in [1.0,2.0] {
-                for (family,size) in [(nil as String?,13.0),("Shearwater Mono",13.0),(nil,12.0),("Shearwater Micro",12.0)] {
+                for (family,size) in [(nil as String?,13.0),("Shearwater Mono",13.0)] {
                     let m=GridMetrics(scale:scale,fontFamily:family,pointSize:size)
                     let renderer=try MetalRenderer(device:device,pipeline:pipeline)
                     let grid=Terminal.Size(columns:example ? 58:94,rows:example ? 13:4)

@@ -7,9 +7,9 @@
     <title>Shearwater</title>
     <meta
       name="description"
-      content="A type family for reading AI conversations, following a quote back to its author and checking the exact command. Try Shearwater Text, Mono and Micro."
+      content="Read an essay, follow a quote back to its author and try Shearwater and Shearwater Mono in your browser."
     />
-    <link rel="preload" href="fonts/ShearwaterText-Regular.woff2" as="font" crossorigin />
+    <link rel="preload" href="fonts/Shearwater-Regular.woff2" as="font" crossorigin />
     <link rel="icon" href="Shearwater.svg" type="image/svg+xml" />
     <link rel="preload" href="fonts/ShearwaterMono-Regular.woff2" as="font" crossorigin />
     <link rel="stylesheet" href="style.css" />
@@ -116,17 +116,15 @@
         <div class="controls">
           <label class="select" id="facePicker"
             ><select aria-label="Specimen family" id="face">
-              <option>Text</option>
-              <option>Mono</option>
-              <option>Micro</option></select
+              <option>Shearwater</option>
+              <option>Shearwater Mono</option></select
             ><svg><use href="#ic-chev" /></svg
           ></label>
-          <div id="cuts" class="group" aria-label="Style">
-            <button data-cut="0" aria-pressed="true">Regular</button
-            ><button data-cut="1"><i>Italic</i></button><button data-cut="2"><b>Bold</b></button
-            ><button data-cut="3">
-              <b><i>Bold Italic</i></b>
-            </button>
+          <div id="cuts" class="group" role="group" aria-label="Style">
+            <button data-cut="0" aria-label="Regular" aria-pressed="true"><span>Regular</span></button>
+            <button data-cut="1" aria-label="Italic" aria-pressed="false"><span>Italic</span></button>
+            <button data-cut="2" aria-label="Bold" aria-pressed="false"><span>Bold</span></button>
+            <button data-cut="3" aria-label="Bold Italic" aria-pressed="false"><span>Bold Italic</span></button>
           </div>
           <label class="range"
             ><input type="range" min="12" max="180" id="scale" aria-label="Specimen size" /><output
@@ -237,9 +235,8 @@ production   v2.4.0   live</samp></pre>
               <h4>One space wider, three spaces shorter</h4>
               <p>With three digits for each line number, the second column of numbers and the space beside it cost four places. The window gained one. That leaves <span class="fact">43 spaces for 44 characters</span>.</p>
               <p>You could shrink every letter to get that word back. That’s a lot to ask of the other thousand words on the screen.</p>
-              <p>There’s a gentler way. <span class="claim">Keep the lowercase letters tall.</span> Take a little space out of the width of each one. Then look again at the holes in the eight, the turn of the six and the space between two consecutive lines.</p>
-              <p>That’s how we drew Micro. An eight-point column became a seven-point column. The lowercase letters stayed <span class="fact">seven points tall</span>.</p>
-              <p>Sometimes the best solution is still to let the last word have a line of its own.</p>
+              <p>Look at the sentence once more. Try stopping at “very”. The eye goes looking for something. Turn the corner and there it is, all by itself.</p>
+              <p>I grew rather fond of it there. Of all the words in that sentence, <span class="claim">“end” is the one I’d give a line of its own.</span></p>
               <p class="fleuron" aria-hidden="true">❦</p>
             </div>
           </div>
@@ -253,7 +250,7 @@ production   v2.4.0   live</samp></pre>
         </div>
         <div class="aside">
           <div id="quickRead">
-            <span class="eyebrow">Shearwater Text + Mono</span>
+            <span class="eyebrow">Shearwater + Mono</span>
             <div id="chatClue">
               <h2>Which version are customers using?</h2>
               <p>Switch between Summary and Evidence. One puts the success announcement in bold. The other shows where the release landed.</p>
@@ -297,7 +294,6 @@ production   v2.4.0   live</samp></pre>
             <label class="select"
               ><select id="family" aria-label="Terminal font">
                 <option value="custom">Shearwater Mono</option>
-                <option value="micro">Shearwater Micro</option>
                 <option value="system">System mono</option></select
               ><svg><use href="#ic-chev" /></svg
             ></label>
@@ -317,7 +313,6 @@ production   v2.4.0   live</samp></pre>
           </div>
           <div class="screen"><div id="tty"></div></div>
           <div class="foot">
-            <button id="swapCut" hidden></button>
             <div id="widths" class="group" role="group" aria-label="Diff width" hidden>
               <button data-cols="54" aria-label="54 columns">54 cols</button>
               <button data-cols="55" aria-label="55 columns">55 cols</button>
@@ -403,7 +398,7 @@ production   v2.4.0   live</samp></pre>
           </div>
         </div>
         <div class="aside" id="voicePanel">
-          <span class="eyebrow">Shearwater Text</span>
+          <span class="eyebrow">Shearwater</span>
           <h2 id="voiceQuote"></h2>
           <h2 id="voiceCompare" hidden>One sentence, three voices</h2>
           <p id="voiceStory"></p>

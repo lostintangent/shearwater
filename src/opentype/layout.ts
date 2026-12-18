@@ -43,22 +43,22 @@ export class Substitutions {
 }
 
 export function accents(glyphs: Glyphs) {
-  const { italic, units, cut } = glyphs.face
+  const { italic } = glyphs.face
   const gdef = new Ot.Gdef.Table()
   const classes = (gdef.glyphClassDef = new Map<Ot.Glyph, number>())
   const attach = new Ot.Gpos.MarkToBase({ marks: new Map(), bases: new Map() })
-  const anchor = (x: number, y: number) => ({ x: units(x), y: units(y) })
+  const anchor = (x: number, y: number) => ({ x, y })
   for (const [c, forms] of glyphs.forms) {
     if (glyphs.marks.has(forms[0])) {
       const below = "\u0327\u0328".includes(c)
-      const origin = cut === "Micro" ? -262 : -300
+      const origin = -300
       const markAnchors = below ? [null, anchor(origin, 0)] : [anchor(origin, 589), null]
       attach.marks.set(forms[0], { markAnchors })
       classes.set(forms[0], Ot.Gdef.GlyphClass.Mark)
     } else if (/^[a-zA-Z]$/.test(c)) {
       const high = /[A-Zbdfhijkl]/.test(c)
-      const center = cut === "Micro" ? 263 : Math.floor(Number(forms[0].horizontal.end) / 2)
-      const top = italic ? (cut === "Micro" ? 307 : center + 51) : center
+      const center = Math.floor(Number(forms[0].horizontal.end) / 2)
+      const top = italic ? center + 51 : center
       for (const g of forms) {
         classes.set(g, Ot.Gdef.GlyphClass.Base)
         attach.bases.set(g, { baseAnchors: [anchor(top, high ? 732 : 589), anchor(center, 0)] })

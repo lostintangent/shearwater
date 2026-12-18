@@ -4,7 +4,7 @@ async (page) => {
   await page.click("[data-page=read]")
   return page.evaluate(async () => {
     const results = []
-    for (const name of ["Shearwater Text", "Shearwater Mono"]) {
+    for (const name of ["Shearwater", "Shearwater Mono"]) {
       for (const weight of [400, 700]) {
         const loaded = await document.fonts.load(weight + ' 17px "' + name + '"')
         if (!loaded.length) throw Error("Missing " + name)

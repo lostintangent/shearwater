@@ -1,4 +1,4 @@
-/** Build Shearwater Text in the same coordinate system as Mono.
+/** Build Shearwater in the same coordinate system as Mono.
 The roman starts from the natural widths in roman.ts. Fit each letter to its
 established advance before expansion so the four styles wrap identically.
  */

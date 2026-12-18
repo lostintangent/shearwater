@@ -113,7 +113,7 @@ for (const face of faces)
       const positions = buffer.getGlyphPositions()
       assert.equal(positions.length, 2)
       assert.equal(positions[1].xAdvance, 0)
-      assert.equal(positions[1].yOffset, face.units(732) - face.units(589))
+      assert.equal(positions[1].yOffset, 732 - 589)
       const cmap = new Map(Array.from(data.cmap!.unicode.entries(), ([cp, g]) => [cp, g.name!]))
       reference ??= cmap
       assert.deepEqual(cmap, reference)
@@ -128,13 +128,18 @@ for (const face of faces)
       assert.equal(data.glyphs.items.length, fixed ? 892 : 1796)
       assert.equal(data.post!.isFixedPitch, fixed)
       assert.equal(data.os2!.panose.bProportion, fixed ? 9 : 3)
-      assert.equal(data.name!.records.find((r) => r.nameID === 6 && r.platformID === 3)?.value, face.id)
+      const name = (id: number) =>
+        data.name!.records.find((r) => r.nameID === id && r.platformID === 3)?.value
+      assert.equal(name(1), fixed ? "Shearwater Mono" : "Shearwater")
+      assert.equal(name(2), face.style)
+      assert.equal(name(4), face.family + " " + face.style)
+      assert.equal(name(6), face.id)
       assert.equal(data.os2!.usWeightClass, bold ? 700 : 400)
       assert.equal(data.head.macStyle, Number(bold) + 2 * Number(italic))
       const em = data.head.unitsPerEm
-      const [size, expected] = face.cut === "Micro" ? [12, 7] : [13, 8]
+      const size = 13
       const cell = font.glyphHAdvance(font.nominalGlyph(48)!)
-      assert.equal(cell * size, expected * em)
+      assert.equal(cell * size, 8 * em)
       assert.equal(Number(data.os2!.sxHeight) * size, 7 * em)
       const chars = Array.from(cmap.keys(), (cp) => String.fromCodePoint(cp))
       const marks = new Set(chars.filter((c) => /\p{M}/u.test(c)).map((c) => cmap.get(c.charCodeAt(0))))

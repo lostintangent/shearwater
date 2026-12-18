@@ -41,13 +41,19 @@ async (page) => {
   assert((await page.locator(".page:visible").count()) === 1, "one visible sample")
   await tab("voices")
   assert(await page.isVisible("#voiceQuote"), "voice sample")
-  for (const face of ["Mono", "Micro", "Text"]) {
+  const available = (selector) => page.locator(selector + " option").allTextContents()
+  assert((await available("#face")).join("|") === "Shearwater|Shearwater Mono", "family names")
+  assert((await available("#family")).join("|") === "Shearwater Mono|System mono", "terminal fonts")
+  for (const face of ["Shearwater Mono", "Shearwater"]) {
     await page.selectOption("#face", face)
     await page.evaluate(() => document.fonts.ready)
     assert(
       await page
         .locator("#headline")
-        .evaluate((e, face) => getComputedStyle(e).fontFamily.includes("Shearwater " + face), face),
+        .evaluate(
+          (e, face) => getComputedStyle(e).fontFamily.split(",")[0].replaceAll('"', "") === face,
+          face,
+        ),
       face,
     )
   }
@@ -67,6 +73,7 @@ async (page) => {
   await click("#toggle")
   await click("#reset")
   assert((await page.inputValue("#headline")) === "Shearwater", "reset")
+  assert((await page.inputValue("#face")) === "Shearwater", "reset family")
   await tab("read")
   const stacks = await page.locator("#stack option").allTextContents()
   assert(stacks.join("|") === "Shearwater|System", "reading options")
@@ -100,30 +107,27 @@ async (page) => {
   for (const w of [1320, 390, 320]) {
     await viewport(w, 900)
     await page.waitForFunction(() => document.querySelector("#metrics").textContent.includes("×"))
-    const mono = parseInt(await page.innerText("#metrics"))
-    await click("#swapCut")
-    await page.waitForFunction(
-      (n) => document.querySelector("#metrics").textContent.startsWith(n + " → "),
-      mono,
-    )
-    const micro = parseInt((await page.innerText("#metrics")).split(" → ")[1])
-    assert(micro > mono && (await page.innerText("#pt")) === "12 px", "extra columns at " + w)
+    const columns = parseInt(await page.innerText("#metrics"))
+    assert(columns > 0, "terminal width")
+    await click("#plus")
+    await page.waitForFunction((n) => parseInt(document.querySelector("#metrics").textContent) < n, columns)
+    await page.selectOption("#family", "system")
+    assert((await page.innerText("#pt")) === "14 px", "system font keeps the selected size")
+    await page.selectOption("#family", "custom")
+    assert((await page.innerText("#pt")) === "14 px", "Mono keeps the selected size")
+    await click("#minus")
+    await page.waitForFunction((n) => parseInt(document.querySelector("#metrics").textContent) === n, columns)
+    assert((await page.innerText("#pt")) === "13 px", "restore terminal size")
     assert(
       await page.locator("#termPanel .foot").evaluate((el) => el.scrollWidth <= el.clientWidth),
-      "comparison overflow",
+      "terminal metrics overflow",
     )
-    await click("#swapCut")
-    await page.waitForFunction(
-      (result) => document.querySelector("#metrics").textContent === result,
-      micro + " → " + mono + " columns",
-    )
-    assert((await page.innerText("#pt")) === "13 px", "restore mono")
   }
   await viewport(1320, 950)
   await tab("terminal")
   await page.waitForSelector("#tty canvas", { timeout: 5000 })
   await page.selectOption("#scene", "tern")
-  for (const f of ["micro", "custom", "system"]) {
+  for (const f of ["custom", "system"]) {
     await page.selectOption("#family", f)
     for (const w of [55, 54]) {
       await click('[data-cols="' + w + '"]')
@@ -162,6 +166,22 @@ async (page) => {
       "tabs overflow at " + w,
     )
     assert((await repo.isVisible()) && (await downloadLink.isVisible()), "header links at " + w)
+    for (const name of ["Shearwater Mono", "Shearwater"]) {
+      await page.selectOption("#face", name)
+      await page.evaluate(() => document.fonts.ready)
+      assert(
+        await page.evaluate(() => {
+          const family = document.querySelector("#facePicker")
+          const styles = document.querySelector("#cuts")
+          return (
+            family.offsetTop === styles.offsetTop &&
+            styles.scrollWidth <= styles.clientWidth + 1 &&
+            document.documentElement.scrollWidth <= innerWidth
+          )
+        }),
+        "style picker at " + w + " in " + name,
+      )
+    }
   }
   assert(!failures.length, failures.join(", "))
   return { download: download.suggestedFilename(), failures, compare }

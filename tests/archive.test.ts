@@ -5,7 +5,7 @@ import { faces } from "../src/family"
 
 test("the download contains the tested desktop and web fonts", async () => {
   const files = unzipSync(await Bun.file("dist/Shearwater.zip").bytes())
-  assert.equal(Object.keys(files).length, 32)
+  assert.equal(Object.keys(files).length, 24)
   for (const { id } of faces)
     for (const [folder, suffix] of [
       ["Desktop", "ttf"],
@@ -19,8 +19,18 @@ test("the download contains the tested desktop and web fonts", async () => {
     assert(files["Shearwater/" + file]?.length)
   const css = strFromU8(files["Shearwater/Web/Shearwater.css"])
   const paths = Array.from(css.matchAll(/url\("([^"]+)"\)/g), (m) => m[1])
-  assert.equal(new Set(paths).size, 12)
+  assert.equal(new Set(paths).size, 8)
   for (const path of paths) assert(files["Shearwater/Web/" + path], path)
+  for (const family of ["Shearwater", "Shearwater Mono"]) {
+    const rules = css.split("}").filter((rule) => rule.includes(`font-family: "${family}"`))
+    assert.equal(rules.length, 4, family)
+    const prefix = family.replaceAll(" ", "")
+    for (const style of ["Regular", "Italic", "Bold", "BoldItalic"]) {
+      const rule = rules.find((r) => r.includes(`url("${prefix}-${style}.woff2")`))
+      assert(rule?.includes("font-weight: " + (style.includes("Bold") ? 700 : 400)))
+      assert(rule?.includes("font-style: " + (style.includes("Italic") ? "italic" : "normal")))
+    }
+  }
 })
 
 test("the packaged README uses local artwork in both color schemes", async () => {

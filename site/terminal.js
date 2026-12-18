@@ -2,7 +2,6 @@ const $ = (id) => document.getElementById(id)
 const el = $("tty")
 const families = {
   custom: '"Shearwater Mono", monospace',
-  micro: '"Shearwater Micro", monospace',
   system: 'ui-monospace, "SF Mono", Menlo, monospace',
 }
 const scene = $("scene"),
@@ -184,8 +183,6 @@ function configure() {
     free = scene.value === "type"
   $("widths").hidden = !diff
   $("clear").hidden = !free
-  $("swapCut").hidden = diff || free || !view
-  $("swapCut").textContent = family.value === "micro" ? "Try Mono at 13 px" : "Try Micro at 12 px"
   $("gapLabel").hidden = diff
   document
     .querySelectorAll("[data-cols]")
@@ -193,7 +190,7 @@ function configure() {
   const [heading, detail] = {
     output: [
       "Which build is live?",
-      "Compare the last digit on the two build lines. Now switch between Mono at 13 px and Micro at 12 px. The lowercase letters stay 7 px tall. How many columns fit?",
+      "Read the two build numbers straight down the column. The last digit changes. Which version is still waiting for approval?",
     ],
     editor: [
       "Is that a zero or an O?",
@@ -213,21 +210,9 @@ function configure() {
   resize()
   draw()
 }
-// Compare only grids Thrush has actually drawn at this width.
-let lastGrid, previousCut
 function report(t) {
   grid = t.columns
-  const width = el.getBoundingClientRect().width
-  const standard = (family.value === "custom" && px === 13) || (family.value === "micro" && px === 12)
-  const compare = standard && ["editor", "output"].includes(scene.value)
-  // A single change of cut can resize the grid twice, once for the
-  // family and once for the size. Keep the reading before both changes.
-  if (!compare || lastGrid?.width !== width) previousCut = null
-  else if (lastGrid.family !== family.value) previousCut = lastGrid
-  $("metrics").textContent = previousCut
-    ? previousCut.columns + " → " + grid + " columns"
-    : grid + " × " + t.rows + " cells"
-  lastGrid = compare ? { width, columns: grid, family: family.value } : null
+  $("metrics").textContent = grid + " × " + t.rows + " cells"
 }
 function echo(bytes) {
   if (scene.value !== "type") return
@@ -257,14 +242,7 @@ export async function mount() {
     configure()
     if (scene.value === "type") view?.focus()
   }
-  family.onchange = () => {
-    if (family.value !== "system") px = family.value === "micro" ? 12 : 13
-    configure()
-  }
-  $("swapCut").onclick = () => {
-    family.value = family.value === "micro" ? "custom" : "micro"
-    family.onchange()
-  }
+  family.onchange = configure
   $("gap").oninput = configure
   $("minus").onclick = () => {
     px = Math.max(9, px - 1)
@@ -289,11 +267,9 @@ export async function mount() {
       configure()
     }
   await Promise.all(
-    Object.values(families)
-      .slice(0, 2)
-      .flatMap((name) =>
-        ["", "bold", "italic", "bold italic"].map((style) => document.fonts.load(style + " 13px " + name)),
-      ),
+    ["", "bold", "italic", "bold italic"].map((style) =>
+      document.fonts.load(style + " 13px " + families.custom),
+    ),
   )
   try {
     lib = await import("./thrush.js")

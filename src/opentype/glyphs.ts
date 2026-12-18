@@ -1,8 +1,7 @@
 import { Ot } from "ot-builder"
-import { type Face } from "../family"
+import { grid, type Face } from "../family"
 import { type Outline } from "../geometry/outline"
 import { quadratics } from "../geometry/quadratics"
-import { micro } from "../terminal/micro"
 import { advance } from "../text/spacing"
 import { glyphName } from "./names"
 
@@ -15,23 +14,18 @@ export class Glyphs {
   readonly forms = new Map<string, Ot.Glyph[]>()
   constructor(readonly face: Face) {}
   add(name: string, ink: Outline, character?: string) {
-    const { units, cut, fixed, cell } = this.face
+    const { fixed } = this.face
     const glyph = new Ot.Glyph()
     glyph.name = name
     const mark = !!character && /\p{M}/u.test(character)
-    const width = mark ? 0 : character && !fixed ? advance(character) : cell
-    glyph.horizontal = { start: 0, end: units(width) }
-    const outline = cut === "Micro" ? micro(name, ink) : ink
-    if (outline.hasInk) {
-      const contours = quadratics(outline.contours())
+    const width = mark ? 0 : character && !fixed ? advance(character) : grid.cell
+    glyph.horizontal = { start: 0, end: width }
+    if (ink.hasInk) {
+      const contours = quadratics(ink.contours())
       glyph.geometry = new Ot.Glyph.ContourSet(
         contours.map((points) =>
           points.map(({ x, y, control }) =>
-            Ot.Glyph.Point.create(
-              units(x),
-              units(y),
-              control ? Ot.Glyph.PointType.Quad : Ot.Glyph.PointType.Corner,
-            ),
+            Ot.Glyph.Point.create(x, y, control ? Ot.Glyph.PointType.Quad : Ot.Glyph.PointType.Corner),
           ),
         ),
       )

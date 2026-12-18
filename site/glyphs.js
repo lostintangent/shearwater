@@ -39,11 +39,11 @@ again / Two storeys in Regular and a single bowl in Italic give the same word tw
 backup / The tall stroke arrives first. The bowl rejoins it low enough to leave a pocket of light at the bottom.
 cache / The two ends stop short of closing. A little more ink here and cache starts filling up with o’s.
 edited / The upright on the right outgrows the bowl. Look for it just before the full stop in a sentence.
-evidence / In Text the bar rises gently to the right. In Mono and Micro it runs level. All three leave an opening below the tip.
-fifth / In Text the first f leaves room for the dot of the i. The second stops short of the crossbar of the t.
-evening / Upright Text gives g a small bowl and an open loop below the line. Switch to italic and the tail flows from the right side of a larger bowl.
+evidence / In Shearwater the bar rises gently to the right. In Mono it runs level. Both leave an opening below the tip.
+fifth / In Shearwater the first f leaves room for the dot of the i. The second stops short of the crossbar of the t.
+evening / Upright Shearwater gives g a small bowl and an open loop below the line. Switch to italic and the tail flows from the right side of a larger bowl.
 history / A tall stem rises above the familiar shoulder of n. Its height breaks up a row of arches.
-minimum / The dot in upright Text is a soft diamond with a little air below it. In Mono a wide foot centers the slim stem within its cell.
+minimum / The dot in upright Shearwater is a soft diamond with a little air below it. In Mono a wide foot centers the slim stem within its cell.
 join / A low hook distinguishes j from i. Both dots rise to the same height.
 keyboard / Two diagonals meet at a small joint. Too much ink there would close the little white notch.
 little / Look for a small turn at the foot. In the terminal faces a flag at the top adds another clue beside 1 and I.
@@ -57,7 +57,7 @@ status / The spine has to turn twice in very little room. The lower curve has en
 return / The tip rises above an ordinary lowercase letter and stops well short of l. Look at the turn where it meets the cross stroke.
 until / A round floor interrupts the repeated shoulders of n. The last stem gives the curve somewhere to stop.
 verify / Two diagonals end together on the line. Compare that sharp junction with the rounded floor of u.
-water / Two valleys share a low peak. Text widens the letter so those two spaces can stay open.
+water / Two valleys share a low peak. Shearwater widens the letter so those two spaces can stay open.
 exact / Two strokes cross in the middle of a very small space. Look for four distinct wedges of paper around the crossing.
 yesterday / The left stroke stops at the line. The right one keeps going and turns back, a quiet flourish in an ordinary word.
 zero / A single long diagonal joins two firm horizontals. Straight ends keep z distinct from the curved top of 2.
@@ -78,7 +78,7 @@ Il1 | ID / A bar at each end gives I a different top from l and a different entr
 JSON / A long curve turns left at the foot. Leave the air beside it open so the hook survives a run of capitals.
 Keep / The diagonals spring from a straight back. A small join keeps the letter from acquiring a dark knot halfway up.
 Log / The short foot draws a clear corner. The empty space above it can take part of a neighboring T.
-Merge / Two long uprights frame a pair of diagonals. In Text they spread wider to keep the middle open.
+Merge / Two long uprights frame a pair of diagonals. In Shearwater they spread wider to keep the middle open.
 Notes / A single diagonal crosses the entire height. Two long white triangles keep it distinct from H.
 O0 / The O stays empty. A small feather sits inside zero, even where both characters occupy exactly one cell.
 Pull / The empty space beneath the bowl is where the leg of R would go.
@@ -101,7 +101,7 @@ alphabet(
 1Il 101 / A sloping flag and a wide foot give the thinnest digit a full place in a column of figures.
 2026 / A curve turns into a long slope and a flat foot. Compare it with Z at the end of a line.
 3 of 38 / The short horizontal at the waist separates the two curves. The lower curve reaches a little farther out.
-404 / Follow the diagonal down to the crossbar. In Text the three strokes enclose a triangle. Look for it in the two fours of 404.
+404 / Follow the diagonal down to the crossbar. In Shearwater the three strokes enclose a triangle. Look for it in the two fours of 404.
 55 files / A straight top bends into a round belly. The abrupt turn on the left distinguishes it from S.
 6 of 9 / Follow the outer curve to the small eye below. Rotate the drawing to find its companion in 9.
 7 days / The top bar reaches out beyond a steep diagonal. The silhouette leaves a very different gap from 1.
@@ -303,7 +303,7 @@ add(
 add(
   " ",
   "two words",
-  "A narrow gap in Text and a full cell in the terminal faces. This ordinary space gives the line permission to break.",
+  "A narrow gap in Shearwater and a full cell in Mono. This ordinary space gives the line permission to break.",
 )
 add(
   " ",
@@ -373,7 +373,7 @@ add(
   "12–14",
   "A range gets a longer stroke than the hyphen inside a word. Leave a little air next to both numbers.",
 )
-add("—", "one~two", "The longest horizontal pause in Text. Mono and Micro fit it into one cell.")
+add("—", "one~two", "The longest horizontal pause in Shearwater. Mono fits it into one cell.")
 add(
   "−+",
   " +3  −2  -x",
