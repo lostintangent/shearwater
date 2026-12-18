@@ -10,7 +10,7 @@ import { readingForms } from "../text/reading"
 import { drawVoiceBase } from "../voices/base"
 import { speakerFeatures } from "../voices/features"
 import { Glyphs } from "./glyphs"
-import { accents, Substitutions } from "./layout"
+import { positioning, Substitutions } from "./layout"
 import { metadata } from "./metadata"
 
 export function compile(face: Face) {
@@ -31,7 +31,7 @@ export function compile(face: Face) {
     glyphs: Ot.ListGlyphStoreFactory.createStoreFromList(glyphs.all),
     cmap: glyphs.cmap,
     gsub: substitutions.table,
-    ...accents(glyphs),
+    ...positioning(glyphs),
   }
   return FontIo.writeSfntOtf(FontIo.writeFont(font))
 }

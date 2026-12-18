@@ -135,9 +135,19 @@ for style in readingStyles {
         let (_, width) = shape(["tnum"], String(digit))
         precondition(abs(width - 17.0 * 8 / 13) < 0.001)
     }
+    let opening = "To see. Try again. We waited. Yes, you. Take 12."
+    let (_, composed) = shape([], opening)
+    let (_, to) = shape([], "To")
+    let (_, cap) = shape([], "T")
+    let (_, lower) = shape([], "o")
+    precondition(to < cap + lower - 1)
     let (plain,base) = shape([])
     var signatures = Set<[CGGlyph]>()
     for tag in ["ss04","ss05","ss06","ss08","ss09","ss10"] {
+        for settings in [[tag], [tag,"ss07"]] {
+            let (_, width) = shape(settings, opening)
+            precondition(abs(width - composed) < 0.001)
+        }
         let (full,w) = shape([tag])
         let (starts,u) = shape([tag,"ss07"])
         precondition(full.count == plain.count && starts.count == plain.count)
@@ -168,3 +178,66 @@ for post in ["Shearwater", "ShearwaterMono"] {
     }
 }
 print("Developer signs and Braille resolved in all ten faces")
+
+// Move whole words into each weight and italic. Compare the start of
+// every word, including those outside the spans and on subsequent lines.
+let text =
+    "A post is ten metres away. " + "The ferry moves forward ten metres. "
+    + "To keep watching the post you have to turn halfway toward the back of the boat, a full 45°. "
+    + "Now put the post a hundred metres away and make the same short trip. " + "Your head turns just 5.7°. "
+    + "At a kilometre you need barely half a degree. "
+    + "You could follow that post with the smallest flick of your eyes."
+let phrases = [
+    "ten metres", "The ferry", "To keep", "turn halfway", "45°", "Your head", "just 5.7°", "You could",
+    "smallest flick",
+]
+let points = text.indices.filter { $0 == text.startIndex || text[text.index(before: $0)].isWhitespace }.map {
+    $0.utf16Offset(in: text)
+}
+var total = 0
+var drift = 0.0
+for pt: CGFloat in [13, 14, 16, 17, 19, 22, 24] {
+    let regular = CTFontCreateWithName("Shearwater-Regular" as CFString, pt, nil)
+    func sample(_ name: String) -> CTTypesetter {
+        let changed = CTFontCreateWithName(("Shearwater-" + name) as CFString, pt, nil)
+        let run = NSMutableAttributedString(string: text, attributes: [.font: regular])
+        for phrase in phrases {
+            let range = (text as NSString).range(of: phrase)
+            precondition(range.location != NSNotFound)
+            run.addAttribute(.font, value: changed, range: range)
+        }
+        return CTTypesetterCreateWithAttributedString(run)
+    }
+    func layout(_ typesetter: CTTypesetter, _ width: CGFloat) -> [(start: Int, x: CGFloat)] {
+        var result = [(Int, CGFloat)]()
+        var start = 0
+        while start < text.utf16.count {
+            let count = CTTypesetterSuggestLineBreak(typesetter, start, width)
+            precondition(count > 0)
+            let line = CTTypesetterCreateLine(typesetter, CFRangeMake(start, count))
+            for i in points where i >= start && i < start + count {
+                result.append((start, CTLineGetOffsetForStringIndex(line, i, nil)))
+            }
+            start += count
+        }
+        return result
+    }
+    let initial = sample("Regular")
+    let changes = readingStyles.dropFirst().map(sample)
+    for width in stride(from: CGFloat(280), through: CGFloat(720), by: CGFloat(10)) {
+        let base = layout(initial, width)
+        for change in changes {
+            let other = layout(change, width)
+            precondition(base.count == other.count && base.count == points.count)
+            for (a, b) in zip(base, other) {
+                precondition(a.start == b.start)
+                drift = max(drift, Double(abs(a.x - b.x)))
+            }
+            total += 1
+        }
+    }
+}
+precondition(drift < 0.001)
+print(
+    "Core Text", total, "changes measured at", points.count,
+    "word starts. Largest horizontal difference in points", drift)

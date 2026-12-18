@@ -228,7 +228,7 @@ export function drawOriginal(letters: Drawings, voice: Voice, bold: boolean, ita
     const bars = [...xs.map((x) => stem(x, 675)), ...xs.map((x) => foot(x))]
     if (c === "T") {
       bars.push(
-        ...[box(42, 675 - h * 0.77, 558, 675), path("M42 675V530H74L127 675Z M558 675V530H526L473 675Z")],
+        ...[box(42, 675 - h * 0.77, 558, 675), path("M42 675V589H74L127 675Z M558 675V589H526L473 675Z")],
       )
     } else {
       bars.push(...xs.map((x) => foot(x).transform(1, 0, 0, -1, 0, 675)))

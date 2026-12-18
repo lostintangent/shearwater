@@ -5,6 +5,7 @@ import { FontIo, Ot } from "ot-builder"
 import * as hb from "harfbuzzjs"
 import { decompress } from "wawoff2"
 import { faces, grid } from "../src/family"
+import { kerning } from "../src/text/kerning"
 
 const ctx = createCanvas(1, 1).getContext("2d")
 const samples = [
@@ -35,17 +36,33 @@ function checkCrossbars(font: hb.Font, em: number) {
     }
 }
 
+const wordStarts = new Map<string, number>()
+for (const [left, groups] of Object.entries(kerning)) {
+  for (const [right, amount] of Object.entries(groups)) {
+    for (const letter of right) {
+      assert(!wordStarts.has(left + letter), left + letter)
+      wordStarts.set(left + letter, amount)
+    }
+  }
+}
+
 function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed: boolean) {
   const nominal = (c: string) => font.nominalGlyph(c.codePointAt(0)!)!
   function shape(text: string, ...tags: string[]) {
     const buffer = new hb.Buffer()
     buffer.addText(text)
     buffer.guessSegmentProperties()
-    hb.shape(font, buffer, [new hb.Feature("kern", 0), ...tags.map((tag) => new hb.Feature(tag, 1))])
-    const expected = Array.from(text.normalize("NFC")).reduce(
-      (w, c) => w + (tags.includes("tnum") && /[0-9]/.test(c) ? grid.cell : font.glyphHAdvance(nominal(c))),
-      0,
+    hb.shape(
+      font,
+      buffer,
+      tags.map((tag) => new hb.Feature(tag, 1)),
     )
+    const nfc = text.normalize("NFC")
+    const expected = Array.from(nfc).reduce((w, c, index) => {
+      const width = tags.includes("tnum") && /[0-9]/.test(c) ? grid.cell : font.glyphHAdvance(nominal(c))
+      const adjustment = fixed ? 0 : (wordStarts.get(nfc.slice(index, index + 2)) ?? 0)
+      return w + width + adjustment
+    }, 0)
     assert.equal(
       buffer.getGlyphPositions().reduce((w, p) => w + p.xAdvance, 0),
       expected,
@@ -53,7 +70,8 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     )
     return buffer.getGlyphInfos().map((item) => font.glyphName(item.codepoint))
   }
-  for (const text of samples)
+  const starts = Array.from(wordStarts.keys()).join(" ")
+  for (const text of [...samples, starts])
     assert.deepEqual(
       shape(text),
       Array.from(text, (c) => font.glyphName(nominal(c))),
@@ -88,6 +106,8 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
   const tags = ["ss04", "ss05", "ss06", "ss08", "ss09", "ss10"]
   const letters = chars.filter((c) => /\p{L}/u.test(c)).join("")
   for (const tag of tags) {
+    shape(starts, tag)
+    shape(starts, tag, "ss07")
     for (const sample of ["new original role", "étage. árbol! café", "a\u0301 b o-O", letters]) {
       const text = sample.normalize("NFC")
       const base = shape(text)

@@ -156,10 +156,15 @@ export function quill(letters: Drawings, bold: boolean) {
       base.push(...[stem(485, 675), foot(485), top(485, 675), box(x, 338 - h / 2, 485, 338 + h / 2)])
     }
     if ("TF".includes(c)) {
-      base.push(...[box(x, 675 - h, 554, 675), path("M555 675V501H520L456 675Z")])
+      base.push(
+        ...[
+          box(x, 675 - h, 554, 675),
+          path(c === "T" ? "M555 675V582H520L456 675Z" : "M555 675V501H520L456 675Z"),
+        ],
+      )
     }
     if (c === "T") {
-      base.push(...[box(46, 675 - h, x, 675), path("M45 675V501H80L144 675Z")])
+      base.push(...[box(46, 675 - h, x, 675), path("M45 675V582H80L144 675Z")])
     }
     if ("FE".includes(c)) {
       base.push(...[box(x, 324, 465, 324 + h), box(430, 268, 465, 429)])

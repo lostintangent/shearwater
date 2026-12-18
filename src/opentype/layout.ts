@@ -1,4 +1,5 @@
 import { Ot, Sigma } from "ot-builder"
+import { kerning } from "../text/kerning"
 import type { Glyphs } from "./glyphs"
 
 function scripts<L>(features: Ot.GsubGpos.FeatureT<L>[]) {
@@ -45,7 +46,20 @@ export class Substitutions {
   }
 }
 
-export function accents(glyphs: Glyphs) {
+function wordStarts(glyphs: Glyphs) {
+  const pairs = new Ot.Gpos.Pair()
+  const zero = Ot.Gpos.ZeroAdjustment
+  for (const [cap, groups] of Object.entries(kerning)) {
+    const left = glyphs.forms.get(cap)!
+    for (const [letters, dWidth] of Object.entries(groups)) {
+      const right = Array.from(letters).flatMap((c) => glyphs.forms.get(c)!)
+      pairs.adjustments.set(left, right, [{ ...zero, dWidth }, zero])
+    }
+  }
+  return pairs
+}
+
+export function positioning(glyphs: Glyphs) {
   const { italic } = glyphs.face
   const gdef = new Ot.Gdef.Table()
   const classes = (gdef.glyphClassDef = new Map<Ot.Glyph, number>())
@@ -68,6 +82,8 @@ export function accents(glyphs: Glyphs) {
       }
     }
   }
-  const features = [{ tag: "mark", lookups: [attach] }]
-  return { gdef, gpos: new Ot.Gpos.Table(scripts<Ot.Gpos.Lookup>(features), features, [attach]) }
+  const features: Ot.Gpos.Feature[] = [{ tag: "mark", lookups: [attach] }]
+  if (!glyphs.face.fixed) features.push({ tag: "kern", lookups: [wordStarts(glyphs)] })
+  const lookups = features.flatMap((feature) => feature.lookups)
+  return { gdef, gpos: new Ot.Gpos.Table(scripts(features), features, lookups) }
 }
