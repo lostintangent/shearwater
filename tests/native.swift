@@ -100,7 +100,7 @@ print("Shearwater widths in points at 16 pt", lengths)
 // Requested OpenType features must produce real glyph changes in Core Text.
 // Use a fresh descriptor for each set so no traits leak between runs.
 for style in readingStyles {
-    func shape(_ tags:[String]) -> ([CGGlyph], Double) {
+    func shape(_ tags:[String], _ text: String = "one green room") -> ([CGGlyph], Double) {
         let settings = tags.map { tag in
             [kCTFontOpenTypeFeatureTag: tag, kCTFontOpenTypeFeatureValue: 1] as [CFString:Any]
         }
@@ -110,7 +110,7 @@ for style in readingStyles {
         ] as CFDictionary)
         let f = CTFontCreateWithFontDescriptor(descriptor, 17, nil)
         precondition(CTFontCopyPostScriptName(f) as String == "Shearwater-" + style)
-        let label = NSAttributedString(string:"one green room", attributes:[.font:f])
+        let label = NSAttributedString(string:text, attributes:[.font:f])
         let line = CTLineCreateWithAttributedString(label)
         var glyphs = [CGGlyph]()
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
@@ -119,6 +119,21 @@ for style in readingStyles {
             glyphs.append(contentsOf:buffer)
         }
         return (glyphs,CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+    let digits = "0123456789"
+    let (standard, numberWidth) = shape([], digits)
+    let (feather, featherWidth) = shape(["zero"], digits)
+    let (aligned, alignedWidth) = shape(["tnum"], digits)
+    let (marked, markedWidth) = shape(["tnum", "zero"], digits)
+    let (reverse, _) = shape(["zero", "tnum"], digits)
+    precondition(standard.count == digits.count && aligned.count == digits.count)
+    precondition(feather[0] != standard[0] && feather.dropFirst() == standard.dropFirst())
+    precondition(marked[0] != aligned[0] && marked.dropFirst() == aligned.dropFirst())
+    precondition(marked == reverse && numberWidth < alignedWidth)
+    precondition(abs(numberWidth - featherWidth) < 0.001 && abs(markedWidth - alignedWidth) < 0.001)
+    for digit in digits {
+        let (_, width) = shape(["tnum"], String(digit))
+        precondition(abs(width - 17.0 * 8 / 13) < 0.001)
     }
     let (plain,base) = shape([])
     var signatures = Set<[CGGlyph]>()

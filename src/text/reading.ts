@@ -2,14 +2,15 @@
 The roman starts from the natural widths in roman.ts. Fit each letter to its
 established advance before expansion so all six styles wrap identically.
  */
-import { box, cut, move, oval, path, union, Drawings, clip } from "../geometry/outline"
+import { box, move, union, Drawings, clip } from "../geometry/outline"
 import type { Weight } from "../family"
 import { drawMono } from "../terminal/mono"
 import { expand } from "../shared/repertoire"
 import { accents } from "./accents"
 import { roman } from "./roman"
 import { advance, marginFor } from "./spacing"
-import { figures, sentence } from "./details"
+import { sentence } from "./details"
+import { figures, zero } from "./figures"
 import { cursive } from "./italic"
 import { weightFor, embolden } from "./weight"
 
@@ -42,18 +43,7 @@ export function readingForms(weight: Weight, italic: boolean) {
       letters[c] = embolden(p, weightFor(c, weight))
     }
   }
-  // The feather needs light on both sides, including at small sizes.
-  if (weight === 550) {
-    letters["0"] = union(
-      cut(oval(51, -12, 549, 687), oval(168, 60, 432, 615)),
-      path("M230 260Q215 413 374 427Q387 282 230 260Z"),
-    )
-  } else if (bold) {
-    letters["0"] = union(
-      cut(oval(42, -12, 558, 687), oval(175, 72, 425, 603)),
-      path("M229 251Q204 419 374 429Q390 276 229 251Z"),
-    )
-  }
+  letters["0"] = zero(weight)
   if (italic) {
     for (const [c, p] of Object.entries(letters)) {
       if (!"‐‑-–—".includes(c)) {

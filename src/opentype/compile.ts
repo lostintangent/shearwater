@@ -5,6 +5,7 @@ import { expand } from "../shared/repertoire"
 import { signs } from "../shared/symbols"
 import { drawMono } from "../terminal/mono"
 import { terminalFeatures } from "../terminal/features"
+import { figureFeatures } from "../text/figures"
 import { readingForms } from "../text/reading"
 import { drawVoiceBase } from "../voices/base"
 import { speakerFeatures } from "../voices/features"
@@ -21,7 +22,10 @@ export function compile(face: Face) {
   for (const [character, ink] of Object.entries(alphabet)) glyphs.encode(character, ink)
   const substitutions = new Substitutions()
   if (fixed) terminalFeatures(glyphs, substitutions, base)
-  else speakerFeatures(glyphs, substitutions, base)
+  else {
+    speakerFeatures(glyphs, substitutions, base)
+    figureFeatures(glyphs, substitutions, alphabet)
+  }
   const font: Ot.Font.Ttf = {
     ...metadata(face, substitutions.labels),
     glyphs: Ot.ListGlyphStoreFactory.createStoreFromList(glyphs.all),

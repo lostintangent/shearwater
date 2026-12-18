@@ -4,7 +4,7 @@ import { Path2D, createCanvas } from "@napi-rs/canvas"
 import { FontIo, Ot } from "ot-builder"
 import * as hb from "harfbuzzjs"
 import { decompress } from "wawoff2"
-import { faces } from "../src/family"
+import { faces, grid } from "../src/family"
 
 const ctx = createCanvas(1, 1).getContext("2d")
 const samples = [
@@ -41,12 +41,11 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     const buffer = new hb.Buffer()
     buffer.addText(text)
     buffer.guessSegmentProperties()
-    hb.shape(
-      font,
-      buffer,
-      tags.map((tag) => new hb.Feature(tag, 1)),
+    hb.shape(font, buffer, [new hb.Feature("kern", 0), ...tags.map((tag) => new hb.Feature(tag, 1))])
+    const expected = Array.from(text.normalize("NFC")).reduce(
+      (w, c) => w + (tags.includes("tnum") && /[0-9]/.test(c) ? grid.cell : font.glyphHAdvance(nominal(c))),
+      0,
     )
-    const expected = Array.from(text.normalize("NFC")).reduce((w, c) => w + font.glyphHAdvance(nominal(c)), 0)
     assert.equal(
       buffer.getGlyphPositions().reduce((w, p) => w + p.xAdvance, 0),
       expected,
@@ -70,6 +69,22 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     }
     return
   }
+
+  const digits = "0123456789"
+  const standard = shape(digits)
+  const aligned = standard.map((n) => n + ".tnum")
+  assert.deepEqual(shape(digits, "tnum"), aligned)
+  assert.deepEqual(shape(digits, "zero"), ["zero.feather", ...standard.slice(1)])
+  for (const features of [
+    ["tnum", "zero"],
+    ["zero", "tnum"],
+  ]) {
+    assert.deepEqual(shape(digits, ...features), ["zero.tnum.feather", ...aligned.slice(1)])
+  }
+  for (const digit of digits) {
+    assert(font.glyphHAdvance(nominal(digit)) < grid.cell)
+  }
+  assert(font.glyphHAdvance(nominal("1")) < font.glyphHAdvance(nominal("0")))
   const tags = ["ss04", "ss05", "ss06", "ss08", "ss09", "ss10"]
   const letters = chars.filter((c) => /\p{L}/u.test(c)).join("")
   for (const tag of tags) {
@@ -125,7 +140,7 @@ for (const face of faces)
         assert.equal(font.glyphToPath(id).split("M").length - 1, bits.toString(2).replaceAll("0", "").length)
       }
       const { fixed, bold, italic } = face
-      assert.equal(data.glyphs.items.length, fixed ? 892 : 1796)
+      assert.equal(data.glyphs.items.length, fixed ? 892 : 1808)
       assert.equal(data.post!.isFixedPitch, fixed)
       assert.equal(data.os2!.panose.bProportion, fixed ? 9 : 3)
       const name = (id: number) =>
@@ -143,7 +158,8 @@ for (const face of faces)
       assert.equal(data.head.macStyle, Number(bold) + 2 * Number(italic))
       const em = data.head.unitsPerEm
       const size = 13
-      const cell = font.glyphHAdvance(font.nominalGlyph(48)!)
+      const cell = font.glyphHAdvance(font.nominalGlyph("│".codePointAt(0)!)!)
+      assert.equal(Number(data.os2!.sCapHeight), fixed ? 675 : 695)
       assert.equal(cell * size, 8 * em)
       assert.equal(Number(data.os2!.sxHeight) * size, 7 * em)
       const chars = Array.from(cmap.keys(), (cp) => String.fromCodePoint(cp))
@@ -168,6 +184,10 @@ for (const face of faces)
           bottom >= -data.os2!.usWinDescent && bottom < top && top <= Number(data.os2!.usWinAscent),
           `${name} y ${bottom}..${top}`,
         )
+        // Adjacent digits, including 77 and 22, need white between the feet and flags.
+        if (!fixed && /^(zero|one|two|three|four|five|six|seven|eight|nine)$/.test(name)) {
+          assert(left >= 31 && right <= w - 31, name)
+        }
         if (/\.ss(08|09|10)$/.test(name)) assert(left >= 20 && right <= w - 20, name)
         const extra = !fixed && !mark ? 9 : 0
         assert(
@@ -181,7 +201,8 @@ for (const face of faces)
         textWidths ??= widths
         assert.deepEqual(widths, textWidths)
         assert(widths.get("i")! < widths.get("n")! && widths.get("n")! < widths.get("m")!)
-        for (let i = 0; i < 10; i++) assert.equal(font.glyphHAdvance(font.nominalGlyph(48 + i)!), 600)
+        for (const [name, w] of widths) if (name.includes(".tnum")) assert.equal(w, grid.cell, name)
+        assert.equal(widths.get("zero.feather"), widths.get("zero"))
         for (const [name, w] of widths)
           if (name.includes(".ss")) assert.equal(w, widths.get(name.split(".ss")[0]))
       }

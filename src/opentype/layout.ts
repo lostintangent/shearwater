@@ -13,9 +13,12 @@ export class Substitutions {
     this.table.scripts = scripts(this.table.features)
   }
   feature(tag: string, label: string, lookup: Ot.Gsub.Lookup) {
-    const uiNameID = 256 + this.labels.size
-    this.labels.set(uiNameID, label)
-    const params = Sigma.DependentPair.create(Ot.Gsub.FeatureParams.TID_StylisticSet, { uiNameID })
+    let params = null
+    if (tag.startsWith("ss")) {
+      const uiNameID = 256 + this.labels.size
+      this.labels.set(uiNameID, label)
+      params = Sigma.DependentPair.create(Ot.Gsub.FeatureParams.TID_StylisticSet, { uiNameID })
+    }
     this.table.lookups.push(lookup)
     this.table.features.push({ tag, params, lookups: [lookup] })
   }

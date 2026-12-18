@@ -1,5 +1,15 @@
-// The same advances apply to every style and speaker. Figures use the 600-unit default.
+// The same advances apply to every style and speaker. Tabular figures use the Mono grid.
 const widths: Record<string, number> = {
+  "0": 580,
+  "1": 402,
+  "2": 530,
+  "3": 536,
+  "4": 566,
+  "5": 540,
+  "6": 564,
+  "7": 524,
+  "8": 560,
+  "9": 564,
   a: 556,
   b: 586,
   c: 544,
@@ -93,7 +103,14 @@ export function advance(char: string) {
 }
 
 // Keep narrow joins and overhangs inside the space shared by all styles.
-const margins: Record<string, number> = { jiılťľ: 16, TAVWYKX: 14, kvwxyz: 24, oegca: 26 }
+const margins: Record<string, number> = {
+  "012345689": 32,
+  "7": 38,
+  jiılťľ: 16,
+  TAVWYKX: 14,
+  kvwxyz: 24,
+  oegca: 26,
+}
 export function marginFor(char: string, italic: boolean) {
   const root = char.normalize("NFD")[0]
   if (char === "f") return italic ? 4 : 25
