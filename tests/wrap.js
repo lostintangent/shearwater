@@ -4,7 +4,7 @@ async (page) => {
   await page.click("[data-page=read]")
   return page.evaluate(async () => {
     const results = []
-    for (const name of ["Recursive", "Shearwater Text", "Shearwater Mono"]) {
+    for (const name of ["Shearwater Text", "Shearwater Mono"]) {
       for (const weight of [400, 700]) {
         const loaded = await document.fonts.load(weight + ' 17px "' + name + '"')
         if (!loaded.length) throw Error("Missing " + name)
@@ -42,7 +42,7 @@ async (page) => {
       }
       return offsets
     }
-    for (const font of ["sw", "native", "rec"]) {
+    for (const font of ["sw", "native"]) {
       grid.dataset.font = font
       for (const doc of ["chat", "report"]) {
         for (const el of grid.children) el.hidden = el.id !== doc

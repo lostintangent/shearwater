@@ -1247,12 +1247,6 @@ article code {
   transform: rotate(-45deg);
 }
 /* Public reading specimen */
-@font-face {
-  font-family: "Recursive";
-  font-weight: 300 1000;
-  src: url("recursive.woff2") format("woff2");
-  font-display: swap;
-}
 :root {
   --text: "Shearwater Text", system-ui, sans-serif;
 }
@@ -1307,13 +1301,6 @@ article code {
 .reading[data-font="native"] {
   font-family: system-ui, sans-serif;
   --inline: var(--sys);
-}
-.reading[data-font="rec"] {
-  font-family: "Recursive", sans-serif;
-  --inline: "Recursive", monospace;
-}
-.reading[data-font="rec"] :is(code, samp) {
-  font-variation-settings: "MONO" 1;
 }
 .reading h3 {
   font-size: 1.2em;

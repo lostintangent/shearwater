@@ -4,8 +4,6 @@ const files = {
   "thrush.js": "node_modules/thrush/index.js",
   "thrush.wasm": "node_modules/thrush/thrush.wasm",
   "thrush-license.txt": "node_modules/thrush/LICENSE",
-  "recursive.woff2": "node_modules/@fontsource-variable/recursive/files/recursive-latin-full-normal.woff2",
-  "recursive-license.txt": "node_modules/@fontsource-variable/recursive/LICENSE",
   "atlas.html": "tests/atlas.html",
   "atlas.js": "tests/atlas.js",
 }

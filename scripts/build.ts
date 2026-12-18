@@ -13,7 +13,7 @@ const build = await Bun.build({
   target: "browser",
   minify: true,
   splitting: true,
-  external: ["./thrush.js", "fonts/*", "recursive.woff2"],
+  external: ["./thrush.js", "fonts/*"],
 })
 if (!build.success) throw new AggregateError(build.logs, "Specimen build failed")
 
@@ -21,8 +21,6 @@ const assets = {
   "index.html": "proof/index.html",
   "Shearwater.svg": "proof/Shearwater.svg",
   "notes.html": "proof/notes.html",
-  "recursive.woff2": "node_modules/@fontsource-variable/recursive/files/recursive-latin-full-normal.woff2",
-  "recursive-license.txt": "node_modules/@fontsource-variable/recursive/LICENSE",
   "thrush.js": "node_modules/thrush/index.js",
   "thrush.wasm": "node_modules/thrush/thrush.wasm",
   "thrush-license.txt": "node_modules/thrush/LICENSE",

@@ -12,7 +12,7 @@ A type family for following different speakers through conversations, Markdown r
 
 Shearwater Text includes Tide, Keel and Quill as [OpenType stylistic sets](TRY-ME.md#speaker-voices). Distinct gives Tide a forward pen stroke, Keel clipped corners and Quill high-contrast serifs. Every voice has separate bold, italic and bold italic drawings. Original keeps the quieter 0.3 shapes. The [web helper](proof/voices.js) in the download resolves explicit quotations back to their speakers. It never guesses identity from content. The transcript is a fictional example.
 
-The [reading sample](https://lostintangent.github.io/shearwater/#read) compares summary and evidence in Shearwater, system fonts and [Recursive](https://www.recursive.design/).
+The [reading sample](https://lostintangent.github.io/shearwater/#read) compares summary and evidence in Shearwater and your system fonts.
 
 | Family | Use | Starting size |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Open http://127.0.0.1:4833/ locally. The app serves the built files in `dist/`. 
 
 `bun build:site` writes an independent static site to `build/pages/shearwater/`. To check the same subpath locally, run `python3 -m http.server 4842 --bind 127.0.0.1 --directory build/pages` and open http://127.0.0.1:4842/shearwater/. The [Pages workflow](.github/workflows/specimen.yml) publishes that directory on pushes to main with changes beyond Markdown. It uses the checked-in fonts and archive. Regenerate those when the drawings change.
 
-The comparison loads an unmodified Latin webfont from [Recursive](https://github.com/arrowtype/recursive) via Fontsource under the SIL Open Font License. The terminal uses [Thrush](https://github.com/lostintangent/thrush) under the MIT license. Both licenses ship with the site. Neither dependency is in the font download.
+The terminal uses [Thrush](https://github.com/lostintangent/thrush) under the MIT license. Its license ships with the site. The terminal stays out of the font download.
 
 ## Regenerate
 

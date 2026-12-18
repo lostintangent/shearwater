@@ -48,10 +48,12 @@ async (page) => {
   await click("#reset")
   assert((await page.inputValue("#headline")) === "Shearwater", "reset")
   await tab("read")
+  const stacks = await page.locator("#stack option").allTextContents()
+  assert(stacks.join("|") === "Shearwater|System", "reading options")
   const compare = {}
   for (const doc of ["chat", "report"]) {
     await click("[data-doc=" + doc + "]")
-    for (const family of ["native", "rec", "sw"]) {
+    for (const family of ["native", "sw"]) {
       await page.selectOption("#stack", family)
       for (const mode of ["plain", "claim", "facts"]) {
         await click("[data-mode=" + mode + "]:is(button)")
