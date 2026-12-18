@@ -23,7 +23,7 @@ async (page) => {
     document.body.append(grid)
     const lines = () => {
       const offsets = []
-      const item = grid.querySelector("div:not([hidden])")
+      const item = grid.querySelector(":scope > div:not([hidden])")
       for (const block of item.querySelectorAll("h3,p,h4")) {
         const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
         const r = new Range()
@@ -40,6 +40,7 @@ async (page) => {
           }
         }
       }
+      if (!offsets.length || !item.offsetHeight) throw Error("No lines measured in " + item.id)
       return offsets
     }
     for (const font of ["sw", "native"]) {
@@ -68,6 +69,9 @@ async (page) => {
         }
         results.push({ font, doc, wraps, total, max })
       }
+    }
+    for (const row of results) {
+      if (row.font === "sw" && row.wraps) throw Error("Emphasis changed lines in " + row.doc)
     }
     grid.remove()
     return { browser: navigator.userAgent, results }

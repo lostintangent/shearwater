@@ -8,7 +8,7 @@ async (page) => {
     const t = await ctx.newPage()
     for (const px of [13, 12, 14])
       for (const font of ["custom", "system"]) {
-        await t.goto("http://127.0.0.1:4833/atlas.html?px=" + px + "&font=" + font)
+        await t.goto(new URL("atlas.html?px=" + px + "&font=" + font, page.url()).href)
         await t.waitForFunction(() => window.result?.cold?.bytes > 0)
         const x = await t.evaluate(() => window.result)
         if (

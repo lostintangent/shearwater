@@ -36,7 +36,7 @@ async (page) => {
   assert(keys.join() === order.join(), "tab order " + keys)
   const panels = await page.locator(".page").evaluateAll((els) => els.map((el) => el.id))
   assert(panels.join() === order.join(), "sample panels " + panels)
-  assert((await page.isVisible("#read")) && (await page.isVisible("#chat")), "opens in Reading")
+  assert((await page.isVisible("#read")) && (await page.isVisible("#story")), "opens with the story")
   assert((await page.locator("[data-page=read]").getAttribute("aria-pressed")) === "true", "Reading selected")
   assert((await page.locator(".page:visible").count()) === 1, "one visible sample")
   await tab("voices")
@@ -60,16 +60,24 @@ async (page) => {
   await click("#edit")
   await page.keyboard.type("O0l1Ii")
   assert((await page.inputValue("#headline")) === "O0l1Ii", "edit")
-  await click('[data-cut="3"]')
-  await page.evaluate(() => document.fonts.ready)
-  assert(
-    await page
-      .locator("#headline")
-      .evaluate(
-        (el) => getComputedStyle(el).fontWeight === "700" && getComputedStyle(el).fontStyle === "italic",
-      ),
-    "traits",
-  )
+  for (const weight of ["400", "550", "700"]) {
+    await click('[data-weight="' + weight + '"]')
+    for (const style of ["italic", "normal"]) {
+      await click("#italic")
+      await page.evaluate(() => document.fonts.ready)
+      const traits = await page.locator("#headline").evaluate((el) => {
+        const css = getComputedStyle(el)
+        return [css.fontWeight, css.fontStyle].join(" ")
+      })
+      assert(traits === weight + " " + style, "style picker " + traits)
+    }
+  }
+  await click('[data-weight="550"]')
+  await click("#italic")
+  await page.selectOption("#face", "Shearwater Mono")
+  assert(await page.isHidden('[data-weight="550"]'), "Emphasis stays with the reading family")
+  assert(await page.isVisible('[data-weight="400"][aria-pressed=true]'), "Mono uses Regular")
+  assert(await page.isVisible("#italic[aria-pressed=true]"), "preserve the chosen slant")
   await click("#toggle")
   await click("#reset")
   assert((await page.inputValue("#headline")) === "Shearwater", "reset")
