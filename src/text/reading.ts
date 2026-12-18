@@ -5,7 +5,7 @@ established advance before expansion so the four styles wrap identically.
 import { box, cut, move, oval, path, union, Drawings, clip } from "../geometry/outline"
 import { drawMono } from "../terminal/mono"
 import { expand } from "../shared/repertoire"
-import { down, seed, roman } from "./roman"
+import { seed, roman } from "./roman"
 import { advance, marginFor } from "./spacing"
 import { cursive, figures, sentence } from "./details"
 import { weightFor, embolden } from "./weight"
@@ -17,7 +17,7 @@ function baseForms(italic: boolean) {
     const original = c === "s" ? ink.transform(0.949, 0, 0, 1, 15.3, 0) : ink
     letters[c] = original.transform(sx, 0, 0, sy, 300 * (1 - sx), 0)
   }
-  letters["ı"] = down(83, 512, 0, 76).transform(266 / 246, 0, 0, 525 / 512, 167, 0)
+  letters["ı"] = clip(letters["i"], box(0, -30, 600, 600))
   Object.assign(letters, figures())
   letters["9"] = letters["6"].transform(-1, 0, 0, -1, 600, 676)
   Object.assign(letters, sentence())
@@ -95,7 +95,9 @@ function refineAccents(letters: Drawings, bold: boolean, italic: boolean) {
       continue
     }
     const [base, m] = bits
-    const body = letters[base === "i" ? "ı" : base]
+    let body = letters[base === "i" ? "ı" : base]
+    // Compact the accented ascender to leave room inside the type body.
+    if (base === "l") body = body.transform(1, 0, 0, 0.9, 0, 0)
     const high = /\p{Lu}/u.test(base) || base === "l"
     let mark = marks[m]
     if (high) {
@@ -104,7 +106,7 @@ function refineAccents(letters: Drawings, bold: boolean, italic: boolean) {
     if (base === "i") {
       mark = mark.transform(0.76, 0, 0, 1, 72, 0)
     }
-    const y = base === "l" ? 768 : high ? 733 : 590
+    const y = base === "l" ? 772 : high ? 733 : 590
     letters[c] = union(body, move(mark, italic ? 59 : 0, y))
   }
 }
