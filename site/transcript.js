@@ -1,5 +1,4 @@
 import { voiceSettings, resolveTranscript } from "./voices.js"
-import { setupMatch } from "./match.js"
 
 const $ = (id) => document.getElementById(id)
 const people = new Map([
@@ -289,6 +288,5 @@ export function transcript(buttons) {
     $("voicePx").style.setProperty("--fill", ((px - 14) / 10) * 100 + "%")
   }
   $("voicePx").oninput()
-  setupMatch()
   renderVoices()
 }

@@ -30,10 +30,12 @@ async (page) => {
     (await downloadLink.innerText()).trim() === "" && (await downloadLink.locator("svg").isVisible()),
     "icon download",
   )
-  const order = ["read", "terminal", "voices", "glyphs", "test"]
+  const order = ["read", "terminal", "glyphs", "voices"]
   const tabs = page.locator("#tabs button")
   const keys = await tabs.evaluateAll((buttons) => buttons.map((b) => b.dataset.page))
   assert(keys.join() === order.join(), "tab order " + keys)
+  const panels = await page.locator(".page").evaluateAll((els) => els.map((el) => el.id))
+  assert(panels.join() === order.join(), "sample panels " + panels)
   assert((await page.isVisible("#read")) && (await page.isVisible("#chat")), "opens in Reading")
   assert((await page.locator("[data-page=read]").getAttribute("aria-pressed")) === "true", "Reading selected")
   assert((await page.locator(".page:visible").count()) === 1, "one visible sample")
@@ -90,9 +92,7 @@ async (page) => {
   assert((await page.inputValue("#scene")) === "tern", "the essay should open the Tern diff")
   await tab("read")
   await click("[data-doc=report]")
-  await click("#continueReading")
-  assert(await page.isVisible("#testTitle"), "report reading test")
-  await tab("read")
+  assert(await page.isHidden("#continueReading"), "the report stands on its own")
   await click("[data-doc=chat]")
   await click('button[data-mode="facts"]')
   await click("#continueReading")
@@ -143,32 +143,6 @@ async (page) => {
   await click("[data-set=sign]")
   await click('[data-code="2212"]')
   assert((await page.innerText("#code")) === "U+2212", "minus")
-  await tab("test")
-  await click("#start")
-  for (let i = 0; i < 16; i++) {
-    await page.waitForFunction(() => document.querySelector("#same").disabled === false)
-    await page.waitForTimeout(48)
-    assert((await page.innerText("#detail")).length > 40, "report")
-    await click("#same")
-  }
-  await page.waitForSelector("#scores div")
-  assert((await page.innerText("#scores")).match(/2 \/ 4/g)?.length === 4, "report balance")
-  assert((await page.locator("#mistakes details").count()) === 8, "review answers")
-  await click("#again")
-  await click("[data-kind=digits]")
-  await click("#start")
-  for (let i = 0; i < 12; i++) {
-    await page.waitForFunction(() => document.querySelector("#same").disabled === false)
-    await page.waitForTimeout(48)
-    const [a, b] = await page.locator("#pair div").allTextContents()
-    assert(a.length === 18 && b.length === 18, "IDs must render on separate lines")
-    await click(a === b ? "#same" : "#different")
-  }
-  await page.waitForSelector("#scores div", { timeout: 1700 })
-  assert((await page.innerText("#scores")).match(/4 \/ 4/g)?.length === 3, "score")
-  await click("#again")
-  await click("#start")
-  await click("#abandon")
   const [download] = await Promise.all([
     page.waitForEvent("download", { timeout: 3000 }),
     downloadLink.click(),

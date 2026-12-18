@@ -231,16 +231,10 @@ nav svg {
 .primary {
   color: var(--paper);
   background: var(--ink);
-  padding: 0 18px;
   height: 42px;
-  gap: 13px;
-  border-radius: 9px;
-  font-weight: 550;
-}
-a.primary {
   width: 42px;
-  padding: 0;
   margin-left: 6px;
+  border-radius: 9px;
 }
 .primary:hover {
   background: var(--green);
@@ -387,7 +381,6 @@ input[type="range"]::-moz-range-thumb {
 output,
 code,
 .eyebrow,
-#count,
 #engine,
 #metrics {
   font: 13px var(--type);
@@ -489,8 +482,7 @@ output {
 }
 .eyebrow,
 #engine,
-#metrics,
-#count {
+#metrics {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -655,71 +647,6 @@ p {
   font: 600 22px/1.2 var(--type);
   letter-spacing: -0.03em;
   margin: 12px 0 6px;
-}
-#game {
-  text-align: center;
-  min-height: 314px;
-  display: grid;
-  align-items: center;
-}
-#ready,
-#results {
-  padding: 32px 6%;
-}
-#game h2 {
-  font-size: 25px;
-}
-#game p {
-  font-size: 15px;
-  max-width: 420px;
-  margin: 14px auto 24px;
-}
-#game .primary {
-  background: var(--green);
-  color: var(--paper);
-}
-#trial .foot {
-  border-top: none;
-  border-bottom: 1px solid var(--line);
-}
-#pair {
-  font: clamp(18px, 2vw, 27px)/1.85 var(--type);
-  margin: 30px auto;
-  user-select: none;
-}
-.choices {
-  display: flex;
-  justify-content: center;
-  gap: 15px;
-  padding-bottom: 32px;
-}
-.choices button {
-  padding: 15px 25px;
-  background: var(--faded);
-  border-radius: 8px;
-}
-kbd {
-  font: 11px var(--type);
-  border: 1px solid var(--soft);
-  padding: 2px 5px;
-  border-radius: 4px;
-  color: var(--soft);
-}
-#scores {
-  margin: 22px auto 0;
-  max-width: 415px;
-  text-align: left;
-  font: 14px var(--type);
-}
-#scores div {
-  display: grid;
-  grid-template-columns: 1.6fr 0.9fr 1fr;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
-}
-#scores div:first-child {
-  font-size: 12px;
-  color: var(--soft);
 }
 dialog {
   position: fixed;
@@ -945,18 +872,6 @@ dialog::backdrop {
   #tty {
     padding: 13px 10px;
   }
-  #scores {
-    font-size: 12px;
-  }
-  #game h2 {
-    font-size: 22px;
-  }
-  #pair {
-    font-size: clamp(15px, 4.55vw, 22px);
-  }
-  .choices button {
-    padding: 13px 19px;
-  }
 }
 @media (max-width: 380px) {
   #hero {
@@ -970,9 +885,6 @@ dialog::backdrop {
   }
   .ink .group button {
     padding: 0 8px;
-  }
-  kbd {
-    display: none;
   }
   #termPanel .bar {
     padding: 8px;
@@ -1096,8 +1008,7 @@ dialog::backdrop {
 .reading h4 {
   margin: 1.3em 0 0;
 }
-.reading p,
-#game #story p {
+.reading p {
   font: inherit;
   color: inherit;
   line-height: inherit;
@@ -1143,39 +1054,6 @@ dialog::backdrop {
 #leadingLabel input {
   margin-top: 9px;
   display: block;
-}
-#ready .group {
-  margin: 0 auto 22px;
-  background: var(--paper);
-}
-#story {
-  text-align: left;
-  padding: 32px 7%;
-  max-width: 620px;
-  margin: auto;
-}
-#story h3 {
-  font-size: 1.07em;
-}
-#mistakes {
-  text-align: left;
-  max-width: 460px;
-  margin: auto;
-}
-#mistakes details {
-  margin-top: 12px;
-  color: var(--soft);
-  font-size: 14px;
-}
-#mistakes summary {
-  color: var(--ink);
-  cursor: pointer;
-}
-#scores div {
-  grid-template-columns: 2.3fr 1fr 1fr;
-}
-#scores {
-  max-width: 490px;
 }
 @media (max-width: 1050px) {
   #reader .bar,
@@ -1291,9 +1169,6 @@ dialog::backdrop {
     font-size: 12px;
     padding: 0 4px;
   }
-  #scores {
-    font-size: 11px;
-  }
   #hero {
     height: clamp(108px, 27vw, 162px);
   }
@@ -1345,9 +1220,6 @@ dialog::backdrop {
   }
   #passage {
     padding: 17px 14px;
-  }
-  #scores {
-    font-size: 10px;
   }
 }
 
@@ -1604,88 +1476,6 @@ dialog::backdrop {
 }
 #sourceWords [data-speaker] mark {
   font-feature-settings: inherit;
-}
-
-#matchVoices {
-  margin: 0;
-  font-size: 14px;
-  min-height: 28px;
-}
-#conversation .foot {
-  gap: 12px;
-  flex-wrap: wrap;
-}
-#voiceMatch {
-  max-width: 570px;
-}
-#matchContent {
-  padding: 26px 6% 32px;
-}
-#matchStep {
-  font: 13px var(--type);
-  letter-spacing: normal;
-  outline: none;
-}
-#matchContent h2 {
-  font-size: clamp(23px, 4vw, 28px);
-}
-#matchPrompt {
-  padding-block: 20px;
-  margin: 0 0 18px;
-  border-bottom: 1px solid var(--line);
-}
-#replies {
-  display: grid;
-  gap: 10px;
-}
-#replies button {
-  padding: 13px 16px;
-  border: 1px solid var(--line);
-  background: var(--white);
-  border-radius: 10px;
-  white-space: normal;
-  text-align: left;
-  justify-content: flex-start;
-  gap: 16px;
-}
-#replies button:hover,
-#replies button:focus-visible {
-  border-color: var(--green);
-  background: var(--faded);
-}
-#replies button > :first-child {
-  color: var(--soft);
-  font: 14px var(--type);
-}
-#replies .spoken {
-  margin: 0;
-}
-.matchNote {
-  font-size: 14px;
-  margin-top: 20px;
-}
-.scoreRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 17px;
-}
-.scoreRow strong {
-  font: 700 23px var(--type);
-}
-@media (max-width: 550px) {
-  #conversation .foot {
-    gap: 6px;
-  }
-  #matchContent {
-    padding-block: 18px 22px;
-  }
-  #replies button {
-    padding: 11px 12px;
-    gap: 10px;
-  }
 }
 
 #glyphs {

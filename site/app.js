@@ -1,6 +1,6 @@
 import { glyphs } from "./glyphs.js"
 import { transcript } from "./transcript.js"
-import { reader, measure, conditions, reports, showReport, reviewMistakes } from "./reading.js"
+import { reader, measure } from "./reading.js"
 const $ = (id) => document.getElementById(id)
 const all = (s) => Array.from(document.querySelectorAll(s))
 const buttons = (attr, fn) => {
@@ -106,36 +106,10 @@ buttons("page", async (v) => {
   }
   all(".page").forEach((el) => (el.hidden = el.id !== v))
   if (v === "terminal") (await import("./terminal.js")).mount()
-  if (v !== "test" && !$("trial").hidden) stop()
 })
 
 glyphs(buttons, notify)
 
-const shuffle = (arr) => {
-  for (let i = arr.length - 1; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1))
-    ;[arr[i], arr[j]] = [arr[j], arr[i]]
-  }
-  return arr
-}
-let trials,
-  active,
-  startTime,
-  pending,
-  outcomes = true
-buttons("kind", (v) => {
-  outcomes = v === "outcome"
-  $("testTitle").textContent = outcomes
-    ? "Does the evidence support the claim?"
-    : "Can you catch one changed digit?"
-  $("testPrompt").textContent = outcomes
-    ? "Read each short report. Choose Yes if the claim is accurate and No if it contradicts the evidence. The font names stay hidden until the end."
-    : "Decide if the two IDs match. You’ll see the names of the styles at the end."
-  $("testIntro").textContent = outcomes
-    ? "Compare Shearwater and system type, each with and without bold evidence. Each setting gets two true claims and two false ones in random order."
-    : "Each style gets two matches and two mismatches in random order. The clock starts when the pair appears."
-  $("rounds").textContent = outcomes ? "16" : "12"
-})
 function restorePage() {
   if (location.hash === "#essay") {
     document.querySelector("[data-page=read]").click()
@@ -149,137 +123,15 @@ function restorePage() {
     else window.addEventListener("load", () => requestAnimationFrame(showReader), { once: true })
     return
   }
+  // Old links to the voice quiz now show the same sentence in all three voices.
   if (location.hash === "#match") {
-    // Let the browser finish fragment navigation before moving focus.
-    if (document.readyState !== "complete") {
-      window.addEventListener("load", () => requestAnimationFrame(restorePage), { once: true })
-      return
-    }
     document.querySelector("[data-page=voices]").click()
+    document.querySelector("[data-view=sideBySide]").click()
     $("tabs").scrollIntoView()
-    $("matchVoices").click()
     return
   }
   const choice = all("[data-page]").find((b) => b.dataset.page === location.hash.slice(1))
   if (choice) choice.click()
 }
 window.addEventListener("hashchange", restorePage)
-const clock = () => performance.now()
-function stop() {
-  clearTimeout(pending)
-  active = null
-  $("trial").hidden = $("results").hidden = true
-  $("ready").hidden = false
-}
-function show() {
-  const t = trials.find((t) => !t.ms)
-  if (!t) return finish()
-  $("count").textContent = `Trial ${trials.indexOf(t) + 1} of ${trials.length}`
-  $("story").hidden = !outcomes
-  $("pair").hidden = outcomes
-  const pair = $(outcomes ? "story" : "pair")
-  if (outcomes) showReport(t)
-  else {
-    pair.style.fontFamily = t.style === 0 ? "var(--sys)" : "var(--type)"
-    pair.style.fontFeatureSettings = t.style === 2 ? '"ss02"' : "normal"
-    pair.firstElementChild.textContent = t.a
-    pair.lastElementChild.textContent = t.b
-  }
-  pair.style.visibility = "visible"
-  $("same").disabled = $("different").disabled = false
-  requestAnimationFrame(() => {
-    if (!$("trial").hidden) {
-      active = t
-      startTime = clock()
-    }
-  })
-}
-function record(answer) {
-  if (!active) return
-  active.ms = Math.max(1, clock() - startTime)
-  active.correct = answer === active.match
-  active = null
-  $("same").disabled = $("different").disabled = true
-  $(outcomes ? "story" : "pair").style.visibility = "hidden"
-  pending = setTimeout(show, 220)
-}
-async function start() {
-  $("start").disabled = true
-  try {
-    await Promise.all(
-      ["Text", "Mono"].flatMap((name) =>
-        [400, 700].map((weight) => document.fonts.load(weight + ' 17px "Shearwater ' + name + '"')),
-      ),
-    )
-  } catch {
-    notify("Fonts did not load. Check your connection and retry.")
-    return
-  } finally {
-    $("start").disabled = false
-  }
-  if ($("test").hidden) return
-  const digits = "0123456789abcdef"
-  const rand = () => digits[Math.floor(Math.random() * 16)]
-  const slots = [2 + Math.floor(Math.random() * 6), 11 + Math.floor(Math.random() * 5)]
-  $("yes").textContent = outcomes ? "Yes" : "Same"
-  $("no").textContent = outcomes ? "No" : "Different"
-  $("yesKey").textContent = outcomes ? "Y" : "S"
-  $("noKey").textContent = outcomes ? "N" : "D"
-  trials = outcomes
-    ? reports(shuffle)
-    : shuffle(
-        [0, 1, 2].flatMap((style) =>
-          [-1, -1, ...slots].map((idx) => {
-            const a = Array.from({ length: 18 }, rand).join("")
-            let b = a
-            if (idx !== -1) {
-              let d = rand()
-              while (d === a[idx]) d = rand()
-              b = a.slice(0, idx) + d + a.slice(idx + 1)
-            }
-            return { style, match: idx === -1, a, b }
-          }),
-        ),
-      )
-  $("ready").hidden = $("results").hidden = true
-  $("trial").hidden = false
-  show()
-}
-function finish() {
-  $("trial").hidden = true
-  $("results").hidden = false
-  const scores = $("scores")
-  scores.innerHTML = "<div><span>Style</span><span>Correct</span><span>Median</span></div>"
-  reviewMistakes(outcomes ? trials : [])
-  const labels = outcomes ? conditions : ["System", "Shearwater", "Grouped"]
-  labels.forEach((name, i) => {
-    const rr = trials.filter((t) => t.style === i)
-    const ts = rr.map((t) => t.ms).sort((a, b) => a - b)
-    scores.insertAdjacentHTML(
-      "beforeend",
-      `<div><span>${name}</span><span>${rr.filter((t) => t.correct).length} / 4</span><span>${((ts[1] + ts[2]) / 2000).toFixed(2)} s</span></div>`,
-    )
-  })
-}
-$("start").onclick = start
-$("again").onclick = stop
-$("same").onclick = () => record(true)
-$("different").onclick = () => record(false)
-$("abandon").onclick = stop
-document.addEventListener("keydown", (e) => {
-  if (
-    !active ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.altKey ||
-    e.repeat ||
-    $("sourceDialog").open ||
-    e.target.tagName === "INPUT"
-  )
-    return
-  const key = e.key.toUpperCase()
-  if (key === $("yesKey").textContent || key === $("noKey").textContent)
-    record(key === $("yesKey").textContent)
-})
-
 restorePage()

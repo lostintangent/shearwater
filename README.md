@@ -33,7 +33,7 @@ Unzip `Shearwater.zip` and open `Desktop/`. On a Mac, select the four TTF files 
 | Shearwater Mono | Code, commands and an everyday terminal | 13 pt, or the same size as Text for inline code |
 | Shearwater Micro | Side-by-side terminals and long logs | 12 pt |
 
-For a website, `Web/` includes the WOFF2 files and `Shearwater.css`. The three voices above are optional styles of Shearwater Text. An app can assign them to speakers and link quotes to their sources using the included `voices.js`. You can [try matching voices by eye](https://lostintangent.github.io/shearwater/#match) with the names hidden.
+For a website, `Web/` includes the WOFF2 files and `Shearwater.css`. The three voices above are optional styles of Shearwater Text. An app can assign them to speakers and link quotes to their sources using the included `voices.js`. In [Voices](https://lostintangent.github.io/shearwater/#voices), choose **Same words** and type a sentence to see it in all three voices.
 
 Each style covers [713 characters](https://lostintangent.github.io/shearwater/#glyphs), including extended Latin letters, keyboard symbols and all 256 Braille patterns. Your app supplies fallback fonts for other scripts and emoji. No redistribution license has been selected for the fonts or artwork.
 

@@ -54,10 +54,6 @@
       </symbol>
       <symbol id="ic-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
       <symbol id="ic-terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h8" /></symbol>
-      <symbol id="ic-clock" viewBox="0 0 24 24">
-        <circle cx="12" cy="14" r="8.5" />
-        <path d="M12 6V2m-3 0h6m-3 12 3-4M19 7l2-2" />
-      </symbol>
       <symbol id="ic-grid" viewBox="0 0 24 24">
         <rect x="3" y="3" width="7" height="7" rx="1" />
         <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -161,14 +157,11 @@
         <button data-page="terminal" aria-pressed="false">
           <svg><use href="#ic-terminal" /></svg>Terminal
         </button>
-        <button data-page="voices" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 9v6M16.5 3v18M21 9v6" /></svg>Voices
-        </button>
         <button data-page="glyphs" aria-pressed="false">
           <svg><use href="#ic-grid" /></svg>Glyphs
         </button>
-        <button data-page="test" aria-pressed="false">
-          <svg><use href="#ic-clock" /></svg>Test
+        <button data-page="voices" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 9v6M16.5 3v18M21 9v6" /></svg>Voices
         </button>
       </div>
       <section id="read" class="page">
@@ -350,6 +343,32 @@ production   v2.4.0   live</samp></pre>
           <button id="clear" class="link" hidden>Clear text</button>
         </div>
       </section>
+      <section id="glyphs" class="page" hidden>
+        <div>
+          <div id="sets" class="group" role="group" aria-label="Character group">
+            <button data-set="dev" aria-pressed="true">Developer</button>
+            <button data-set="base">Letters</button>
+            <button data-set="sign">Symbols</button>
+            <button data-set="latin">Accents</button>
+            <button data-set="grid">Grid</button>
+            <button data-set="braille">Braille</button>
+          </div>
+          <input id="search" type="search" placeholder="Search 713 characters" aria-label="Search all 713 characters" autocomplete="off" spellcheck="false" />
+          <div id="map" role="group" aria-label="Character map"></div>
+          <p id="noMatch" role="status" hidden>No match in these 713 characters. Try “arrow” or “U+2318”.</p>
+        </div>
+        <aside id="inspect">
+          <div id="letter" aria-hidden="true"></div>
+          <div aria-live="polite">
+            <h2 id="uname"></h2>
+            <div class="codeLine"><code id="code"></code>
+              <button id="copyChar">Copy character</button>
+            </div>
+            <p id="why"></p>
+            <div id="inUse" aria-label="In context"></div>
+          </div>
+        </aside>
+      </section>
       <section id="voices" class="page" hidden>
         <div class="panel" id="conversation">
           <div class="bar">
@@ -381,9 +400,6 @@ production   v2.4.0   live</samp></pre>
           </div>
           <div class="foot">
             <span id="threadHint">Open an underlined quote to see the original.</span>
-            <button class="link" id="matchVoices" aria-haspopup="dialog">
-              Match voices <svg><use href="#ic-arrow" /></svg>
-            </button>
           </div>
         </div>
         <div class="aside" id="voicePanel">
@@ -407,110 +423,7 @@ production   v2.4.0   live</samp></pre>
           /></label>
         </div>
       </section>
-      <section id="glyphs" class="page" hidden>
-        <div>
-          <div id="sets" class="group" role="group" aria-label="Character group">
-            <button data-set="dev" aria-pressed="true">Developer</button>
-            <button data-set="base">Letters</button>
-            <button data-set="sign">Symbols</button>
-            <button data-set="latin">Accents</button>
-            <button data-set="grid">Grid</button>
-            <button data-set="braille">Braille</button>
-          </div>
-          <input id="search" type="search" placeholder="Search 713 characters" aria-label="Search all 713 characters" autocomplete="off" spellcheck="false" />
-          <div id="map" role="group" aria-label="Character map"></div>
-          <p id="noMatch" role="status" hidden>No match in these 713 characters. Try “arrow” or “U+2318”.</p>
-        </div>
-        <aside id="inspect">
-          <div id="letter" aria-hidden="true"></div>
-          <div aria-live="polite">
-            <h2 id="uname"></h2>
-            <div class="codeLine"><code id="code"></code>
-              <button id="copyChar">Copy character</button>
-            </div>
-            <p id="why"></p>
-            <div id="inUse" aria-label="In context"></div>
-          </div>
-        </aside>
-      </section>
-      <section id="test" class="page" hidden>
-        <div id="game" class="panel ink">
-          <div id="ready">
-            <div class="group" aria-label="Test type">
-              <button data-kind="outcome" aria-pressed="true">Reports</button
-              ><button data-kind="digits">Commit IDs</button>
-            </div>
-            <h2 id="testTitle">Does the evidence support the claim?</h2>
-            <p id="testPrompt">
-              Read each short report. Choose Yes if the claim is accurate and No if it contradicts the
-              evidence. The font names stay hidden until the end.
-            </p>
-            <button class="primary" id="start">
-              Start <span id="rounds">16</span> trials <svg><use href="#ic-arrow" /></svg>
-            </button>
-          </div>
-          <div id="trial" hidden>
-            <div class="foot"><span id="count"></span><button id="abandon">End test</button></div>
-            <div id="story" class="reading">
-              <h3 id="statement"></h3>
-              <p id="detail"></p>
-            </div>
-            <div id="pair">
-              <div></div>
-              <div></div>
-            </div>
-            <div class="choices">
-              <button id="same"><span id="yes">Yes</span> <kbd id="yesKey">Y</kbd></button
-              ><button id="different"><span id="no">No</span> <kbd id="noKey">N</kbd></button>
-            </div>
-          </div>
-          <div id="results" hidden>
-            <h2>Your results</h2>
-            <div id="scores"></div>
-            <div id="mistakes"></div>
-            <button class="link" id="again">
-              Choose a test <svg><use href="#ic-rotate" /></svg>
-            </button>
-          </div>
-        </div>
-        <div class="aside">
-          <span class="eyebrow">Reading test</span>
-          <h2>Accuracy first.</h2>
-          <p id="testIntro">
-            Compare Shearwater and system type, each with and without bold evidence. Each setting gets two
-            true claims and two false ones in random order.
-          </p>
-          <p>Scores stay in this tab. Four answers per setting can’t establish a winner.</p>
-        </div>
-      </section>
     </main>
-    <dialog id="voiceMatch" aria-labelledby="matchTitle">
-      <div class="dialogbar">
-        <b id="matchTitle">Match voices</b>
-        <button class="icon" id="closeMatch" aria-label="Close voice match">
-          <svg><use href="#ic-close" /></svg>
-        </button>
-      </div>
-      <div id="matchContent">
-        <div class="eyebrow" id="matchStep" tabindex="-1"></div>
-        <div id="matchRound" hidden>
-          <h2>Which reply has the same voice?</h2>
-          <p class="spoken" id="matchPrompt"></p>
-          <div id="replies" role="group" aria-label="Choose a matching reply"></div>
-          <p class="matchNote">Look at the lettering. Each reply uses the same words.</p>
-        </div>
-        <div id="matchResult" hidden>
-          <h2>Your matches</h2>
-          <div class="scoreRow">Original <strong id="originalScore"></strong></div>
-          <div class="scoreRow">Distinct <strong id="distinctScore"></strong></div>
-          <p class="matchNote">
-            You saw each voice once per setting. A random pick has a one in three chance.
-            This short comparison stays in your browser.
-          </p>
-          <button class="link" id="matchAgain">Try again <svg><use href="#ic-rotate" /></svg></button>
-        </div>
-      </div>
-    </dialog>
     <dialog id="sourceDialog" aria-labelledby="origin">
       <div class="dialogbar">
         <b id="origin">Source</b

@@ -48,8 +48,6 @@ In [experiments with brief exposures](https://doi.org/10.1075/idj.20.3.02haz), l
 - **Keel** stands upright. Straight sides and clipped corners repeat through words like “checked” and “empty.”
 - **Quill** has broad serifs and a smaller lowercase body. Tall stems rise above the round letters in “gallery.”
 
-**Try Match voices.** Read one sentence and pick which of three replies uses the same lettering. The replies repeat a different sentence, so their wording gives nothing away. The order changes on each trial. You get a separate score for Original and Distinct, with one trial per voice in each setting. That’s a quick visual comparison. Following a speaker over a long conversation takes more than matching two short lines.
-
 Use **Same words** to compare a line of your own at the size you read. **Initials** applies the original drawings only at the start of a run of letters. A rule in the font restores the shared drawing after another letter. It adds no spaces or hidden characters. Punctuation or a change of style can start another run. A word beginning with a shared letter can look entirely neutral.
 
 ## What the client knows
@@ -94,7 +92,7 @@ The [Royal Danish Academy’s letter studies](https://kglakademi.dk/da/centre-vi
 
 ## Meaning without changing the bytes
 
-**Compare identifiers.** In a commit detail or build receipt, the app marks the complete hexadecimal ID. The Mono and Micro `ss02` feature alternates four ordinary and four heavier characters from the left, without separators or extra width. Non-hex characters reset the count. Use a single shaping run and keep the start visible. Avoid the treatment when bold already denotes a change. The Commit IDs exercise in Test lets readers compare the two settings.
+**Compare identifiers.** In a commit detail or build receipt, the app marks the complete hexadecimal ID. The Mono and Micro `ss02` feature alternates four ordinary and four heavier characters from the left, without separators or extra width. Non-hex characters reset the count. Use a single shaping run and keep the start visible. Avoid the treatment when bold already denotes a change.
 
 **Inspect an exact command.** The `ss01` feature draws a low cup for a space and a stemmed cup for a nonbreaking space. Chromium can normalize both before shaping. A client can read the original input and request a marked open-box alternate with `ss03` on a separate display layer. Preserve the original characters for selection, copying and accessibility. This covers two kinds of space. Tabs, direction controls and other invisible characters need separate handling.
 
@@ -128,7 +126,6 @@ At 14 pixels, check the opening of e, the two white spaces inside 8 and the dot 
 In [one experiment with five fonts per reader](https://shaunwallace.org/files/Readability__TOCHI.pdf#page=29), people’s favorite was their fastest 20% of the time and their slowest 20% of the time. [Beier and Larson](https://www.microsoft.com/en-us/research/wp-content/uploads/2021/06/Beier-Larson-2013-how-does-typeface-familiarity-affect-reading-performance-and-reader-preference.pdf#page=15) also found that initial dislike of unfamiliar forms could soften with exposure. We’d ask which page a reader wants to enter, what they understood and which page they still choose a week later. No study has established a reading advantage for Shearwater.
 
 - **Block on fidelity.** One wrong copied character, clipped mark or cursor mismatch blocks rollout. Try Tern at 54 and 55 columns with `café`, its decomposed equivalent, `雪` and `01I`. The extra gutter should move only “end” down. The specimen recreates the layout in real Thrush. The actual Tern click-to-edit path remains a product test.
-- **Measure incorrect decisions.** Try the 16 reports. Each font gets four cases with bold evidence and four without it. Each condition has two true claims and two false ones. The twelve-pair ID test is a separate check. Scores stay in memory. Four answers per condition are only a personal trial.
 - **Run a real reading study.** Compare Shearwater with the native stack across matched, unfamiliar transcripts. Vary the order for each reader. Ask which build is live, what failed, and what still needs a decision. Count confident wrong answers, missed caveats and false alarms before timing correct answers. Repeat on phones and desktops, and ask about fatigue after a long report.
 - **Keep the option to say no.** If the same formatting works as well in system type, keep the formatting. Offer the family as a preference only if readers consistently make better decisions or find longer sessions more comfortable without sacrificing accuracy.
 

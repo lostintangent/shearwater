@@ -121,39 +121,6 @@ async (page) => {
   )
   await page.reload()
   await page.waitForSelector("[data-density=distinct][aria-pressed=true]")
-  await page.goto(new URL("#match", page.url()).href)
-  await page.waitForSelector("#replies button")
-  // These clicks check scoring, not human recognition. Force a deliberate
-  // miss in Original for each speaker and a match for every Distinct trial.
-  for (let i = 0; i < 6; i++) {
-    const info = await page.evaluate(() => {
-      const prompt = document.querySelector("#matchPrompt")
-      const answers = Array.from(document.querySelectorAll("#replies .spoken"))
-      const features = (el) => getComputedStyle(el).fontFeatureSettings
-      const target = features(prompt)
-      const choices = answers.map(features)
-      return {
-        different: answers[0].textContent !== prompt.textContent,
-        sameText: new Set(answers.map((el) => el.textContent)).size === 1,
-        differentVoices: new Set(choices).size === 3,
-        selected: choices.indexOf(target),
-        distinct: /ss08|ss09|ss10/.test(target),
-        isVoiceSize: [prompt, ...answers].every((el) => getComputedStyle(el).fontSize === "18px"),
-      }
-    })
-    assert(
-      info.different && info.sameText && info.differentVoices && info.selected >= 0 && info.isVoiceSize,
-      "unfair trial " + JSON.stringify(info),
-    )
-    const answer = (info.selected + (info.distinct ? 0 : 1)) % 3
-    await page.locator("#replies button").nth(answer).click()
-  }
-  assert((await page.innerText("#originalScore")) === "0 / 3", "Original misses")
-  assert((await page.innerText("#distinctScore")) === "3 / 3", "Distinct matches")
-  await click("#matchAgain")
-  await page.waitForSelector("#replies button")
-  await page.keyboard.press("Escape")
-  await page.waitForSelector("#voiceMatch", { state: "hidden" })
   await page.waitForSelector("#thread")
   for (const width of [320, 375, 390, 430, 600, 780, 820, 980, 1320]) {
     await page.setViewportSize({ width, height: 844 })
@@ -161,19 +128,10 @@ async (page) => {
       document.getElementById("voicePx").value = 24
       document.getElementById("voicePx").oninput()
     })
-    await click("#matchVoices")
-    await page.waitForSelector("#replies button")
-    assert(
-      await page.evaluate(() => {
-        const dialog = document.getElementById("voiceMatch")
-        const answer = dialog.querySelector(".spoken")
-        return dialog.scrollWidth <= dialog.clientWidth && getComputedStyle(answer).fontSize === "24px"
-      }),
-      "voice match size or overflow at " + width,
-    )
-    await click("#closeMatch")
     for (const view of ["thread", "handoff", "sideBySide"]) {
       await click("[data-view=" + view + "]")
+      const sample = page.locator("#" + view + " :is(.spoken, .voiceLine)").first()
+      assert((await sample.evaluate((el) => getComputedStyle(el).fontSize)) === "24px", view + " size")
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         view + " overflow at " + width,
@@ -181,5 +139,5 @@ async (page) => {
     }
   }
   assert(!issues.length, issues.join(" "))
-  return { stableLayouts: count, voiceSamples: 6, matchTrials: 6, source: "Owen → Lea → Mira", issues }
+  return { stableLayouts: count, voiceSamples: 6, source: "Owen → Lea → Mira", issues }
 }
