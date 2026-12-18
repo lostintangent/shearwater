@@ -15,13 +15,12 @@ import { figures, currencies } from "./figures"
 import { cursive } from "./italic"
 
 function baseForms(weight: Weight, italic: boolean) {
-  const roman = { ...lowercase(weight), ...capitals(weight, italic) }
-  const letters: Drawings = {}
-  for (const [c, { ink, width }] of Object.entries(roman)) {
-    const [sx, sy] = [advance(c) / width, /\p{Ll}/u.test(c) ? 525 / 512 : 715 / 693]
+  const letters = capitals(weight, italic)
+  for (const [c, { ink, width }] of Object.entries(lowercase(weight))) {
+    const sx = advance(c) / width
     // Keep s slightly narrower than a proportional stretch.
     const original = c === "s" ? ink.transform(0.949, 0, 0, 1, 15.3, 0) : ink
-    letters[c] = original.transform(sx, 0, 0, sy, 300 * (1 - sx), 0)
+    letters[c] = original.transform(sx, 0, 0, 525 / 512, 300 * (1 - sx), 0)
   }
   Object.assign(letters, figures(weight, italic), currencies(weight, letters))
   letters["9"] = letters["6"].transform(-1, 0, 0, -1, 600, 676)
@@ -68,10 +67,12 @@ function fitToAdvances(letters: Drawings, italic: boolean) {
       continue
     }
     const margin = marginFor(k, italic)
-    if ("æœÆŒ".includes(k)) {
+    if ("æœ".includes(k)) {
       p = p.transform(1.425, 0, 0, 1, -127.5, 0)
     }
-    const [l, , r] = p.controlPointBounds
+    // An italic O has handles beyond its sides. Fitting to those handles
+    // narrows the bowl even though all its ink is already inside the cell.
+    const [l, , r] = /\p{Lu}/u.test(k) ? p.bounds : p.controlPointBounds
     const sx = Math.min(1, (a - 2 * margin) / (r - l))
     const center = "‘’“”„‚.,:;»«…".includes(k) ? (l + r) / 2 : 300
     const dx = Math.max(margin - l * sx, Math.min(a - margin - r * sx, a / 2 - center * sx))

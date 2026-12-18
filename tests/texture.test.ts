@@ -28,12 +28,9 @@ function measure(font: hb.Font, c: string) {
     return bands
   }
 
-  // A vertical slice overestimates the thickness of a sloping s. Find
-  // the shortest line through the middle of the spine in either direction.
-  const layers = scan(width / 2, true)
-  function spine() {
-    assert.equal(layers.length, 3, c)
-    const middle = (layers[1].start + layers[1].end) / 2
+  // A vertical or horizontal slice overestimates the weight of a diagonal.
+  // Measure the shortest line through the middle of the stroke.
+  function thickness(x: number, y: number) {
     function edge(angle: number, sign: number) {
       const dx = sign * Math.cos(angle),
         dy = sign * Math.sin(angle)
@@ -41,19 +38,24 @@ function measure(font: hb.Font, c: string) {
         hi = 120
       for (let i = 0; i < 10; i++) {
         const d = (lo + hi) / 2
-        if (ctx.isPointInPath(p, width / 2 + dx * d, middle + dy * d)) lo = d
+        if (ctx.isPointInPath(p, x + dx * d, y + dy * d)) lo = d
         else hi = d
       }
       return hi
     }
     let thinnest = Infinity
-    for (let degrees = 30; degrees <= 120; degrees++) {
+    for (let degrees = 0; degrees < 180; degrees++) {
       const angle = (degrees * Math.PI) / 180
       thinnest = Math.min(thinnest, edge(angle, 1) + edge(angle, -1))
     }
     return Math.round(thinnest)
   }
-  return { scan, layers, spine }
+  const layers = scan(width / 2, true)
+  function spine() {
+    assert.equal(layers.length, 3, c)
+    return thickness(width / 2, (layers[1].start + layers[1].end) / 2)
+  }
+  return { scan, layers, spine, thickness }
 }
 
 function checkStrokes(font: hb.Font, { italic, weight }: Face) {
@@ -69,6 +71,34 @@ function checkStrokes(font: hb.Font, { italic, weight }: Face) {
     const cuts = measure(font, c).scan(c === "U" ? 295 : 190)
     near(c, cuts[0].length, cap)
     if (c === "H") near(c, cuts[1].length, cap)
+  }
+  // Set "On, Of, JSON, ISO 8601, O(n) and 0(n)" at 14 px. Keep the
+  // round O and the oval zero distinct even in the heaviest text.
+  const span = (c: string, y: number) => {
+    const bands = measure(font, c).scan(y)
+    assert.equal(bands.length, 2, c)
+    return bands[1].end - bands[0].start
+  }
+  const o = span("O", 340)
+  assert(o >= 666 && o <= 720, "O width")
+  assert(o >= 1.33 * span("0", 335), "O too close to zero")
+  near("Q", span("Q", 340), o, 4)
+  const h = span("H", 190)
+  assert(h >= 0.76 * o && h <= 0.84 * o, "width of H beside O")
+
+  // Too much ink in N and M can make an acronym look partly bold.
+  for (const c of "NM") {
+    const ink = measure(font, c)
+    const stems = ink.scan(340)
+    assert.equal(stems.length, c === "N" ? 3 : 4, c)
+    const widths = stems.map((band) => ink.thickness((band.start + band.end) / 2, 340))
+    near(c, widths[0], [66, 78, 91][index], 6)
+    near(c, widths[1], cap, 10)
+    if (c === "N") near(c, widths[2], widths[0], 3)
+    else {
+      near(c, widths[2], [68, 78, 90][index], 6)
+      near(c, widths[3], cap, 7)
+    }
   }
   for (const c of "hlnrtu") {
     const strokes = measure(font, c).scan(252)
@@ -137,9 +167,11 @@ function checkFeather(font: hb.Font) {
 const kerned = Object.entries(kerning).flatMap(([left, groups]) =>
   Object.keys(groups).flatMap((group) => Array.from(group, (right) => left + right)),
 )
+const caps = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 const ordinary = [
   ...kerned,
-  ..."TT AA MM WW Ar Rb Ri fi ft kb vw ry oo “W r” I’ 11 10 00 22 77 0%".split(" "),
+  ...Array.from(caps).flatMap((left) => Array.from(caps + caps.toLowerCase(), (right) => left + right)),
+  ..."fi ft kb vw ry oo “W r” I’ 11 10 00 22 77 0%".split(" "),
 ]
 const modes = [
   [],

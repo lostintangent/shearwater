@@ -122,6 +122,10 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
   }
 
   checkAccents(font)
+  for (const group of ["OØQ", "DÐĐ", "HĦ", "LŁĿ", "NŊ", "TŦ", "PÞ"]) {
+    const widths = Array.from(group, (c) => font.glyphHAdvance(nominal(c)))
+    assert.equal(new Set(widths).size, 1, group)
+  }
   const digits = "0123456789"
   const standard = shape(digits)
   const aligned = standard.map((n) => n + ".tnum")

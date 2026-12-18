@@ -2,13 +2,15 @@
 // Every style and voice, including initials, shares these adjustments. Leave
 // periods, quotes and spaces independent of the style of the adjacent word.
 export const kerning = {
-  A: { V: -78, W: -54, Y: -74, T: -38 },
-  L: { V: -60, W: -46, Y: -72, T: -48 },
-  T: { A: -76, cdeoqçèéòóø: -98, agsàáå: -76, pru: -56, wyýÿ: -36, âãäêëôõöùúûü: -32 },
-  V: { A: -94, OCG: -28, acdegoqsàáåçèéòóø: -64, âãäêëôõö: -30, pruy: -24 },
-  W: { A: -68, OCG: -21, acdegoqsàáåçèéòóø: -44, âãäêëôõö: -28 },
-  Y: { A: -86, OCG: -42, acdegoqsàáåçèéòóø: -86, pruy: -44, âãäêëôõö: -32 },
-  F: { A: -48, acdegoqsàáåçèéòóø: -42, r: -18 },
-  P: { A: -60, adoqgàáåòóø: -22 },
-  K: { OCG: -37, cdegoqçèéòó: -26, uyw: -40 },
+  A: { V: -142, W: -99, Y: -98, T: -92, OCGQ: -32 },
+  D: { A: -42, VY: -42, W: -31, X: -34 },
+  O: { A: -40, V: -47, W: -33, Y: -56, X: -36, T: -28 },
+  L: { V: -104, W: -82, Y: -108, T: -87 },
+  T: { A: -124, OCGQ: -32, cdeoqçèéòóø: -107, agsàáå: -83, pru: -59, wyýÿ: -36, âãäêëôõöùúûü: -32 },
+  V: { A: -159, OCGQ: -45, acdegoqsàáåçèéòóø: -76, âãäêëôõö: -30, pruy: -31 },
+  W: { A: -110, OCGQ: -29, acdegoqsàáåçèéòóø: -48, âãäêëôõö: -28 },
+  Y: { A: -140, OCGQ: -56, acdegoqsàáåçèéòóø: -108, pruy: -52, âãäêëôõö: -32 },
+  F: { A: -91, acdegoqsàáåçèéòóø: -45, r: -18 },
+  P: { A: -96, adoqgàáåòóø: -24 },
+  K: { OCGQ: -42, cdegoqçèéòó: -26, uyw: -40 },
 } as const

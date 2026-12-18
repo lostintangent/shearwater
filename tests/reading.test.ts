@@ -55,8 +55,9 @@ for (const italic of [false, true]) {
       )
       const styles = await Promise.all(group.map((f) => inspect(f.id)))
       for (const { id, parts, band } of styles) {
-        for (const c of "abdegopq0") assert.equal(parts(c), 2, id + " " + c)
-        for (const c of "8&…") assert.equal(parts(c), 3, id + " " + c)
+        for (const c of "ŊŁŦ") assert.equal(parts(c), 1, id + " " + c)
+        for (const c of "abdegopq0ÆŒĲĿĦÞÐĐ") assert.equal(parts(c), 2, id + " " + c)
+        for (const c of "8&…Ø") assert.equal(parts(c), 3, id + " " + c)
         for (const c of "“”„«»!?") assert.equal(parts(c), 2, id + " " + c)
         assert.equal(parts("%"), 5, id + " percent bowls and slash")
         assert.equal(parts("ï"), 3)
