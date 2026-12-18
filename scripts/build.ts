@@ -1,3 +1,4 @@
+import { faces } from "../src/family"
 import { rm } from "node:fs/promises"
 import { resolve } from "node:path"
 
@@ -19,7 +20,7 @@ if (!build.success) throw new AggregateError(build.logs, "Specimen build failed"
 
 const assets = {
   "index.html": "proof/index.html",
-  "Shearwater.svg": "proof/Shearwater.svg",
+  "Shearwater.svg": "dist/Shearwater.svg",
   "notes.html": "proof/notes.html",
   "thrush.js": "node_modules/thrush/index.js",
   "thrush.wasm": "node_modules/thrush/thrush.wasm",
@@ -27,11 +28,9 @@ const assets = {
   "fonts/Shearwater.zip": "dist/Shearwater.zip",
 }
 const entries = Object.entries(assets)
-for (const family of ["Text", "Mono", "Micro"]) {
-  for (const style of ["Regular", "Italic", "Bold", "BoldItalic"]) {
-    const file = `Shearwater${family}-${style}.woff2`
-    entries.push(["fonts/" + file, "dist/" + file])
-  }
+for (const { id } of faces) {
+  const file = id + ".woff2"
+  entries.push(["fonts/" + file, "dist/" + file])
 }
 for (const [dest, src] of entries) {
   if (!(await Bun.write(outdir + "/" + dest, Bun.file(src)))) throw Error("Empty asset " + src)

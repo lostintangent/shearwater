@@ -1,5 +1,5 @@
 {
-  "name": "shearwater-specimen",
+  "name": "shearwater",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -7,7 +7,21 @@
   },
   "packageManager": "bun@1.4.4",
   "scripts": {
-    "build:site": "bun scripts/build.ts",
-    "dev": "bun server.js"
+    "fonts": "bun scripts/fonts.ts && bun scripts/package.ts",
+    "build:site": "bun run fonts && bun scripts/build.ts",
+    "build": "bun run build:site",
+    "dev": "bun run fonts && bun server.ts",
+    "sheets": "bun scripts/sheets.ts",
+    "verify": "bun check && bun lint src scripts server.ts tests/*.ts && bun fmt --check src scripts server.ts tests/*.ts && bun run build && bun test ./tests"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@types/bun": "^1.4.5",
+    "@types/wawoff2": "^1.0.2",
+    "fflate": "^0.8.4",
+    "harfbuzzjs": "^1.6.4",
+    "ot-builder": "^1.8.1",
+    "unicode-name": "^1.2.1",
+    "wawoff2": "^2.0.1"
   }
 }

@@ -1,6 +1,6 @@
 // Each entry pairs a place to look with a design intention. Derived forms
 // inherit the note for their base letter and get their own mark description.
-import { unicode } from "./codepoints.js"
+import { unicode } from "../dist/codepoints.js"
 const developer = "❯⎿⑂✓✔✗✘⚠✻✦↺↳↗⏺▶⚑✎❐⌘⇧⌥⌃⌫⌦⏎⎋⇥⇪↵⊤▸▾▴◂◐◷◧◨▤⌁⁂❦"
 function groupOf(c) {
   if (developer.includes(c)) return "Developer"

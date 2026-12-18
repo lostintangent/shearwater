@@ -1,8 +1,8 @@
-# Shearwater · 0.6
+# Shearwater · 0.6.1
 
 A family for reading team conversations, Markdown documents and terminal output. No redistribution license has been selected.
 
-Text 0.6 gives the upright a rising bar on e and an open lower loop on g. The italic has a single-storey a and a descending f. If you already have 0.5, only the four Text files have changed. Mono and Micro retain their 0.5 version numbers.
+Text 0.6 gives the upright a rising bar on e and an open lower loop on g. The italic has a single-storey a and a descending f. The 0.6.1 package rebuilds every face with Bun. Text is marked 0.601 and Mono and Micro are marked 0.501. Replace earlier copies to avoid duplicate family names.
 
 ## Mac
 

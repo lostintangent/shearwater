@@ -1,4 +1,4 @@
-<p align="center"><img src="proof/Shearwater.svg" alt="Shearwater" width="154"></p>
+<p align="center"><img src="https://lostintangent.github.io/shearwater/Shearwater.svg" alt="Shearwater" width="154"></p>
 
 # Shearwater
 
@@ -6,9 +6,9 @@
 
 Shearwater is a type family for the parts of a product you settle in to read. Text carries the paragraph. Mono takes over for a command or a file name. Micro fits a narrow terminal split.
 
-[Try it in the browser](https://lostintangent.github.io/shearwater/) · [Download the fonts](https://lostintangent.github.io/shearwater/fonts/Shearwater.zip) · [Installation and coverage](TRY-ME.md)
+[Try it in the browser](https://lostintangent.github.io/shearwater/) · [Download the fonts](https://github.com/lostintangent/shearwater/releases/latest/download/Shearwater.zip) · [Installation and coverage](TRY-ME.md)
 
-**New in Text 0.6.** Type “evening” into the specimen. The bars of the two e’s rise slightly, the shoulders of the n’s start thin and the g turns back under the word. Try the same word in italic to see how the pen changes direction. The new drawing keeps the letter widths and speaker alternates from 0.5. Mono and Micro are unchanged.
+**New in Text 0.6.** Type “evening” into the specimen. The bars of the two e’s rise slightly, the shoulders of the n’s start thin and the g turns back under the word. Try the same word in italic to see how the pen changes direction. The new drawing keeps the letter widths and speaker alternates from 0.5. The 0.6.1 package rebuilds all three families with TypeScript and Bun.
 
 **Read a whole page.** Try [The last word](https://lostintangent.github.io/shearwater/#essay) at your usual reading size. Adjust the line spacing. Shearwater Text gives each letter its own width and keeps that width through bold and italic. Mono shares its baseline and lowercase height, so an inline command sits comfortably in a sentence.
 
@@ -30,35 +30,52 @@ The [reading sample](https://lostintangent.github.io/shearwater/#read) compares 
 
 Each family has four styles with 713 mapped code points per style, including all 256 Braille patterns. [Review](https://lostintangent.github.io/shearwater/#review) shows optional OpenType features for inspecting hexadecimal IDs and whitespace. These need client support. No redistribution license has been selected for the original fonts and artwork.
 
-## Run the specimen
+## Run the site
+
+Use a Bun build with the built-in `bun check`, `bun lint` and `bun fmt` commands. CI uses Bun canary.
 
 ```sh
 bun install --frozen-lockfile
-bun test tests/voices.test.js
 bun dev
 ```
 
-Open http://127.0.0.1:4833/ locally. The app serves the built files in `dist/`. The Terminal tab embeds the Thrush v0.16.2 WebGL renderer with a local in-memory data source. The editor and Tern layouts are fixtures. The scratchpad echoes text only. No shell or socket is exposed. The other tabs do not need WebGL.
+Open http://127.0.0.1:4833/ after Bun builds the fonts. The Terminal tab embeds [Thrush](https://github.com/lostintangent/thrush) with an in-memory data source. The editor and Tern layouts are fixtures. The scratchpad echoes text locally. There is no shell or socket. The other tabs work without WebGL. Thrush’s MIT license ships with the site.
 
-## Build the static site
+## Build from source
 
-`bun build:site` writes an independent static site to `build/pages/shearwater/`. To check the same subpath locally, run `python3 -m http.server 4842 --bind 127.0.0.1 --directory build/pages` and open http://127.0.0.1:4842/shearwater/. The [Pages workflow](.github/workflows/specimen.yml) publishes that directory on pushes to main with changes beyond Markdown. It uses the checked-in fonts and archive. Regenerate those when the drawings change.
+`bun run verify` checks types, lint and formatting, builds the family, ZIP and site from scratch, then tests the outputs. To work on a smaller part, use these commands.
 
-The terminal uses [Thrush](https://github.com/lostintangent/thrush) under the MIT license. Its license ships with the site. The terminal stays out of the font download.
+| Command | Output |
+| --- | --- |
+| `bun run fonts` | Twelve TTFs, twelve WOFF2s, the character index, bird mark and `Shearwater.zip` in `dist/` |
+| `bun run build` | The fonts and a self-contained site in `build/pages/shearwater/` |
+| `bun test ./tests` | Checks the built fonts, archive, attribution and voice selection |
+| `bun run sheets` | Four Mono proof sheets in `build/` using the built TTFs |
 
-## Regenerate
+### Change a letter
 
-```sh
-mkdir -p build
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python sources/make.py
-.venv/bin/python tests/check.py
-.venv/bin/python sources/pack.py
-.venv/bin/python tests/sheet.py
+Start with [the roman alphabet](src/text/roman.ts). Each entry gives the natural drawing width and the pieces of the letter. For example, **n** and **h** share a shoulder. Only the height of the downstroke changes.
+
+```ts
+n: letter(548, down(75), shoulder(91)),
+h: letter(548, down(75, 735), shoulder(91)),
 ```
 
-The Text drawings live in `sources/roman.py` and `sources/text_details.py`. The builder in `sources/reading.py` fits them to the widths in `sources/text.py` and adds the accents. The original voice reference stays in `text.py` so changes to the default face leave the OpenType substitutions intact. The terminal drawings and shared symbols start in `sources/letters.py`, `sources/repertoire.py` and `sources/signs.py`. The Micro cut reinforces stems and uses 1,536 units per em so 12 pt advances are exactly representable on the Mac. The archive contains the TTFs, WOFF2s, web CSS, mark and setup notes. Rebuilding the mark extracts the actual Bold s.
+Edit `shoulder` to change both arches, run `bun run fonts` and refresh the local site. For a spacing change, edit [the advance widths](src/text/spacing.ts). The narrower drawing and the space it occupies on a line can be adjusted independently.
+
+| Subsystem | What it owns |
+| --- | --- |
+| [Family](src/family.ts) | The three cuts and four styles, design units, version numbers and file names |
+| [Geometry](src/geometry) | Paths, strokes, boolean operations and conversion to oriented TrueType contours |
+| [Text](src/text) | Roman letters, numerals, punctuation, cursive forms, weight and spacing |
+| [Terminal](src/terminal) | Mono drawings, Micro’s reinforced stems, space markers and groups of four hex digits |
+| [Shared](src/shared) | Extended Latin, accent composition, keyboard symbols, box drawing and Braille |
+| [Voices](src/voices) | Tide, Keel and Quill, their shared skeleton, OpenType sets and initials |
+| [OpenType](src/opentype) | Glyph registration, metadata, mark anchors, substitution rules and binary encoding |
+| [Distribution](src/distribution) | The download bundle, Unicode guide and wing cut from Mono Bold’s **s** |
+
+The [GitHub workflow](.github/workflows/specimen.yml) builds and verifies each push to `main` before deploying GitHub Pages. Pushing a version tag such as `v0.6.1` builds that revision and attaches the ZIP and each TTF and WOFF2 to a [GitHub Release](https://github.com/lostintangent/shearwater/releases). Both `dist/` and `build/` stay outside Git.
+
 
 ## Native checks
 

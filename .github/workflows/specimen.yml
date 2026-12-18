@@ -1,39 +1,73 @@
-name: Specimen
+name: Build Shearwater
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: shearwater-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: canary
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-      - name: Check attribution and voice selection
-        run: bun test tests/voices.test.js
-      - name: Build specimen
-        run: bun build:site
+      - run: bun install --frozen-lockfile
+      - name: Build and verify fonts, download and site
+        run: bun run verify
       - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
         with:
           path: build/pages/shearwater
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: fonts
+          if-no-files-found: error
+          path: |
+            dist/*.ttf
+            dist/*.woff2
+            dist/Shearwater.zip
+
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fonts
+          path: dist
+      - name: Publish the tested files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "Shearwater $GITHUB_REF_NAME" \
+            --notes "Download **Shearwater.zip** for all three families, web CSS, the voice helper and installation notes. Individual TTF and WOFF2 files are also available below. [Try the fonts](https://lostintangent.github.io/shearwater/)." \
+            dist/Shearwater.zip dist/*.ttf dist/*.woff2
