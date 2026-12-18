@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Shearwater · Type for team conversations</title>
+    <title>Shearwater · For long reads and one-character changes</title>
     <meta
       name="description"
-      content="Give teammates distinct voices in one typeface and follow their words into a handoff. Try Shearwater Text, Mono and Micro."
+      content="A type family for reading AI conversations, following a quote back to its author and checking the exact command. Try Shearwater Text, Mono and Micro."
     />
     <link rel="preload" href="fonts/ShearwaterText-Regular.woff2" as="font" crossorigin />
     <link rel="icon" href="Shearwater.svg" type="image/svg+xml" />
@@ -60,6 +60,7 @@
             <path fill="currentColor" d="M2 38Q1 9 32 2Q33 31 2 38" /></svg
           >Shearwater
         </h1>
+        <p id="promise">For long reads and one-character changes.</p>
         <nav>
           <button id="notes">Design notes</button
           ><button id="theme" class="icon" aria-label="Switch color scheme">
@@ -187,7 +188,7 @@
           <span class="eyebrow">Shearwater Text</span>
           <h2>Who said it?</h2>
           <p>
-            Pick a teammate to follow their words into a quote. Switch between Original and Distinct to compare the voices.
+            A reply can contain three people’s words. Pick a name to follow one voice through the thread, then open a quote to check the original.
           </p>
           <div id="speakers" role="group" aria-label="Follow a speaker">
             <button data-person="all" aria-pressed="true">All</button>
@@ -210,7 +211,8 @@
           <div class="bar">
             <div class="group" aria-label="Reading sample">
               <button data-doc="chat" aria-pressed="true">Chat</button
-              ><button data-doc="report">Markdown</button>
+              ><button data-doc="report">Markdown</button
+              ><button data-doc="essay">Essay</button>
             </div>
             <label class="select"
               ><select id="stack" aria-label="Reading fonts">
@@ -265,6 +267,23 @@ production   v2.4.0   live</samp></pre>
                 <span class="fact">off by default</span> until that check passes.
               </p>
             </div>
+            <div id="essay" hidden>
+              <h3>The last word</h3>
+              <p>Make a window one letter wider and the last word falls off the line.</p>
+              <p>Narrow it again and the word comes back, sitting neatly at the end of the sentence. Where did the extra room go?</p>
+              <p>It went to the line numbers.</p>
+              <p>In Tern, an editor for reviewing changes, you can see the number of each line in the new file. Give the editor a little more room and it shows you the old numbers too.</p>
+              <p>Imagine you’re reviewing a change to a backup script. It ends with a comment.</p>
+              <p class="excerpt">Keep the backup in place until the very end.</p>
+              <p>At 54 columns, the whole sentence fits. At 55, <span class="fact">“end”</span> lands on a line of its own. At 56 it comes home.</p>
+              <h4>One space wider, three spaces shorter</h4>
+              <p>With three digits for each line number, the second column of numbers and the space beside it cost four places. The window gained one. That leaves <span class="fact">43 spaces for 44 characters</span>.</p>
+              <p>You could shrink every letter to get that word back. That’s a lot to ask of the other thousand words on the screen.</p>
+              <p>There’s a gentler way. <span class="claim">Keep the lowercase letters tall.</span> Take a little space out of the width of each one. Then look again at the holes in the eight, the turn of the six and the space between two consecutive lines.</p>
+              <p>That’s how we drew Micro. An eight-point column became a seven-point column. The lowercase letters stayed <span class="fact">seven points tall</span>.</p>
+              <p>Sometimes the best solution is still to let the last word have a line of its own.</p>
+              <p class="fleuron" aria-hidden="true">❦</p>
+            </div>
           </div>
           <div class="foot">
             <div class="group" aria-label="Emphasis">
@@ -275,21 +294,30 @@ production   v2.4.0   live</samp></pre>
           </div>
         </div>
         <div class="aside">
-          <span class="eyebrow">Type for agent output</span>
-          <h2>Keep your place.</h2>
-          <p>
-            Can you skim a reply and still catch what matters? Switch emphasis from the summary to the
-            evidence. In Shearwater Text, bold words keep their width. Mono gives the log the same lowercase
-            height.
-          </p>
-          <p>
-            Try the same passage in your system fonts. The counter shows how many words changed
-            lines compared with plain text.
-          </p>
+          <div id="quickRead">
+            <span class="eyebrow">Prose and code</span>
+            <h2>Keep your place.</h2>
+            <p>
+              Move from a sentence to a file name or a version number. Text and Mono share a baseline and lowercase height, so the line keeps its rhythm.
+            </p>
+            <p>
+              Switch from Summary to Evidence. The bold words change, but each letter keeps its width. Try the same passage in your system fonts.
+            </p>
+          </div>
+          <div id="longRead" hidden>
+            <span class="eyebrow">A field note from Tern</span>
+            <h2>Settle into the page.</h2>
+            <p>Read a few paragraphs at your usual size. Come back to the sentence about the backup. How easily can you find it again?</p>
+            <p>Try a little more space between lines, then compare the same page in your system font.</p>
+          </div>
           <label id="readScale"
             >Text size <output id="readSize">17 px</output
             ><input type="range" id="readPx" min="14" max="24" value="17" aria-label="Reading size"
           /></label>
+          <label id="leadingLabel"
+            >Line spacing <output id="leadingValue">1.55</output>
+            <input type="range" id="leading" aria-label="Line spacing" min="130" max="200" value="155" step="5" />
+          </label>
           <button class="link" id="tryTest">
             Try the reading test <svg><use href="#ic-arrow" /></svg>
           </button>
@@ -427,18 +455,27 @@ production   v2.4.0   live</samp></pre>
       </section>
       <section id="glyphs" class="page" hidden>
         <div>
-          <div id="sets" class="group">
-            <button data-set="base" aria-pressed="true">Letters</button
-            ><button data-set="sign">Symbols</button><button data-set="latin">Accents</button>
+          <div id="sets" class="group" role="group" aria-label="Character group">
+            <button data-set="dev" aria-pressed="true">Developer</button>
+            <button data-set="base">Letters</button>
+            <button data-set="sign">Symbols</button>
+            <button data-set="latin">Accents</button>
+            <button data-set="grid">Grid</button>
+            <button data-set="braille">Braille</button>
           </div>
-          <div id="map" aria-label="Character map"></div>
+          <input id="search" type="search" placeholder="Search 713 characters" aria-label="Search all 713 characters" autocomplete="off" spellcheck="false" />
+          <div id="map" role="group" aria-label="Character map"></div>
+          <p id="noMatch" role="status" hidden>No match in these 713 characters. Try “arrow” or “U+2318”.</p>
         </div>
         <aside id="inspect">
-          <div id="letter">0</div>
-          <div>
-            <h2 id="uname">Zero</h2>
-            <code id="code">U+0030</code>
+          <div id="letter" aria-hidden="true"></div>
+          <div aria-live="polite">
+            <h2 id="uname"></h2>
+            <div class="codeLine"><code id="code"></code>
+              <button id="copyChar">Copy character</button>
+            </div>
             <p id="why"></p>
+            <div id="inUse" aria-label="In context"></div>
           </div>
         </aside>
       </section>
@@ -493,7 +530,7 @@ production   v2.4.0   live</samp></pre>
         </div>
       </section>
       <footer>
-        <span>Shearwater &nbsp; v0.4 &nbsp; / &nbsp; Text · Mono · Micro</span>
+        <span>Shearwater &nbsp; v0.5 &nbsp; / &nbsp; Text · Mono · Micro</span>
         <a href="https://github.com/lostintangent/shearwater">GitHub</a>
       </footer>
     </main>

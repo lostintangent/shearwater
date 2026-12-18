@@ -801,15 +801,15 @@ dialog::backdrop {
   border-bottom: 1px solid var(--line);
 }
 article {
+  font-family: var(--text);
   padding: 24px 6% 40px;
   line-height: 1.6;
 }
 article h1 {
-  font:
-    620 32px/1.14 -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
-  letter-spacing: -0.04em;
+  font: 700 clamp(24px, 6.4vw, 32px)/1.18 var(--text);
+  display: block;
+  text-wrap: balance;
+  letter-spacing: -0.025em;
 }
 article h2 {
   font-size: 23px;
@@ -821,7 +821,8 @@ article a {
 }
 article p,
 article li {
-  font-size: 15px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
   color: var(--ink);
 }
 article li {
@@ -841,6 +842,7 @@ article td {
   border: 1px solid var(--line);
 }
 article code {
+  font-family: var(--type);
   color: var(--green);
   font-size: 1em;
 }
@@ -1341,16 +1343,19 @@ article code {
 #movement {
   font: 12px var(--type);
 }
-#readScale {
+#readScale,
+#leadingLabel {
   display: block;
   font-size: 14px;
   margin-top: 20px;
 }
-#readScale output {
+#readScale output,
+#leadingLabel output {
   float: right;
   font: 13px var(--type);
 }
-#readScale input {
+#readScale input,
+#leadingLabel input {
   margin-top: 9px;
   display: block;
 }
@@ -1900,5 +1905,236 @@ footer a:hover {
   #replies button {
     padding: 11px 12px;
     gap: 10px;
+  }
+}
+
+#promise {
+  margin: 0 auto 0 26px;
+  font: 17px/1.35 var(--text);
+  color: var(--soft);
+}
+#glyphs {
+  align-items: start;
+}
+#glyphs > div {
+  min-width: 0;
+  align-self: stretch;
+}
+#sets {
+  flex-wrap: wrap;
+}
+#search {
+  width: 100%;
+  padding: 12px 0 10px;
+  margin-top: 12px;
+  display: block;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  font: 16px var(--text);
+}
+#search::placeholder {
+  color: var(--soft);
+}
+#map {
+  max-height: 365px;
+  overflow: auto;
+  margin-top: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  font-variant-emoji: text;
+}
+#map:empty {
+  display: none;
+}
+#map button {
+  min-height: 55px;
+}
+#map button:focus-visible {
+  outline-offset: -4px;
+}
+#map button:hover {
+  background: var(--faded);
+  color: var(--green);
+}
+#map button.blank {
+  font: 12px var(--type);
+}
+#letter.blank {
+  font-size: clamp(20px, 4vw, 46px);
+}
+#inspect {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#letter,
+#inUse {
+  font-variant-emoji: text;
+}
+#letter {
+  font-size: clamp(120px, 13vw, 170px);
+  line-height: 1.12;
+}
+#inspect h2 {
+  font: 700 24px/1.2 var(--text);
+  letter-spacing: -0.02em;
+}
+.codeLine {
+  display: flex;
+  align-items: center;
+  column-gap: 16px;
+  flex-wrap: wrap;
+}
+#copyChar {
+  color: var(--green);
+  font-size: 13px;
+  min-height: 30px;
+}
+#inUse {
+  font: 21px/1.4 var(--type);
+  white-space: pre-wrap;
+  margin-top: 13px;
+  color: var(--green);
+}
+#inspect input {
+  max-width: 130px;
+}
+#inspect #letter {
+  overflow-wrap: normal;
+}
+#inspect #why {
+  text-wrap: pretty;
+}
+#inspect #inUse {
+  text-wrap: wrap;
+}
+#map button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+@media (max-width: 980px) {
+  #promise {
+    max-width: 215px;
+    font-size: 15px;
+    margin-left: 18px;
+  }
+  #sets button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 760px) {
+  header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 70px;
+    padding-block: 12px;
+  }
+  #promise {
+    display: block;
+    order: 3;
+    flex-basis: 100%;
+    margin: 8px 0 0;
+    max-width: none;
+    font-size: clamp(13px, 3.65vw, 16px);
+  }
+  #inspect {
+    position: relative;
+    align-self: auto;
+    gap: 18px;
+  }
+  #letter {
+    font-size: clamp(65px, 17vw, 88px);
+    flex: 0 0 20%;
+    text-align: center;
+  }
+  #letter.blank {
+    font-size: 17px;
+  }
+  #inspect h2 {
+    font-size: 20px;
+    margin: 0 0 4px;
+  }
+  #inspect p {
+    margin: 2px 0 0;
+  }
+  #inUse {
+    font-size: 17px;
+    margin-top: 8px;
+  }
+  #map {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    max-height: 274px;
+  }
+  #map button {
+    font-size: 27px;
+    min-height: 47px;
+  }
+  #sets {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  #sets button {
+    padding-inline: 4px;
+  }
+  #search {
+    font-size: 16px;
+    margin: 3px 0 0;
+  }
+}
+
+#essay .excerpt {
+  border-left: 2px solid var(--green);
+  color: var(--green);
+  padding-left: 1em;
+  margin-block: 1.4em;
+}
+#essay .fleuron {
+  text-align: center;
+  font-size: 2em;
+  color: var(--green);
+  line-height: 1.2;
+}
+#essay p {
+  text-wrap: pretty;
+}
+@media (min-width: 761px) {
+  #read:has(#essay:not([hidden])) .aside {
+    position: sticky;
+    align-self: start;
+    top: 20px;
+  }
+}
+@media (max-width: 760px) {
+  #read:has(#essay:not([hidden])) .aside {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  #read:has(#essay:not([hidden])) :is(#longRead, #tryTest) {
+    display: none;
+  }
+  #read:has(#essay:not([hidden])) :is(#readScale, #leadingLabel) {
+    width: calc(50% - 8px);
+    margin-top: 0;
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  #reader .bar {
+    flex-wrap: wrap;
+    height: auto;
+    justify-content: space-between;
+    padding: 10px;
+    gap: 6px;
+  }
+  #reader .bar .group,
+  #reader .bar label,
+  #stack {
+    width: 100%;
+  }
+  #reader .bar .group button {
+    flex: 1;
   }
 }

@@ -2,11 +2,17 @@
 
 # Shearwater
 
-A type family for following different speakers through conversations, Markdown reports and terminal output.
+**For long reads and one-character changes.**
+
+A developer reading an AI reply moves between two kinds of attention. First you follow the argument. Then you stop at the file name, the version number or the sentence that made someone hold a release. Shearwater is designed to make that shift feel natural.
 
 [Try it in the browser](https://lostintangent.github.io/shearwater/) · [Download the fonts](https://lostintangent.github.io/shearwater/fonts/Shearwater.zip) · [Installation and coverage](TRY-ME.md)
 
-**One typeface, three voices.** In the [team transcript](https://lostintangent.github.io/shearwater/#voices), follow Owen’s words from his own message into Lea’s reply and Mira’s handoff. Open a quotation to see its source. Turn the voices down to word openings or off entirely. The words stay in place.
+**Read a whole page.** Try [The last word](https://lostintangent.github.io/shearwater/#essay) at your usual reading size. Adjust the line spacing. Shearwater Text gives each letter its own width and keeps that width through bold and italic. Mono shares its baseline and lowercase height, so an inline command sits comfortably in a sentence.
+
+**Check one character.** A feather inside zero distinguishes `0` from `O`. The two tips of `⑂` share a root, and `⎿` turns a result under its command. The [character guide](https://lostintangent.github.io/shearwater/#glyphs) shows the drawings in context. Copy a sign or try it in another style. An ASCII operator like `->` stays two characters.
+
+**Follow a voice.** In the [team transcript](https://lostintangent.github.io/shearwater/#voices), follow Owen’s words from his own message into Lea’s reply and Mira’s handoff. Open a quotation to see its source. Turn the voices down to word openings or off entirely. The words stay in place.
 
 [Match voices](https://lostintangent.github.io/shearwater/#match) gives you six short comparisons without names or speaker colors. Match one sentence to a different reply. The three choices always use identical wording. The score separates the original drawings from the stronger set, **Distinct**, now selected in the specimen. Each setting gets three trials, so this is a personal comparison. Nothing gets sent or saved.
 
@@ -20,7 +26,7 @@ The [reading sample](https://lostintangent.github.io/shearwater/#read) compares 
 | **Mono** | Inline commands, logs and terminals. Shares its lowercase height and baseline with neutral Text. | Same size as Text inline, or 13 px for an 8 px cell |
 | **Micro** | Narrow terminal panes. Reinforced stems, a 7 px cell and the lowercase height of Mono at 13 px. | 12 px |
 
-Each family has four styles with 421 mapped code points per style. [Review](https://lostintangent.github.io/shearwater/#review) shows optional OpenType features for inspecting hexadecimal IDs and whitespace. These need client support. No redistribution license has been selected for the original fonts and artwork.
+Each family has four styles with 713 mapped code points per style, including all 256 Braille patterns. [Review](https://lostintangent.github.io/shearwater/#review) shows optional OpenType features for inspecting hexadecimal IDs and whitespace. These need client support. No redistribution license has been selected for the original fonts and artwork.
 
 ## Run the specimen
 
@@ -67,6 +73,7 @@ playwright-cli -s=proof open http://127.0.0.1:4833/
 playwright-cli -s=proof run-code "$(cat tests/transcript.js)"
 playwright-cli -s=proof run-code "$(cat tests/proof.js)"
 playwright-cli -s=proof run-code "$(cat tests/wrap.js)"
+playwright-cli -s=proof run-code "$(cat tests/glyphs.js)"
 playwright-cli -s=proof run-code "$(cat tests/matrix.js)"
 playwright-cli -s=retina open --config=tests/retina.json http://127.0.0.1:4833/
 playwright-cli -s=retina run-code "$(cat tests/matrix.js)"

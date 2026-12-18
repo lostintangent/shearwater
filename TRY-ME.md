@@ -1,4 +1,4 @@
-# Shearwater · 0.4
+# Shearwater · 0.5
 
 A family for reading team conversations, Markdown documents and terminal output. No redistribution license has been selected.
 
@@ -17,6 +17,12 @@ The families are separate because each size has its own advance. All three inclu
 The WOFF2 files are for browsers. The included stylesheet declares all three families. Wait for the required faces to load before constructing a Thrush view. Supply a system monospace fallback. Keep line height and text size adjustable.
 
 With Mono or Micro in a text client, request `font-feature-settings: "ss02" 1` on a single uninterrupted hexadecimal ID to give it a four-character rhythm. Leave this off in general code. `ss01` marks spaces in shapers that preserve the distinction between U+0020 and U+00A0. Web clients should inspect the backing string and request `ss03` on the display-only U+2423 fallback for a nonbreaking space. Keep original values for editing, accessibility and copy. These optional aids need run shaping and application context. They do not apply automatically to a terminal.
+
+## Developer symbols
+
+Try `❯ git status`, `⎿ 3 files`, `⑂ main`, `⇧⌘P` and `⚠ Retry` in any family. For a terminal, compare `╭─╮`, `▌`, `⠋⠙⠹⠸` and `✓ ✘` against a bright and a dark background. Each file contains the same symbols, including all 256 Braille patterns. Hosts such as Thrush draw some geometry themselves. An emoji presentation or a missing character can still use a fallback.
+
+[Explore all 713 characters](https://lostintangent.github.io/shearwater/#glyphs) by name, glyph or Unicode value. Copy character gives you the underlying character, even for a space or a combining mark.
 
 ## Speaker voices
 
@@ -70,6 +76,6 @@ Keep names and accessible attribution visible, even when voices are off. Only ac
 
 ## Coverage
 
-Each style maps 421 Unicode code points. Coverage centers on printable ASCII, Latin-1 letters, Latin Extended-A, selected combining marks, review signs, math and common box and block characters. Leave CJK, emoji, other scripts, missing symbols and private icons to the host. Thrush draws its own terminal geometry. The first build is unhinted. Verify small sizes, fallback, text scaling and selection on your target devices before distribution.
+Each style maps 713 Unicode code points. Coverage centers on printable ASCII, Latin-1 letters, Latin Extended-A, selected combining marks, review signs, math and common box and block characters. Leave CJK, emoji, other scripts, missing symbols and private icons to the host. Thrush draws its own terminal geometry. The first build is unhinted. Verify small sizes, fallback, text scaling and selection on your target devices before distribution.
 
 The SVG mark contains a vector outline of the lowercase s from Shearwater Mono Bold.

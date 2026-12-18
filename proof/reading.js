@@ -5,7 +5,7 @@ const passage = $("passage")
 // Measure the first character of each word in the actual layout. Compare
 // line numbers, not pixels, so differing ascenders do not count as a move.
 function lines() {
-  const body = $("chat").hidden ? $("report") : $("chat")
+  const body = passage.querySelector(":scope > div:not([hidden])")
   const range = new Range()
   const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
   const result = []
@@ -37,16 +37,18 @@ export function measure() {
     passage.dataset.mode = mode
     const changed = lines().filter((line, i) => line !== initial[i]).length
     $("movement").textContent =
-      mode === "plain"
-        ? "Original lines"
-        : changed + (changed === 1 ? " word rewrapped" : " words rewrapped")
+      mode === "plain" ? "Original lines" : changed + (changed === 1 ? " word rewrapped" : " words rewrapped")
   })
 }
 
 export function reader(buttons, range) {
   buttons("doc", (v) => {
-    $("report").hidden = v !== "report"
-    $("chat").hidden = v !== "chat"
+    history.replaceState(null, "", v === "essay" ? "#essay" : "#read")
+    for (const doc of passage.children) doc.hidden = v !== doc.id
+    $("longRead").hidden = v !== "essay"
+    $("quickRead").hidden = v === "essay"
+    // A first read of the essay should have an even texture.
+    if (v === "essay") document.querySelector('button[data-mode="plain"]').click()
     measure()
   })
   buttons("mode", (v) => {
@@ -64,6 +66,14 @@ export function reader(buttons, range) {
     range($("readPx"))
     measure()
   }
+  $("leading").oninput = () => {
+    const ratio = ($("leading").value / 100).toFixed(2)
+    passage.style.lineHeight = ratio
+    $("leadingValue").textContent = ratio
+    range($("leading"))
+    measure()
+  }
+  $("leading").oninput()
   $("readPx").oninput()
   $("tryTest").onclick = () => {
     document.querySelector("[data-page=test]").click()

@@ -8,6 +8,7 @@ from fontTools.fontBuilder import FontBuilder
 from ink import box, cut, glyph
 from letters import draw
 from repertoire import expand
+from signs import signs
 from text import advance, text_draw
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +27,7 @@ def build(bold, italic, micro=False, text=False):
     style = style.strip() or "Regular"
     ps = family.replace(" ", "") + "-" + style.replace(" ", "")
     g = text_draw(bold, italic) if text else expand(draw(bold, italic), bold, italic)
+    g.update(signs(bold))
     chars = {ord(c): name(c) for c in g}
     paths = {".notdef": cut(box(85, 0, 515, 675), box(145, 60, 455, 615))}
     paths.update({name(c): p for c, p in g.items()})
@@ -89,10 +91,10 @@ def build(bold, italic, micro=False, text=False):
         {
             "familyName": family,
             "styleName": style,
-            "uniqueFontIdentifier": f"0.400;SHRW;{ps}",
+            "uniqueFontIdentifier": f"0.500;SHRW;{ps}",
             "fullName": family + " " + style,
             "psName": ps,
-            "version": "Version 0.400",
+            "version": "Version 0.500",
             "designer": "Shearwater",
             "description": "A type family for reading technical reports, conversations and terminal output.",
         }
@@ -127,7 +129,7 @@ def build(bold, italic, micro=False, text=False):
         created=3880310400,
         modified=3880310400,
         macStyle=bold + 2 * italic,
-        fontRevision=0.4,
+        fontRevision=0.5,
     )
     if features:
         addOpenTypeFeaturesFromString(f.font, features)

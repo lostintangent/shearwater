@@ -106,3 +106,21 @@ for style in styles {
     precondition(signatures.count == 6)
     print("Three voices, both settings, full and initials", style, base)
 }
+
+// Resolve the actual keyboard, shell and status signs in each face.
+// Verify the whole Braille range, including its deliberately empty pattern.
+let signs = "⌘⇧⌥⌃⌫⌦⏎⎋⇥⇪↗↳↺⎿❯▶⏺✔✘⚠⚑✻✦⁂❦⌁◧◨▤❐✎◐◷╭╮╰╯░⑂"
+for cut in ["Text", "Mono", "Micro"] {
+    for style in styles {
+        let size: CGFloat = cut == "Micro" ? 12 : 13
+        let face = CTFontCreateWithName("Shearwater\(cut)-\(style)" as CFString, size, nil)
+        var chars = Array(signs.utf16) + Array(UInt16(0x2800)...UInt16(0x28ff))
+        var ids = [CGGlyph](repeating: 0, count: chars.count)
+        precondition(CTFontGetGlyphsForCharacters(face, &chars, &ids, chars.count))
+        precondition(ids.allSatisfy { $0 != 0 })
+        var advances = [CGSize](repeating: .zero, count: ids.count)
+        _ = CTFontGetAdvancesForGlyphs(face, .horizontal, &ids, &advances, ids.count)
+        precondition(advances.allSatisfy { $0.width == (cut == "Micro" ? 7 : 8) })
+    }
+}
+print("Developer signs and Braille resolved in all twelve faces")

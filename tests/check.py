@@ -16,10 +16,14 @@ for file in files:
     cmap = tt.getBestCmap()
     if not reference:
         reference = cmap
-    assert cmap == reference and len(cmap) == 421
+    assert cmap == reference and len(cmap) == 713
     assert set(range(32, 127)) | (set(range(160, 384)) - {173}) <= set(cmap)
     prose = "Text" in file.stem
-    assert len(tt.getGlyphOrder()) == (1504 if prose else 600)
+    assert len(tt.getGlyphOrder()) == (1796 if prose else 892)
+    assert set(range(0x2800, 0x2900)) <= set(cmap)
+    for bits in range(256):
+        glyph = tt["glyf"][cmap[0x2800 + bits]]
+        assert glyph.numberOfContours == sum((bits >> i) & 1 for i in range(8))
     assert tt["post"].isFixedPitch == int(not prose)
     assert tt["OS/2"].panose.bProportion == (3 if prose else 9)
     if prose:
@@ -46,7 +50,7 @@ for file in files:
         assert adv == 0 if n in marks else adv > 0 if prose else adv == cell
         g = tt["glyf"][n]
         if not g.numberOfContours:
-            assert n in ("space", "uni00A0"), n
+            assert n in ("space", "uni00A0", "uni2800"), n
             continue
         assert -tt["OS/2"].usWinDescent <= g.yMin < g.yMax <= tt["OS/2"].usWinAscent, (
             file,
@@ -87,6 +91,9 @@ for file in files:
         "!= === ++ <= => -> /// 0011 | O0 I1li",
         "- [x] **café** · [O1l](a_b.md) `id` · end",
         "− - ⌃ ⊤ ⑂ ▌││",
+        "╭─╮ │╰─╯ ░✻ ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏",
+        "⌘⇧P ⌥⌃⌫ ⌦ ⎋ ⏎ ⇥ ⇪ ↗ ↳ ↺ ⎿ ❯ ▶ ⏺ ✔ ✘ ⚠ ⚑ ✻ ✦ ⁂ ❦ ⌁ ◧ ◨ ▤ ❐ ✎ ◐ ◷",
+        "❯ git diff --stat -> != && || // <= == === 0O 1Il │",
         "0" * 100,
         "I ran the full suite. Of the 124 checks, only 121 ran. Waiting for sign-off.",
     ):
@@ -117,9 +124,8 @@ for file in files:
                     for i, n in enumerate(full)
                 ]
                 assert shape(text, **{tag: True, "ss07": True}) == quiet
-            assert shape("0123456789 !=[] → ⌘", **{tag: True}) == shape(
-                "0123456789 !=[] → ⌘"
-            )
+            symbols = "0123456789 !=[] → ⌘ ⇧ ⌥ ❯ ✻ ✓ ✘ ⚠ ⎿ ⣿"
+            assert shape(symbols, **{tag: True}) == shape(symbols)
             assert shape("e\u0301", **{tag: True}) == shape("é", **{tag: True})
         assert (
             len(

@@ -51,7 +51,7 @@ async (page) => {
   const stacks = await page.locator("#stack option").allTextContents()
   assert(stacks.join("|") === "Shearwater|System", "reading options")
   const compare = {}
-  for (const doc of ["chat", "report"]) {
+  for (const doc of ["chat", "report", "essay"]) {
     await click("[data-doc=" + doc + "]")
     for (const family of ["native", "sw"]) {
       await page.selectOption("#stack", family)
@@ -68,6 +68,7 @@ async (page) => {
     }
   }
   await click("[data-doc=chat]")
+  await click('button[data-mode="facts"]')
   await tab("review")
   await click("#find")
   assert((await page.innerText("#answer")).includes("12"), "first differing digit")
@@ -117,7 +118,7 @@ async (page) => {
   await click("#dismiss")
   await tab("glyphs")
   await click("[data-set=sign]")
-  await page.getByRole("button", { name: "−", exact: true }).click()
+  await click('[data-code="2212"]')
   assert((await page.innerText("#code")) === "U+2212", "minus")
   await tab("test")
   await click("#start")

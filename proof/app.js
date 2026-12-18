@@ -1,3 +1,4 @@
+import { glyphs } from "./glyphs.js"
 import { transcript } from "./transcript.js"
 import { reader, measure, conditions, reports, showReport, reviewMistakes } from "./reading.js"
 const $ = (id) => document.getElementById(id)
@@ -71,7 +72,7 @@ function setSize() {
 }
 function setFamily() {
   const face = $("face").value
-  for (const el of [$("type"), $("letter"), $("map"), $("cuts")]) {
+  for (const el of [$("type"), $("letter"), $("map"), $("inUse"), $("cuts")]) {
     el.style.setProperty("--type", '"Shearwater ' + face + '", monospace')
   }
   headline.style.letterSpacing = face === "Text" ? "0em" : "-0.032em"
@@ -88,7 +89,7 @@ slider.oninput = () => {
   setSize()
 }
 buttons("cut", (v) => {
-  for (const el of [$("type"), $("letter"), $("map")]) {
+  for (const el of [$("type"), $("letter"), $("map"), $("inUse")]) {
     el.style.fontStyle = v % 2 ? "italic" : "normal"
     el.style.fontWeight = v >= 2 ? "700" : "400"
   }
@@ -122,7 +123,10 @@ transcript(buttons)
 reader(buttons, range)
 buttons("page", async (v) => {
   if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v)
-  if (v === "read") measure()
+  if (v === "read") {
+    if (!$("essay").hidden) history.replaceState(null, "", "#essay")
+    measure()
+  }
   all(".page").forEach((el) => (el.hidden = el.id !== v))
   if (v === "terminal") (await import("./terminal.js")).mount()
   if (v !== "test" && !$("trial").hidden) stop()
@@ -236,45 +240,7 @@ for (const b of all("[data-copy]"))
   }
 resetSample()
 
-const explanations = {
-  0: ["Zero", "A feather inside the counter separates zero from the open capital O."],
-  O: ["Capital O", "Straight sides keep the outline calm beside a marked zero."],
-  l: ["Lowercase l", "A high flag and a sweeping foot keep it separate from a pipe."],
-  I: ["Capital I", "Full slabs at the cap and baseline identify this as a letter."],
-  1: ["One", "A sloping flag and a broad foot distinguish the digit."],
-  i: ["Lowercase i", "A wide foot and a square-rounded dot hold the center of the cell."],
-  a: ["Lowercase a", "Two storeys in the upright, a single bowl in Italic. Try the styles above."],
-  s: ["Lowercase s", "This is the letter on the wing, drawn there in Bold."],
-  "-": ["Hyphen", "Shorter and a little lower than the mathematical minus."],
-  "−": ["Minus", "The horizontal stroke has the same center and weight as plus."],
-}
-const chars = {
-  base: "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
-  sign: "!@#$%^&*()_+-=<>?/\\|{}[]:;.,~\u0060\"'−×÷±≠≈≤≥∞→←↑↓↵✓✗⑂⌘⌃⊤▌▸▾│┼",
-  latin: "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïñòóôõöøùúûüýÿþčĎĞłŁňŒœřŞšŽ",
-}
-function map(set) {
-  $("map").replaceChildren()
-  for (const ch of chars[set]) {
-    const b = document.createElement("button")
-    b.textContent = ch
-    b.onclick = () => {
-      all("#map button").forEach((el) => el.setAttribute("aria-pressed", el === b))
-      $("letter").textContent = ch
-      $("code").textContent = "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")
-      $("uname").textContent = explanations[ch]?.[0] || "Character " + ch
-      $("why").textContent =
-        $("face").value === "Text" && "ilI".includes(ch)
-          ? "Shorter strokes let narrow letters sit closer together in running text."
-          : explanations[ch]?.[1] ||
-            "The advance stays the same in every style. Compare the outlines above."
-    }
-    $("map").append(b)
-  }
-  $("map").firstChild.click()
-}
-map("base")
-buttons("set", map)
+glyphs(buttons, notify)
 
 const shuffle = (arr) => {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -302,6 +268,12 @@ buttons("kind", (v) => {
   $("rounds").textContent = outcomes ? "16" : "12"
 })
 function restorePage() {
+  if (location.hash === "#essay") {
+    document.querySelector("[data-page=read]").click()
+    document.querySelector("[data-doc=essay]").click()
+    $("tabs").scrollIntoView()
+    return
+  }
   if (location.hash === "#match") {
     // Let the browser finish fragment navigation before moving focus.
     if (document.readyState !== "complete") {
