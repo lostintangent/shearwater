@@ -94,8 +94,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 [hidden],
-.symbols,
-.short {
+.symbols {
   display: none !important;
 }
 main {
@@ -117,13 +116,13 @@ output {
   color: inherit;
 }
 button,
-a.primary,
+nav a,
 select {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 button,
-a.primary {
+nav a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -137,8 +136,7 @@ a.primary {
   line-height: 1.2;
   text-decoration: none;
 }
-button:hover,
-nav button:hover {
+button:hover {
   color: var(--green);
 }
 .icon {
@@ -176,8 +174,7 @@ input {
   min-width: 0;
 }
 input[type="text"]:focus,
-#headline:focus,
-.source input:focus {
+#headline:focus {
   outline: none;
 }
 ::selection {
@@ -193,10 +190,8 @@ nav,
 .range,
 #tabs,
 .bar,
-.source,
 .foot,
 .step,
-footer,
 .dialogbar {
   display: flex;
   align-items: center;
@@ -205,7 +200,6 @@ header,
 .controls,
 .bar,
 .foot,
-footer,
 .dialogbar {
   justify-content: space-between;
 }
@@ -223,12 +217,18 @@ h1 svg {
   width: 27px;
   color: var(--green);
 }
-nav,
-.actions {
-  gap: 15px;
+nav {
+  gap: 4px;
 }
-.primary,
-a.primary {
+nav .icon {
+  width: 42px;
+  height: 42px;
+}
+nav svg {
+  width: 20px;
+  height: 20px;
+}
+.primary {
   color: var(--paper);
   background: var(--ink);
   padding: 0 18px;
@@ -237,8 +237,12 @@ a.primary {
   border-radius: 9px;
   font-weight: 550;
 }
-.primary:hover,
-a.primary:hover {
+a.primary {
+  width: 42px;
+  padding: 0;
+  margin-left: 6px;
+}
+.primary:hover {
   background: var(--green);
   color: var(--paper);
 }
@@ -382,10 +386,7 @@ input[type="range"]::-moz-range-thumb {
 }
 output,
 code,
-#tag,
-footer,
 .eyebrow,
-.compare label,
 #count,
 #engine,
 #metrics {
@@ -486,17 +487,7 @@ output {
 .ink .icon:hover {
   color: var(--green);
 }
-.compare {
-  padding: 21px 32px 24px;
-  display: grid;
-  gap: 17px;
-}
-.compare > div {
-  min-width: 0;
-}
-.compare label,
 .eyebrow,
-#tag,
 #engine,
 #metrics,
 #count {
@@ -504,71 +495,11 @@ output {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-.compare label {
-  color: var(--soft);
-  display: block;
-  margin-bottom: 3px;
-}
-.source {
-  gap: 15px;
-}
-.source input,
-.mirror {
-  width: 100%;
-  font: clamp(17px, 1.8vw, 27px)/1.45 var(--type);
-  border-radius: 0;
-  caret-color: var(--green);
-}
-.source:focus-within {
-  box-shadow: 0 1px var(--green);
-}
-.source input::selection {
-  background: #ffcc81;
-}
 .foot {
   border-top: 1px solid var(--line);
   color: var(--soft);
   height: 54px;
   padding: 0 32px;
-}
-#tag {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-}
-#enable strong {
-  font:
-    500 14px -apple-system,
-    BlinkMacSystemFont,
-    "Helvetica Neue",
-    sans-serif;
-}
-#enable {
-  gap: 11px;
-  color: var(--ink);
-}
-#enable span {
-  display: block;
-  background: var(--white);
-  width: 32px;
-  border-radius: 12px;
-  height: 19px;
-  padding: 3px;
-}
-#enable span:before {
-  content: "";
-  display: block;
-  background: var(--ink);
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-}
-#enable[aria-checked="true"] span {
-  background: var(--green);
-}
-#enable[aria-checked="true"] span:before {
-  margin-left: auto;
-  background: var(--paper);
 }
 .aside {
   max-width: 350px;
@@ -603,13 +534,6 @@ p {
 .link:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-#answer {
-  font: 14px/1.5 var(--type);
-  color: var(--ink);
-}
-#answer:empty {
-  display: none;
 }
 #termPanel .bar {
   padding: 0 17px;
@@ -797,12 +721,6 @@ kbd {
   font-size: 12px;
   color: var(--soft);
 }
-footer {
-  border-top: 1px solid var(--line);
-  color: var(--faint);
-  font-size: 12px;
-  padding: 25px 0 36px;
-}
 dialog {
   position: fixed;
   max-height: 85svh;
@@ -857,7 +775,6 @@ dialog::backdrop {
     margin-left: 0;
     gap: 12px;
   }
-  .compare,
   .foot {
     padding-inline: 23px;
   }
@@ -929,10 +846,6 @@ dialog::backdrop {
     height: 54px;
     gap: 7px;
   }
-  .source input,
-  .mirror {
-    font-size: clamp(15px, 3.45vw, 24px);
-  }
   .bar {
     height: 54px;
   }
@@ -972,27 +885,6 @@ dialog::backdrop {
   h1 svg {
     width: 18px;
   }
-  nav {
-    gap: 6px;
-  }
-  nav .icon {
-    width: 28px;
-  }
-  nav button {
-    font-size: 12px;
-  }
-  a.primary {
-    font-size: 13px;
-    padding: 0 11px;
-    height: 34px;
-    gap: 8px;
-  }
-  .wide {
-    display: none;
-  }
-  .short {
-    display: inline !important;
-  }
   #hero {
     height: clamp(132px, 31vw, 174px);
   }
@@ -1030,33 +922,13 @@ dialog::backdrop {
     border-radius: 12px;
   }
   .bar,
-  .foot,
-  .compare {
+  .foot {
     padding-inline: 16px;
   }
-  .compare {
-    padding-block: 18px;
-    gap: 16px;
-  }
-  .source {
-    gap: 4px;
-  }
-  .source .icon {
-    width: 27px;
-    height: 29px;
-  }
-  .source input,
-  .mirror {
-    font-size: clamp(14px, 3.8vw, 23px);
-  }
-  .compare label,
   .eyebrow,
   #engine,
   #metrics {
     font-size: 11px;
-  }
-  #enable strong {
-    font-size: 13px;
   }
   .foot {
     height: 49px;
@@ -1072,10 +944,6 @@ dialog::backdrop {
   }
   #tty {
     padding: 13px 10px;
-  }
-  footer {
-    font-size: 10px;
-    gap: 20px;
   }
   #scores {
     font-size: 12px;
@@ -1102,13 +970,6 @@ dialog::backdrop {
   }
   .ink .group button {
     padding: 0 8px;
-  }
-  .source input,
-  .mirror {
-    font-size: 13px;
-  }
-  #tabs button {
-    font-size: 11px;
   }
   kbd {
     display: none;
@@ -1149,50 +1010,9 @@ dialog::backdrop {
   src: url("fonts/ShearwaterMicro-BoldItalic.woff2") format("woff2");
   font-display: swap;
 }
-.field {
-  position: relative;
-  min-width: 0;
-  width: 100%;
-}
-.field input {
-  display: block;
-}
-.mirror {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  white-space: pre;
-  pointer-events: none;
-  font-feature-settings: "ss01";
-  user-select: none;
-}
-.source input.traced {
-  position: relative;
-  color: transparent;
-}
-.source input.traced::selection {
-  background: #ffcc8155;
-  color: transparent;
-}
 #map button {
   font-style: inherit;
   font-weight: inherit;
-}
-@media (max-width: 760px) {
-  footer {
-    display: block;
-  }
-  footer span {
-    display: block;
-    margin-bottom: 5px;
-  }
-  .field {
-    container-type: inline-size;
-  }
-  .field input,
-  .field .mirror {
-    font-size: clamp(13px, 6.45cqw, 23px);
-  }
 }
 @media (min-width: 781px) and (max-width: 890px) {
   #termPanel .bar {
@@ -1356,9 +1176,6 @@ dialog::backdrop {
 }
 #scores {
   max-width: 490px;
-}
-footer a:hover {
-  color: var(--green);
 }
 @media (max-width: 1050px) {
   #reader .bar,
@@ -1525,9 +1342,6 @@ footer a:hover {
   #reader select,
   #reader .group button {
     font-size: 11px;
-  }
-  #theme {
-    display: inline-flex;
   }
   #passage {
     padding: 17px 14px;
@@ -1774,9 +1588,6 @@ footer a:hover {
   }
 }
 @media (max-width: 375px) {
-  #tabs button {
-    font-size: 10px;
-  }
   #conversation .bar .group button {
     font-size: 11px;
     padding-inline: 4px;

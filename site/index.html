@@ -18,6 +18,33 @@
     <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
       <symbol id="ic-read" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6" /></symbol>
       <symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4" /></symbol>
+      <!-- GitHub mark from https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg
+
+      MIT License
+
+      Copyright (c) 2026 GitHub Inc.
+
+      Permission is hereby granted, free of charge, to any person obtaining a copy
+      of this software and associated documentation files (the "Software"), to deal
+      in the Software without restriction, including without limitation the rights
+      to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+      copies of the Software, and to permit persons to whom the Software is
+      furnished to do so, subject to the following conditions:
+
+      The above copyright notice and this permission notice shall be included in all
+      copies or substantial portions of the Software.
+
+      THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+      IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+      FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+      AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+      LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+      OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+      SOFTWARE.
+      -->
+      <symbol id="ic-github" viewBox="0 0 16 16">
+        <path fill="currentColor" stroke="none" d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" />
+      </symbol>
       <symbol id="ic-rotate" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6" /></symbol>
       <symbol id="ic-lines" viewBox="0 0 24 24"><path d="M3 5h18M3 19h18M7 16l5-13 5 13m-8-4h6" /></symbol>
       <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" /></symbol>
@@ -25,20 +52,8 @@
         <circle cx="12" cy="12" r="4" />
         <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4" />
       </symbol>
-      <symbol id="ic-copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="13" height="13" rx="2" />
-        <path d="M15 4V3H3v12h1" />
-      </symbol>
       <symbol id="ic-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
       <symbol id="ic-terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9 0h8" /></symbol>
-      <symbol id="ic-compare" viewBox="0 0 24 24">
-        <path d="M14 6h7m-7 12h7M3 6h7M3 18h7M6.5 2.5v7m5.5 4H2m20-3H12" />
-      </symbol>
-      <symbol id="ic-review" viewBox="0 0 24 24">
-        <path d="M2 7h12M2 12h6M2 17h6" />
-        <circle cx="15" cy="14" r="5" />
-        <path d="m19 18 3.5 3.5" />
-      </symbol>
       <symbol id="ic-clock" viewBox="0 0 24 24">
         <circle cx="12" cy="14" r="8.5" />
         <path d="M12 6V2m-3 0h6m-3 12 3-4M19 7l2-2" />
@@ -61,13 +76,26 @@
           >Shearwater
         </h1>
         <nav>
-          <button id="theme" class="icon" aria-label="Switch color scheme">
+          <button id="theme" class="icon" aria-label="Switch color scheme" title="Switch color scheme">
             <svg><use href="#ic-moon" /></svg>
           </button>
-          <a class="primary" download href="fonts/Shearwater.zip"
-            ><span class="wide">Download fonts</span><span class="short">Fonts</span
-            ><svg><use href="#ic-down" /></svg
-          ></a>
+          <a
+            class="icon"
+            href="https://github.com/lostintangent/shearwater"
+            aria-label="View Shearwater on GitHub"
+            title="View Shearwater on GitHub"
+          >
+            <svg aria-hidden="true"><use href="#ic-github" /></svg>
+          </a>
+          <a
+            class="primary"
+            download
+            href="fonts/Shearwater.zip"
+            aria-label="Download fonts"
+            title="Download fonts"
+          >
+            <svg aria-hidden="true"><use href="#ic-down" /></svg>
+          </a>
         </nav>
       </header>
       <section id="specimen" aria-label="Type specimen">
@@ -127,83 +155,23 @@
         </div>
       </section>
       <div id="tabs" role="group" aria-label="Specimens">
-        <button data-page="voices" aria-pressed="true">
-          <svg viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 9v6M16.5 3v18M21 9v6" /></svg>Voices
-        </button>
-        <button data-page="read">
+        <button data-page="read" aria-pressed="true">
           <svg><use href="#ic-read" /></svg>Reading
         </button>
-        <button data-page="review">
-          <svg><use href="#ic-review" /></svg>Review
-        </button>
-        <button data-page="terminal">
+        <button data-page="terminal" aria-pressed="false">
           <svg><use href="#ic-terminal" /></svg>Terminal
         </button>
-        <button data-page="glyphs">
+        <button data-page="voices" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 9v6M16.5 3v18M21 9v6" /></svg>Voices
+        </button>
+        <button data-page="glyphs" aria-pressed="false">
           <svg><use href="#ic-grid" /></svg>Glyphs
         </button>
-        <button data-page="test">
+        <button data-page="test" aria-pressed="false">
           <svg><use href="#ic-clock" /></svg>Test
         </button>
       </div>
-      <section id="voices" class="page">
-        <div class="panel" id="conversation">
-          <div class="bar">
-            <div class="group" aria-label="Conversation view">
-              <button data-view="thread" aria-pressed="true">Thread</button>
-              <button data-view="handoff">Handoff</button>
-              <button data-view="sideBySide">Same words</button>
-            </div>
-            <span id="channelLabel"># recovery</span>
-          </div>
-          <div id="thread" aria-label="Sample team conversation"></div>
-          <div id="handoff" hidden></div>
-          <div id="sideBySide" hidden>
-            <div class="repeatField">
-              <input
-                type="text"
-                id="repeat"
-                aria-label="Compare a sentence"
-                value="The gallery is still empty."
-                placeholder="The gallery is still empty."
-                maxlength="140"
-                spellcheck="false"
-              />
-              <button class="icon" id="defaultLine" aria-label="Restore sentence">
-                <svg><use href="#ic-rotate" /></svg>
-              </button>
-            </div>
-            <div id="lineList"></div>
-          </div>
-          <div class="foot">
-            <span id="threadHint">Open an underlined quote to see the original.</span>
-            <button class="link" id="matchVoices" aria-haspopup="dialog">
-              Match voices <svg><use href="#ic-arrow" /></svg>
-            </button>
-          </div>
-        </div>
-        <div class="aside" id="voicePanel">
-          <span class="eyebrow">Shearwater Text</span>
-          <h2 id="voiceQuote"></h2>
-          <h2 id="voiceCompare" hidden>One sentence, three voices</h2>
-          <p id="voiceStory"></p>
-          <div id="speakers" role="group" aria-label="Follow a speaker">
-            <button data-person="all" aria-pressed="true">All</button>
-          </div>
-          <p id="voiceSummary" aria-live="polite"></p>
-          <div class="group" id="density" aria-label="Voice strength">
-            <button data-density="off">Off</button>
-            <button data-density="initials" title="Change only the first letter in each word">Initials</button>
-            <button data-density="full">Original</button>
-            <button data-density="distinct" aria-pressed="true">Distinct</button>
-          </div>
-          <label id="voiceScale"
-            >Text size <output id="voiceSize">18 px</output
-            ><input type="range" id="voicePx" min="14" max="24" value="18" aria-label="Conversation size"
-          /></label>
-        </div>
-      </section>
-      <section id="read" class="page" hidden>
+      <section id="read" class="page">
         <div class="panel" id="reader">
           <div class="bar">
             <div class="group" aria-label="Reading sample">
@@ -322,71 +290,6 @@ production   v2.4.0   live</samp></pre>
           </button>
         </div>
       </section>
-      <section id="review" class="page" hidden>
-        <div class="panel ink">
-          <div class="bar">
-            <div class="group" id="samples">
-              <button aria-pressed="true" data-demo="hash">Commit IDs</button
-              ><button data-demo="space">Hidden spaces</button>
-            </div>
-            <button class="icon" id="new" aria-label="Reset example" title="Reset example">
-              <svg><use href="#ic-rotate" /></svg>
-            </button>
-          </div>
-          <div class="compare">
-            <div>
-              <label for="before" id="first">Reviewed</label>
-              <div class="source">
-                <div class="field">
-                  <div aria-hidden="true" class="mirror" hidden></div>
-                  <input
-                    id="before"
-                    aria-label="Reviewed commit"
-                    spellcheck="false"
-                    autocomplete="off"
-                    autocapitalize="off"
-                  />
-                </div>
-                <button data-copy="before" aria-label="Copy first value" class="icon">
-                  <svg><use href="#ic-copy" /></svg>
-                </button>
-              </div>
-            </div>
-            <div>
-              <label for="after" id="second">Deployed</label>
-              <div class="source">
-                <div class="field">
-                  <div aria-hidden="true" class="mirror" hidden></div>
-                  <input
-                    id="after"
-                    aria-label="Deployed commit"
-                    spellcheck="false"
-                    autocomplete="off"
-                    autocapitalize="off"
-                  />
-                </div>
-                <button data-copy="after" aria-label="Copy second value" class="icon">
-                  <svg><use href="#ic-copy" /></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-          <div class="foot">
-            <button id="enable" role="switch" aria-checked="true">
-              <span></span><strong>Group in fours</strong></button
-            ><span id="tag">ss02</span>
-          </div>
-        </div>
-        <div class="aside">
-          <span class="eyebrow">Shearwater Mono</span>
-          <h2 id="aim"></h2>
-          <p id="reason"></p>
-          <button id="find" class="link">
-            Reveal difference <svg><use href="#ic-arrow" /></svg>
-          </button>
-          <p id="answer" aria-live="polite"></p>
-        </div>
-      </section>
       <section id="terminal" class="page" hidden>
         <div class="panel ink" id="termPanel">
           <div class="bar">
@@ -445,6 +348,63 @@ production   v2.4.0   live</samp></pre>
               value="1.29"
           /></label>
           <button id="clear" class="link" hidden>Clear text</button>
+        </div>
+      </section>
+      <section id="voices" class="page" hidden>
+        <div class="panel" id="conversation">
+          <div class="bar">
+            <div class="group" aria-label="Conversation view">
+              <button data-view="thread" aria-pressed="true">Thread</button>
+              <button data-view="handoff">Handoff</button>
+              <button data-view="sideBySide">Same words</button>
+            </div>
+            <span id="channelLabel"># recovery</span>
+          </div>
+          <div id="thread" aria-label="Sample team conversation"></div>
+          <div id="handoff" hidden></div>
+          <div id="sideBySide" hidden>
+            <div class="repeatField">
+              <input
+                type="text"
+                id="repeat"
+                aria-label="Compare a sentence"
+                value="The gallery is still empty."
+                placeholder="The gallery is still empty."
+                maxlength="140"
+                spellcheck="false"
+              />
+              <button class="icon" id="defaultLine" aria-label="Restore sentence">
+                <svg><use href="#ic-rotate" /></svg>
+              </button>
+            </div>
+            <div id="lineList"></div>
+          </div>
+          <div class="foot">
+            <span id="threadHint">Open an underlined quote to see the original.</span>
+            <button class="link" id="matchVoices" aria-haspopup="dialog">
+              Match voices <svg><use href="#ic-arrow" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="aside" id="voicePanel">
+          <span class="eyebrow">Shearwater Text</span>
+          <h2 id="voiceQuote"></h2>
+          <h2 id="voiceCompare" hidden>One sentence, three voices</h2>
+          <p id="voiceStory"></p>
+          <div id="speakers" role="group" aria-label="Follow a speaker">
+            <button data-person="all" aria-pressed="true">All</button>
+          </div>
+          <p id="voiceSummary" aria-live="polite"></p>
+          <div class="group" id="density" aria-label="Voice strength">
+            <button data-density="off">Off</button>
+            <button data-density="initials" title="Change only the first letter in each word">Initials</button>
+            <button data-density="full">Original</button>
+            <button data-density="distinct" aria-pressed="true">Distinct</button>
+          </div>
+          <label id="voiceScale"
+            >Text size <output id="voiceSize">18 px</output
+            ><input type="range" id="voicePx" min="14" max="24" value="18" aria-label="Conversation size"
+          /></label>
         </div>
       </section>
       <section id="glyphs" class="page" hidden>
@@ -523,10 +483,6 @@ production   v2.4.0   live</samp></pre>
           <p>Scores stay in this tab. Four answers per setting can’t establish a winner.</p>
         </div>
       </section>
-      <footer>
-        <span>Shearwater &nbsp; v0.6 &nbsp; / &nbsp; Text · Mono · Micro</span>
-        <a href="https://github.com/lostintangent/shearwater">GitHub</a>
-      </footer>
     </main>
     <dialog id="voiceMatch" aria-labelledby="matchTitle">
       <div class="dialogbar">

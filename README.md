@@ -20,7 +20,7 @@ Read Lea’s reply. Mira’s letters lean forward. Owen’s have square corners.
 ## Three places to try it
 
 - **In a long reply.** [Did the fix go live?](https://lostintangent.github.io/shearwater/#read) Switch from **Summary** to **Evidence**. Suddenly the word *staging* matters quite a bit. In Shearwater Text, each letter takes up the same space in regular, bold and italic, so the emphasis can change without the next word jumping to another line.
-- **In a code review.** Someone changed `O1l` to `01I`. In Shearwater Mono, zero has a little feather inside it, one has a flag and lowercase L curls at the foot. [Take a closer look](https://lostintangent.github.io/shearwater/#glyphs), or [compare two commit IDs](https://lostintangent.github.io/shearwater/#review) four characters at a time.
+- **In a code review.** Open the [terminal](https://lostintangent.github.io/shearwater/#terminal), choose **Editor** and look at line 9. Can you tell `O1l` from `01I`? In Shearwater Mono, zero has a little feather inside it, one has a flag and lowercase L curls at the foot.
 - **In a narrow split.** A command fits until you open another terminal beside it. [Try Mono at 13 px, then Micro at 12 px](https://lostintangent.github.io/shearwater/#terminal). In the same space that fits 70 columns of Mono, you get 80 columns of Micro. The lowercase letters stay just as tall.
 
 ## Make it yours

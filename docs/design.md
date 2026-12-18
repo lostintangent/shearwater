@@ -94,13 +94,13 @@ The [Royal Danish Academy’s letter studies](https://kglakademi.dk/da/centre-vi
 
 ## Meaning without changing the bytes
 
-**Compare identifiers.** In a commit detail or build receipt, the app marks the complete hexadecimal ID. The Mono and Micro `ss02` feature alternates four ordinary and four heavier characters from the left, without separators or extra width. Non-hex characters reset the count. Use a single shaping run and keep the start visible. Avoid the treatment when bold already denotes a change. The specimen’s Reveal action compares actual code points independently.
+**Compare identifiers.** In a commit detail or build receipt, the app marks the complete hexadecimal ID. The Mono and Micro `ss02` feature alternates four ordinary and four heavier characters from the left, without separators or extra width. Non-hex characters reset the count. Use a single shaping run and keep the start visible. Avoid the treatment when bold already denotes a change. The Commit IDs exercise in Test lets readers compare the two settings.
 
-**Inspect an exact command.** The `ss01` feature draws a low cup for a space and a stemmed cup for a nonbreaking space. Chromium can normalize both before shaping. The specimen reads the original input and requests a marked open-box alternate with `ss03` on a separate, nonselectable display layer. The input, clipboard and difference report retain the original characters. This covers two kinds of space. Tabs, direction controls and other invisible characters need separate handling.
+**Inspect an exact command.** The `ss01` feature draws a low cup for a space and a stemmed cup for a nonbreaking space. Chromium can normalize both before shaping. A client can read the original input and request a marked open-box alternate with `ss03` on a separate display layer. Preserve the original characters for selection, copying and accessibility. This covers two kinds of space. Tabs, direction controls and other invisible characters need separate handling.
 
 **Check a command after it runs.** In an approval history, pair the proposed command with the command actually executed. Keep unchanged text quiet. Let a reader hold one key to inspect whitespace and jump through changed arguments. Report exact old and new values in words and expose them to assistive technology. Test against an ordinary word diff. Reject the extra treatment if it creates more false alarms. Never infer trust or authorship from a type style.
 
-Shearwater uses [OpenType stylistic sets](https://learn.microsoft.com/en-us/typography/opentype/spec/features_pt#tag-ss01---ss20) as an inspection tool. [W3C’s color guidance](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) is one reason the result also has a textual explanation. These are experiments for shaped text in clients. Thrush rasterizes terminal clusters separately.
+Shearwater uses [OpenType stylistic sets](https://learn.microsoft.com/en-us/typography/opentype/spec/features_pt#tag-ss01---ss20) as an inspection tool. [W3C’s color guidance](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) is one reason to explain a difference in words as well. These are experiments for shaped text in clients. Thrush rasterizes terminal clusters separately.
 
 ## The cost of one more pixel
 

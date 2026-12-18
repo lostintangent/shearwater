@@ -22,13 +22,23 @@ async (page) => {
   await viewport(1320, 950)
   await page.evaluate(() => document.fonts.ready)
   assert((await page.title()) === "Shearwater", "page title")
-  assert((await page.locator("header nav").innerText()).trim() === "Download fonts", "header actions")
+  const repo = page.getByRole("link", { name: "View Shearwater on GitHub" })
+  assert((await repo.getAttribute("href")) === "https://github.com/lostintangent/shearwater", "repository")
+  assert((await page.locator("footer").count()) === 0, "no footer")
+  const downloadLink = page.getByRole("link", { name: "Download fonts", exact: true })
   assert(
-    (await page.locator("#voiceQuote").textContent()).includes(
-      await page.locator("#source-lead .citation").last().textContent(),
-    ),
-    "opening quote",
+    (await downloadLink.innerText()).trim() === "" && (await downloadLink.locator("svg").isVisible()),
+    "icon download",
   )
+  const order = ["read", "terminal", "voices", "glyphs", "test"]
+  const tabs = page.locator("#tabs button")
+  const keys = await tabs.evaluateAll((buttons) => buttons.map((b) => b.dataset.page))
+  assert(keys.join() === order.join(), "tab order " + keys)
+  assert((await page.isVisible("#read")) && (await page.isVisible("#chat")), "opens in Reading")
+  assert((await page.locator("[data-page=read]").getAttribute("aria-pressed")) === "true", "Reading selected")
+  assert((await page.locator(".page:visible").count()) === 1, "one visible sample")
+  await tab("voices")
+  assert(await page.isVisible("#voiceQuote"), "voice sample")
   for (const face of ["Mono", "Micro", "Text"]) {
     await page.selectOption("#face", face)
     await page.evaluate(() => document.fonts.ready)
@@ -110,31 +120,6 @@ async (page) => {
     assert((await page.innerText("#pt")) === "13 px", "restore mono")
   }
   await viewport(1320, 950)
-  await tab("review")
-  await click("#find")
-  assert((await page.innerText("#answer")).includes("12"), "first differing digit")
-  await click('[data-demo="space"]')
-  const text = await page.inputValue("#after")
-  assert(text.charCodeAt(10) === 160, "nonbreaking space")
-  await click("#enable")
-  assert(text === (await page.inputValue("#after")), "original changed")
-  await click("#enable")
-  await click("#find")
-  assert((await page.innerText("#answer")).includes("U+00A0"), "space description")
-  if (page.context().browser().browserType().name() === "chromium") {
-    // Stub writes so the test never changes the user's clipboard.
-    await page.evaluate(() =>
-      Object.defineProperty(navigator.clipboard, "writeText", {
-        value: async (value) => (window.captured = value),
-      }),
-    )
-    await click("[data-copy=after]")
-    assert((await page.evaluate(() => window.captured)) === text, "clipboard")
-  }
-  await page.fill("#before", "same")
-  await page.fill("#after", "same")
-  await click("#find")
-  assert((await page.innerText("#answer")).includes("Identical"), "identical")
   await tab("terminal")
   await page.waitForSelector("#tty canvas", { timeout: 5000 })
   await page.selectOption("#scene", "tern")
@@ -184,11 +169,9 @@ async (page) => {
   await click("#again")
   await click("#start")
   await click("#abandon")
-  await tab("review")
-  await click("[data-demo=hash]")
   const [download] = await Promise.all([
     page.waitForEvent("download", { timeout: 3000 }),
-    click("a[download]"),
+    downloadLink.click(),
   ])
   assert(!(await download.failure()), "font download")
   await viewport(390, 844)
@@ -200,12 +183,11 @@ async (page) => {
     await page.waitForTimeout(45)
     assert((await page.innerText("#movement")).startsWith("0 "), "width " + w)
     await click("[data-doc=chat]")
-    await tab("review")
-    if (w < 768)
-      assert(
-        await page.locator("#after").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
-        "sample overflow at " + w,
-      )
+    assert(
+      await page.locator("#tabs").evaluate((el) => el.scrollWidth <= el.clientWidth),
+      "tabs overflow at " + w,
+    )
+    assert((await repo.isVisible()) && (await downloadLink.isVisible()), "header links at " + w)
   }
   assert(!failures.length, failures.join(", "))
   return { download: download.suggestedFilename(), failures, compare }
