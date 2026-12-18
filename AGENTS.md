@@ -79,7 +79,7 @@ playwright-cli -s=retina run-code "$(cat tests/matrix.js)"
 
 `tests/atlas.js` wraps WebGL's glyph-page subimage calls for one isolated measurement page. It excludes one-row palette and integer table updates. Each result gives CSS size, scale, font key, measured advance in backing pixels, actual shelf height, upload calls, cold bytes, repeat bytes and complete text lines. Check the shelf heights at 13 px. They must be 17 at 1× and 33 at 2×. In Chromium, setting the context's device scale alone can leave the underlying pixel box at 1×. The launch argument in the second run matters.
 
-The [layout comparison](tests/wrap.js) checks whether words change lines as emphasis changes. The design notes in the specimen include the measurements. The [reading test](https://lostintangent.github.io/shearwater/#test) compares reports in system type and Shearwater with and without bold evidence. There is a separate test for commit IDs. Each condition gets only four responses. Results stay in memory. A benefit to readers has yet to be established.
+The [layout comparison](tests/wrap.js) checks whether words change lines as emphasis changes. Keep the research and measurements in the [design notes](docs/design.md). On the site, show what the fonts do through working examples. The [reading test](https://lostintangent.github.io/shearwater/#test) compares reports in system type and Shearwater with and without bold evidence. There is a separate test for commit IDs. Each condition gets only four responses. Results stay in memory. A benefit to readers has yet to be established.
 
 ## Web integration
 

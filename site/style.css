@@ -210,7 +210,7 @@ footer,
   justify-content: space-between;
 }
 header {
-  height: 88px;
+  height: 72px;
   border-bottom: 1px solid var(--line);
 }
 h1 {
@@ -247,7 +247,7 @@ a.primary:hover {
   position: relative;
   align-items: center;
   justify-content: space-between;
-  height: clamp(225px, 23vw, 332px);
+  height: clamp(200px, 18.5vw, 276px);
   isolation: isolate;
 }
 #type {
@@ -317,7 +317,7 @@ a.primary:hover {
 .controls {
   gap: 26px;
   min-height: 66px;
-  padding-bottom: 29px;
+  padding-bottom: 21px;
 }
 .group {
   gap: 3px;
@@ -413,7 +413,7 @@ output {
   gap: 40px;
 }
 #tabs button {
-  height: 62px;
+  height: 54px;
   position: relative;
   font-size: 15px;
   color: var(--soft);
@@ -435,7 +435,7 @@ output {
   grid-template-columns: minmax(0, 2.1fr) minmax(260px, 1fr);
   gap: 5%;
   align-items: center;
-  padding: 34px 0 46px;
+  padding: 26px 0 46px;
   min-height: 390px;
 }
 .panel {
@@ -648,6 +648,15 @@ p {
   overflow: auto;
   background: var(--tty, #102833);
 }
+.screen.moreLeft {
+  --left-edge: transparent, black 22px;
+}
+.screen.moreRight {
+  --right-edge: black calc(100% - 22px), transparent;
+}
+.screen:is(.moreLeft, .moreRight) {
+  mask-image: linear-gradient(to right, var(--left-edge, black), var(--right-edge, black));
+}
 #tty {
   box-sizing: border-box;
   position: relative;
@@ -662,6 +671,20 @@ p {
   font-family: var(--type);
   color: var(--type-color, #f9fcfb);
 }
+#swapCut {
+  color: var(--green);
+  min-height: 36px;
+  font-size: 13px;
+}
+#swapCut:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#metrics {
+  letter-spacing: 0;
+  text-transform: none;
+  margin-left: auto;
+}
 #gapLabel {
   margin-top: 24px;
   display: block;
@@ -674,8 +697,9 @@ p {
   display: block;
   margin-top: 6px;
 }
-#widths {
-  margin-top: 16px;
+#widths button {
+  font-size: 13px;
+  padding: 0 9px;
 }
 #map {
   display: grid;
@@ -799,52 +823,6 @@ dialog::backdrop {
   padding: 12px 6%;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
-}
-article {
-  font-family: var(--text);
-  padding: 24px 6% 40px;
-  line-height: 1.6;
-}
-article h1 {
-  font: 700 clamp(24px, 6.4vw, 32px)/1.18 var(--text);
-  display: block;
-  text-wrap: balance;
-  letter-spacing: -0.025em;
-}
-article h2 {
-  font-size: 23px;
-  margin: 30px 0 12px;
-}
-article a {
-  color: var(--green);
-  text-underline-offset: 3px;
-}
-article p,
-article li {
-  font-size: 17px;
-  overflow-wrap: anywhere;
-  color: var(--ink);
-}
-article li {
-  margin-bottom: 10px;
-}
-article table {
-  font-size: 13px;
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-  width: 100%;
-}
-article th,
-article td {
-  padding: 8px 12px;
-  text-align: left;
-  border: 1px solid var(--line);
-}
-article code {
-  font-family: var(--type);
-  color: var(--green);
-  font-size: 1em;
 }
 #notice {
   position: fixed;
@@ -1105,13 +1083,6 @@ article code {
   #game h2 {
     font-size: 22px;
   }
-  #notes {
-    font-size: 0;
-  }
-  #notes:after {
-    content: "Notes";
-    font-size: 12px;
-  }
   #pair {
     font-size: clamp(15px, 4.55vw, 22px);
   }
@@ -1120,9 +1091,6 @@ article code {
   }
 }
 @media (max-width: 380px) {
-  #theme {
-    display: none;
-  }
   #hero {
     height: 116px;
   }
@@ -1244,9 +1212,6 @@ article code {
 #map button {
   border: 1px solid var(--line);
   border-width: 0 1px 1px 0;
-}
-#gpu svg {
-  transform: rotate(-45deg);
 }
 /* Public reading specimen */
 :root {
@@ -1513,7 +1478,7 @@ footer a:hover {
     font-size: 11px;
   }
   #hero {
-    height: clamp(128px, 31vw, 186px);
+    height: clamp(108px, 27vw, 162px);
   }
 }
 @media (max-width: 470px) {
@@ -1577,7 +1542,7 @@ footer a:hover {
   align-items: start;
 }
 #conversation .bar {
-  height: 68px;
+  height: 60px;
 }
 #channelLabel {
   font: 13px var(--type);
@@ -1589,7 +1554,7 @@ footer a:hover {
   padding: 0 30px;
 }
 .entry {
-  padding: 19px 0 20px;
+  padding: 15px 0 16px;
 }
 .entry + .entry {
   border-top: 1px solid var(--line);
@@ -1635,6 +1600,10 @@ footer a:hover {
   padding: 14px 30px;
   height: auto;
   min-height: 50px;
+}
+#voiceQuote {
+  font: 700 clamp(26px, 2.25vw, 32px)/1.2 var(--text);
+  letter-spacing: 0;
 }
 #voicePanel {
   padding-top: 12px;
@@ -1908,11 +1877,6 @@ footer a:hover {
   }
 }
 
-#promise {
-  margin: 0 auto 0 26px;
-  font: 17px/1.35 var(--text);
-  color: var(--soft);
-}
 #glyphs {
   align-items: start;
 }
@@ -2012,30 +1976,11 @@ footer a:hover {
   z-index: 1;
 }
 @media (max-width: 980px) {
-  #promise {
-    max-width: 215px;
-    font-size: 15px;
-    margin-left: 18px;
-  }
   #sets button {
     padding-inline: 10px;
   }
 }
 @media (max-width: 760px) {
-  header {
-    flex-wrap: wrap;
-    height: auto;
-    min-height: 70px;
-    padding-block: 12px;
-  }
-  #promise {
-    display: block;
-    order: 3;
-    flex-basis: 100%;
-    margin: 8px 0 0;
-    max-width: none;
-    font-size: clamp(13px, 3.65vw, 16px);
-  }
   #inspect {
     position: relative;
     align-self: auto;
@@ -2112,8 +2057,12 @@ footer a:hover {
     justify-content: space-between;
     gap: 16px;
   }
-  #read:has(#essay:not([hidden])) :is(#longRead, #tryTest) {
+  #read:has(#essay:not([hidden])) #longRead {
     display: none;
+  }
+  #read:has(#essay:not([hidden])) #continueReading {
+    margin: 0;
+    font-size: 14px;
   }
   #read:has(#essay:not([hidden])) :is(#readScale, #leadingLabel) {
     width: calc(50% - 8px);

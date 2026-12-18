@@ -21,6 +21,14 @@ async (page) => {
   await page.goto(new URL(".", page.url()).href)
   await viewport(1320, 950)
   await page.evaluate(() => document.fonts.ready)
+  assert((await page.title()) === "Shearwater", "page title")
+  assert((await page.locator("header nav").innerText()).trim() === "Download fonts", "header actions")
+  assert(
+    (await page.locator("#voiceQuote").textContent()).includes(
+      await page.locator("#source-lead .citation").last().textContent(),
+    ),
+    "opening quote",
+  )
   for (const face of ["Mono", "Micro", "Text"]) {
     await page.selectOption("#face", face)
     await page.evaluate(() => document.fonts.ready)
@@ -67,8 +75,41 @@ async (page) => {
       }
     }
   }
+  await click("#continueReading")
+  await page.waitForSelector("#tty canvas", { timeout: 5000 })
+  assert((await page.inputValue("#scene")) === "tern", "the essay should open the Tern diff")
+  await tab("read")
+  await click("[data-doc=report]")
+  await click("#continueReading")
+  assert(await page.isVisible("#testTitle"), "report reading test")
+  await tab("read")
   await click("[data-doc=chat]")
   await click('button[data-mode="facts"]')
+  await click("#continueReading")
+  assert((await page.inputValue("#scene")) === "output", "release log")
+  for (const w of [1320, 390, 320]) {
+    await viewport(w, 900)
+    await page.waitForFunction(() => document.querySelector("#metrics").textContent.includes("×"))
+    const mono = parseInt(await page.innerText("#metrics"))
+    await click("#swapCut")
+    await page.waitForFunction(
+      (n) => document.querySelector("#metrics").textContent.startsWith(n + " → "),
+      mono,
+    )
+    const micro = parseInt((await page.innerText("#metrics")).split(" → ")[1])
+    assert(micro > mono && (await page.innerText("#pt")) === "12 px", "extra columns at " + w)
+    assert(
+      await page.locator("#termPanel .foot").evaluate((el) => el.scrollWidth <= el.clientWidth),
+      "comparison overflow",
+    )
+    await click("#swapCut")
+    await page.waitForFunction(
+      (result) => document.querySelector("#metrics").textContent === result,
+      micro + " → " + mono + " columns",
+    )
+    assert((await page.innerText("#pt")) === "13 px", "restore mono")
+  }
+  await viewport(1320, 950)
   await tab("review")
   await click("#find")
   assert((await page.innerText("#answer")).includes("12"), "first differing digit")
@@ -112,10 +153,7 @@ async (page) => {
   await click("#plus")
   await click("#minus")
   await page.selectOption("#scene", "editor")
-  await click("#gpu")
-  await page.waitForSelector("#journal table")
-  assert((await page.innerText("#journal")).includes("230,112"), "data")
-  await click("#dismiss")
+  assert((await page.innerText("#explain")).includes("line 9"), "editor sample")
   await tab("glyphs")
   await click("[data-set=sign]")
   await click('[data-code="2212"]')

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Shearwater · For long reads and one-character changes</title>
+    <title>Shearwater</title>
     <meta
       name="description"
       content="A type family for reading AI conversations, following a quote back to its author and checking the exact command. Try Shearwater Text, Mono and Micro."
@@ -60,10 +60,8 @@
             <path fill="currentColor" d="M2 38Q1 9 32 2Q33 31 2 38" /></svg
           >Shearwater
         </h1>
-        <p id="promise">For long reads and one-character changes.</p>
         <nav>
-          <button id="notes">Design notes</button
-          ><button id="theme" class="icon" aria-label="Switch color scheme">
+          <button id="theme" class="icon" aria-label="Switch color scheme">
             <svg><use href="#ic-moon" /></svg>
           </button>
           <a class="primary" download href="fonts/Shearwater.zip"
@@ -186,10 +184,9 @@
         </div>
         <div class="aside" id="voicePanel">
           <span class="eyebrow">Shearwater Text</span>
-          <h2>Who said it?</h2>
-          <p>
-            A reply can contain three people’s words. Pick a name to follow one voice through the thread, then open a quote to check the original.
-          </p>
+          <h2 id="voiceQuote"></h2>
+          <h2 id="voiceCompare" hidden>One sentence, three voices</h2>
+          <p id="voiceStory"></p>
           <div id="speakers" role="group" aria-label="Follow a speaker">
             <button data-person="all" aria-pressed="true">All</button>
           </div>
@@ -295,18 +292,20 @@ production   v2.4.0   live</samp></pre>
         </div>
         <div class="aside">
           <div id="quickRead">
-            <span class="eyebrow">Prose and code</span>
-            <h2>Keep your place.</h2>
-            <p>
-              Move from a sentence to a file name or a version number. Text and Mono share a baseline and lowercase height, so the line keeps its rhythm.
-            </p>
-            <p>
-              Switch from Summary to Evidence. The bold words change, but each letter keeps its width. Try the same passage in your system fonts.
-            </p>
+            <span class="eyebrow">Shearwater Text + Mono</span>
+            <div id="chatClue">
+              <h2>Which version are customers using?</h2>
+              <p>Switch between Summary and Evidence. One puts the success announcement in bold. The other shows where the release landed.</p>
+            </div>
+            <div id="reportClue" hidden>
+              <h2>Did every test pass?</h2>
+              <p>Choose Summary, then Evidence. Read the results again. What happened on the phone?</p>
+            </div>
+            <p>Watch the ends of the lines. In Shearwater, each letter keeps its width when it turns bold. Try the same passage in System.</p>
           </div>
           <div id="longRead" hidden>
             <span class="eyebrow">A field note from Tern</span>
-            <h2>Settle into the page.</h2>
+            <h2>Where did “end” go?</h2>
             <p>Read the opening at your usual size. In “letter” the bar of each e tilts up a little. In the next sentence the g in “again” curls back under the word.</p>
             <p>Try a little more space between lines, then compare the same page in your system font.</p>
           </div>
@@ -318,8 +317,8 @@ production   v2.4.0   live</samp></pre>
             >Line spacing <output id="leadingValue">1.55</output>
             <input type="range" id="leading" aria-label="Line spacing" min="130" max="200" value="155" step="5" />
           </label>
-          <button class="link" id="tryTest">
-            Try the reading test <svg><use href="#ic-arrow" /></svg>
+          <button class="link" id="continueReading">
+            <span>Check the release log</span> <svg><use href="#ic-arrow" /></svg>
           </button>
         </div>
       </section>
@@ -379,12 +378,9 @@ production   v2.4.0   live</samp></pre>
           </div>
         </div>
         <div class="aside">
-          <span class="eyebrow" id="use">Code review</span>
-          <h2 id="aim">Same commit?</h2>
-          <p id="reason">
-            One digit can point to an entirely different build. Compare the IDs in groups of four, then copy
-            either one. The spacing stays intact.
-          </p>
+          <span class="eyebrow">Shearwater Mono</span>
+          <h2 id="aim"></h2>
+          <p id="reason"></p>
           <button id="find" class="link">
             Reveal difference <svg><use href="#ic-arrow" /></svg>
           </button>
@@ -424,15 +420,19 @@ production   v2.4.0   live</samp></pre>
             </button>
           </div>
           <div class="screen"><div id="tty"></div></div>
-          <div class="foot"><span id="engine">Thrush</span><span id="metrics"></span></div>
+          <div class="foot">
+            <button id="swapCut" hidden></button>
+            <div id="widths" class="group" role="group" aria-label="Diff width" hidden>
+              <button data-cols="54" aria-label="54 columns">54 cols</button>
+              <button data-cols="55" aria-label="55 columns">55 cols</button>
+            </div>
+            <output id="metrics" aria-live="polite"></output>
+          </div>
         </div>
         <div class="aside">
-          <span class="eyebrow">Mutation</span>
-          <h2 id="case">Eight points.</h2>
-          <p id="explain">
-            At 13 pt, every character in the Latin alphabet takes exactly 8 pt in all four styles. Switch
-            fonts and watch the column count.
-          </p>
+          <span class="eyebrow" id="engine">Thrush</span>
+          <h2 id="case"></h2>
+          <p id="explain"></p>
           <label id="gapLabel"
             >Row height <output id="ratio">1.29×</output
             ><input
@@ -444,13 +444,7 @@ production   v2.4.0   live</samp></pre>
               step="0.01"
               value="1.29"
           /></label>
-          <div id="widths" class="group" hidden>
-            <button data-cols="54">54 columns</button><button data-cols="55">55 columns</button>
-          </div>
-          <button id="clear" class="link" hidden>Clear text</button
-          ><button class="link" id="gpu">
-            GPU measurements <svg><use href="#ic-arrow" /></svg>
-          </button>
+          <button id="clear" class="link" hidden>Clear text</button>
         </div>
       </section>
       <section id="glyphs" class="page" hidden>
@@ -572,15 +566,6 @@ production   v2.4.0   live</samp></pre>
         <div id="sourcePath"></div>
         <div id="sourceWords"></div>
       </div>
-    </dialog>
-    <dialog id="journal">
-      <div class="dialogbar">
-        <b>Design notes</b
-        ><button class="icon" id="dismiss" aria-label="Close">
-          <svg><use href="#ic-close" /></svg>
-        </button>
-      </div>
-      <article id="notesBody"></article>
     </dialog>
     <div id="notice" role="status"></div>
     <script type="module" src="app.js"></script>

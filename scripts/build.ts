@@ -21,7 +21,6 @@ if (!build.success) throw new AggregateError(build.logs, "Specimen build failed"
 const assets = {
   "index.html": "site/index.html",
   "Shearwater.svg": "dist/Shearwater.svg",
-  "notes.html": "site/notes.html",
   "thrush.js": "node_modules/thrush/index.js",
   "thrush.wasm": "node_modules/thrush/thrush.wasm",
   "thrush-license.txt": "node_modules/thrush/LICENSE",
@@ -50,6 +49,5 @@ async function versionLinks(file: string, paths: string[]) {
 }
 const fonts = entries.map(([path]) => path).filter((path) => path.startsWith("fonts/"))
 await versionLinks("style.css", fonts)
-await versionLinks("app.js", ["notes.html"])
 await versionLinks("index.html", [...fonts, "style.css", "app.js"])
 console.log(`Built ${build.outputs.length + entries.length} files in ${outdir}`)

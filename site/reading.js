@@ -47,6 +47,13 @@ export function reader(buttons, range) {
     for (const doc of passage.children) doc.hidden = v !== doc.id
     $("longRead").hidden = v !== "essay"
     $("quickRead").hidden = v === "essay"
+    $("chatClue").hidden = v !== "chat"
+    $("reportClue").hidden = v !== "report"
+    $("continueReading").querySelector("span").textContent = {
+      chat: "Check the release log",
+      report: "Try the reading test",
+      essay: "Try 54 and 55 columns",
+    }[v]
     // A first read of the essay should have an even texture.
     if (v === "essay") document.querySelector('button[data-mode="plain"]').click()
     measure()
@@ -75,8 +82,17 @@ export function reader(buttons, range) {
   }
   $("leading").oninput()
   $("readPx").oninput()
-  $("tryTest").onclick = () => {
-    document.querySelector("[data-page=test]").click()
+  $("continueReading").onclick = () => {
+    const report = !$("report").hidden
+    const tab = document.querySelector(report ? "[data-page=test]" : "[data-page=terminal]")
+    tab.click()
+    if (report) {
+      document.querySelector("[data-kind=outcome]").click()
+    } else {
+      $("scene").value = $("essay").hidden ? "output" : "tern"
+      $("scene").dispatchEvent(new Event("change"))
+    }
+    tab.focus({ preventScroll: true })
     $("tabs").scrollIntoView({ block: "start" })
   }
   new ResizeObserver(measure).observe(passage)

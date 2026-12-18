@@ -79,6 +79,10 @@ const data = resolveTranscript([
   },
 ])
 const byId = new Map(data.map((t) => [t.id, t]))
+// Set the large sample from the same attributed words as the conversation.
+const excerpts = new Map(
+  data.flatMap((turn) => turn.runs.filter((run) => run.chain.length).map((run) => [run.speaker, run])),
+)
 let focus = "all",
   mode = "distinct",
   display = "thread"
@@ -150,7 +154,36 @@ function openSource(run, turn) {
   renderVoices()
   $("sourceDialog").showModal()
 }
+function showStory() {
+  const compare = display === "sideBySide"
+  $("voiceQuote").hidden = compare
+  $("voiceCompare").hidden = !compare
+  if (compare) {
+    $("voiceStory").textContent =
+      "Give all three speakers the same words. Type a line of your own, then switch the voices off and back on."
+    return
+  }
+  const quote = excerpts.get(focus === "all" ? "owen" : focus)
+  asSpeaker($("voiceQuote"), quote.speaker).textContent = "“" + quote.text + "”"
+  const handoff = display === "handoff"
+  const stories = {
+    mira: handoff
+      ? "Mira wrote the handoff. In her first message she had only checked the database. Whose words made her look again?"
+      : "Mira checked the database. Her words keep their shape inside Lea’s reply. Open the quote to see what Mira hadn’t checked yet.",
+    owen: handoff
+      ? "Mira wrote these notes. Open the first quote to trace Owen’s words through Lea’s reply and into Mira’s handoff."
+      : "Owen wrote it. Lea quoted him. Find the same letters in her reply, then follow them into Handoff.",
+    lea: handoff
+      ? "Look under Next steps. Mira quotes Lea’s decision in Lea’s own lettering. Open the quote to read the whole reply."
+      : "Lea has the last word. Switch to Handoff to see what happens when Mira quotes that decision.",
+  }
+  $("voiceStory").textContent =
+    mode === "off"
+      ? "The names are still here. Turn on Distinct and watch what happens to Owen’s words when someone quotes him."
+      : stories[quote.speaker]
+}
 function renderVoices() {
+  showStory()
   for (const el of document.querySelectorAll("[data-speaker]")) {
     const person = people.get(el.dataset.speaker)
     const audible = focus === "all" || focus === el.dataset.speaker
@@ -227,6 +260,7 @@ export function transcript(buttons) {
   buttons("view", (v) => {
     display = v
     for (const id of ["thread", "handoff", "sideBySide"]) $(id).hidden = id !== display
+    renderVoices()
     $("threadHint").textContent =
       display === "sideBySide"
         ? "Type a sentence to compare the three voices."

@@ -29,29 +29,6 @@ function theme(dark) {
 theme(scheme.matches)
 scheme.onchange = () => theme(scheme.matches)
 $("theme").onclick = () => theme(document.documentElement.dataset.theme !== "dark")
-$("notes").onclick = async () => {
-  $("journal").showModal()
-  $("journal").scrollTop = 0
-  if (!$("notesBody").children.length) {
-    const res = await fetch("notes.html")
-    $("notesBody").innerHTML = await res.text()
-    $("notesBody")
-      .querySelectorAll("a")
-      .forEach((link) => {
-        link.target = "_blank"
-        link.rel = "noopener"
-      })
-  }
-}
-$("gpu").onclick = async () => {
-  await $("notes").onclick()
-  const heading = $("cost")
-  if (heading) $("journal").scrollTop = heading.offsetTop - 78
-}
-$("dismiss").onclick = () => $("journal").close()
-$("journal").onclick = (e) => {
-  if (e.target === $("journal")) $("journal").close()
-}
 const headline = $("headline")
 const slider = $("scale")
 function range(el) {
@@ -177,11 +154,10 @@ function resetSample() {
       "aria-label",
       $(el === before ? "first" : "second").textContent + (hash ? " commit" : " command"),
     )
-  $("use").textContent = hash ? "Code review" : "Command review"
-  $("aim").textContent = hash ? "Same commit?" : "Same command?"
+  $("aim").textContent = hash ? "Did we ship the commit we reviewed?" : "Why did the paste fail?"
   $("reason").textContent = hash
-    ? "One digit can point to an entirely different build. Compare these editable IDs in groups of four. Copy either one and you get the original text."
-    : "A nonbreaking space can change how a shell splits a command. A low cup marks an ordinary space. A stem in the cup marks a nonbreaking one."
+    ? "Turn grouping off, then back on. Compare four digits at a time. Copy either ID and you’ll get one unbroken string."
+    : "Hide the spaces. The commands look identical. Show them again and look for a stem in one of the cups. That space can change how the shell reads the command."
   on = true
   resetAnswer()
 }
@@ -404,7 +380,6 @@ document.addEventListener("keydown", (e) => {
     e.ctrlKey ||
     e.altKey ||
     e.repeat ||
-    $("journal").open ||
     $("sourceDialog").open ||
     e.target.tagName === "INPUT"
   )

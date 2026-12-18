@@ -12,6 +12,21 @@ async (page) => {
   const click = async (selector) => page.locator(selector).first().click()
   await page.evaluate(() => document.fonts.ready)
   await click("[data-page=voices]")
+  for (const [speaker, selector] of [
+    ["mira", "#source-lead .citation"],
+    ["owen", "#handoff .citation"],
+    ["lea", "#handoff .citation"],
+  ]) {
+    await click("[data-person=" + speaker + "]")
+    const sample = await page
+      .locator("#voiceQuote")
+      .evaluate((el) => [el.textContent, getComputedStyle(el).fontFeatureSettings])
+    const source = await page
+      .locator(selector + " [data-speaker=" + speaker + "]")
+      .evaluate((el) => [el.textContent, getComputedStyle(el).fontFeatureSettings])
+    assert(sample[0] === "“" + source[0] + "”" && sample[1] === source[1], "quoted voice " + speaker)
+  }
+  await click("[data-person=all]")
   const count = await page.evaluate(() => {
     let runs = 0
     const $ = (id) => document.getElementById(id)

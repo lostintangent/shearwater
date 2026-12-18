@@ -83,11 +83,18 @@ function tern() {
       " · "
     return prefix + md + (two ? "\r\n" + " ".repeat(11) : "") + "end"
   }
+  const comment = document.querySelector("#essay .excerpt").textContent
+  const last = comment.lastIndexOf(" ")
+  const lineBreak = comment.length > n ? "\r\n" + " ".repeat(cols - n - 1) : " "
   return [
     step(" README.md ", "1;7") + "  " + step("−1", 31) + "  " + step("+1", 32),
     "",
     row(false),
     row(true),
+    (two ? " 100 100   " : " 100   ") +
+      comment.slice(0, last) +
+      lineBreak +
+      step(comment.slice(last + 1), "1;33"),
     "",
     " ".repeat(cols - n - 1) + "─".repeat(n),
     "",
@@ -138,6 +145,11 @@ function palette() {
     .setAttribute("href", light ? "#ic-moon" : "#ic-sun")
   return lib && { ...(light ? lib.TerminalTheme.light : lib.TerminalTheme.dark), background, foreground }
 }
+function showOverflow() {
+  const screen = el.parentElement
+  screen.classList.toggle("moreLeft", screen.scrollLeft > 1)
+  screen.classList.toggle("moreRight", screen.scrollWidth - screen.clientWidth - screen.scrollLeft > 1)
+}
 function resize() {
   const width = scene.value === "tern" ? cols : null
   const m = document.createElement("canvas").getContext("2d")
@@ -146,6 +158,9 @@ function resize() {
   el.style.width = width
     ? Math.ceil(advance * width) + parseFloat(getComputedStyle(el).paddingInlineStart) * 2 + "px"
     : "100%"
+  // Keep the final word in view when a phone cannot fit the full diff.
+  el.parentElement.scrollLeft = width === 54 ? el.scrollWidth : 0
+  showOverflow()
   if (!driver) $("metrics").textContent = advance.toFixed(2) + " px per cell"
 }
 function configure() {
@@ -169,37 +184,50 @@ function configure() {
     free = scene.value === "type"
   $("widths").hidden = !diff
   $("clear").hidden = !free
-  $("gpu").hidden = free || diff
+  $("swapCut").hidden = diff || free || !view
+  $("swapCut").textContent = family.value === "micro" ? "Try Mono at 13 px" : "Try Micro at 12 px"
   $("gapLabel").hidden = diff
   document
     .querySelectorAll("[data-cols]")
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.cols == cols))
-  const micro = family.value === "micro"
-  $("case").textContent = diff
-    ? "Wider, yet shorter."
-    : free
-      ? "Try a line."
-      : micro
-        ? "Seven points."
-        : "Eight points."
-  $("explain").textContent = diff
-    ? "At 55 columns Tern adds a second gutter. The source drops from 46 to 43 cells, so “end” moves down. This sample recreates that layout in Thrush."
-    : free
-      ? "Click in the terminal to type or paste. This local scratchpad echoes text and never executes commands."
-      : micro
-        ? "At 12 pt, Micro fits each Latin letter in 7 pt while keeping the same lowercase height as Mono at 13 pt. Try it beside system mono."
-        : "At 13 pt, each Latin letter in Shearwater Mono takes exactly 8 pt in all four styles. Switch fonts and watch the column count."
-  if (scene.value === "output") {
-    $("case").textContent = "Which build is live?"
-    $("explain").textContent =
-      "Follow the release from the chat reply into a Thrush terminal. Compare build numbers in Mono at 13 px and Micro at 12 px. Both have a 7 px lowercase height."
-  }
+  const [heading, detail] = {
+    output: [
+      "Which build is live?",
+      "Compare the last digit on the two build lines. Now switch between Mono at 13 px and Micro at 12 px. The lowercase letters stay 7 px tall. How many columns fit?",
+    ],
+    editor: [
+      "Is that a zero or an O?",
+      "On line 9, look inside the zero for a feather. The one has a flag and the lowercase l curls at the foot. Try the same line in System mono.",
+    ],
+    tern: [
+      "Watch the last word",
+      "Switch from 54 to 55 columns. Tern adds a second set of line numbers, leaving 43 spaces for 44 characters. The last word drops to the next line.",
+    ],
+    type: [
+      "Try a line of your own.",
+      "Click in the terminal to type or paste. This scratchpad echoes text locally and never executes commands.",
+    ],
+  }[scene.value]
+  $("case").textContent = heading
+  $("explain").textContent = detail
   resize()
   draw()
 }
+// Compare only grids Thrush has actually drawn at this width.
+let lastGrid, previousCut
 function report(t) {
   grid = t.columns
-  $("metrics").textContent = t.columns + " × " + t.rows + " cells"
+  const width = el.getBoundingClientRect().width
+  const standard = (family.value === "custom" && px === 13) || (family.value === "micro" && px === 12)
+  const compare = standard && ["editor", "output"].includes(scene.value)
+  // A single change of cut can resize the grid twice, once for the
+  // family and once for the size. Keep the reading before both changes.
+  if (!compare || lastGrid?.width !== width) previousCut = null
+  else if (lastGrid.family !== family.value) previousCut = lastGrid
+  $("metrics").textContent = previousCut
+    ? previousCut.columns + " → " + grid + " columns"
+    : grid + " × " + t.rows + " cells"
+  lastGrid = compare ? { width, columns: grid, family: family.value } : null
 }
 function echo(bytes) {
   if (scene.value !== "type") return
@@ -224,6 +252,7 @@ export async function mount() {
     return
   }
   started = true
+  el.parentElement.addEventListener("scroll", showOverflow)
   scene.onchange = () => {
     configure()
     if (scene.value === "type") view?.focus()
@@ -231,6 +260,10 @@ export async function mount() {
   family.onchange = () => {
     if (family.value !== "system") px = family.value === "micro" ? 12 : 13
     configure()
+  }
+  $("swapCut").onclick = () => {
+    family.value = family.value === "micro" ? "custom" : "micro"
+    family.onchange()
   }
   $("gap").oninput = configure
   $("minus").onclick = () => {
@@ -296,7 +329,7 @@ export async function mount() {
     el.classList.add("fallback")
     $("engine").textContent = "Text preview · WebGL unavailable"
     scene.querySelector("[value=type]").disabled = true
-    scene.value = "output"
+    if (scene.value === "type") scene.value = "output"
   }
   window.addEventListener("resize", resize)
   configure()
