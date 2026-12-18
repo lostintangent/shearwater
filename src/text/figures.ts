@@ -21,6 +21,8 @@ export function zero(weight: Weight) {
 
 export function figures() {
   return {
+    // A raised ring, small enough to sit beside a measurement.
+    "°": cut(oval(158, 404, 442, 688), oval(215, 460, 385, 632)),
     "1": path(
       "M133 559L327 686L359 679V178Q359 105 367 66L450 44V0H166V44L253 65Q262 125 262 192V565L160 515Z",
     ),
