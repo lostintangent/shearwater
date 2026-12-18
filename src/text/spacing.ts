@@ -93,12 +93,14 @@ export function advance(char: string) {
 }
 
 // Keep narrow joins and overhangs inside the space shared by all styles.
-const margins: Record<string, number> = { jiılťľ: 16, TAVWYkvwxyzKX: 9, oegca: 24 }
+const margins: Record<string, number> = { jiılťľ: 16, TAVWYKX: 14, kvwxyz: 24, oegca: 26 }
 export function marginFor(char: string, italic: boolean) {
   const root = char.normalize("NFD")[0]
   if (char === "f") return italic ? 4 : 25
   if (root === "t" && char !== "ť") return 30
-  if ("mnhr".includes(root)) return 31
+  if ("mnh".includes(root)) return 31
+  if (root === "r") return italic ? 28 : 36
+  if (italic && "aus".includes(root)) return 28
   for (const [group, margin] of Object.entries(margins)) if (group.includes(char)) return margin
   return 14
 }

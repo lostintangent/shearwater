@@ -7,7 +7,8 @@ import { drawMono } from "../terminal/mono"
 import { expand } from "../shared/repertoire"
 import { seed, roman } from "./roman"
 import { advance, marginFor } from "./spacing"
-import { cursive, figures, sentence } from "./details"
+import { figures, sentence } from "./details"
+import { cursive } from "./italic"
 import { weightFor, embolden } from "./weight"
 function baseForms(italic: boolean) {
   const letters: Drawings = {}
@@ -27,7 +28,7 @@ function baseForms(italic: boolean) {
   letters["¿"] = letters["?"].transform(-1, 0, 0, -1, 600, 525)
   letters["‐"] = letters["‑"] = letters["-"]
   if (italic) {
-    Object.assign(letters, cursive())
+    Object.assign(letters, cursive)
     letters["ı"] = clip(letters["i"], box(0, -30, 600, 600))
   }
   return letters
