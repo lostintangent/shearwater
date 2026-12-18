@@ -14,7 +14,14 @@ export async function archive(mark: string) {
   }
   files["Web/Shearwater.css"] = strToU8(rules.join("\n").replaceAll("fonts/", ""))
   files["Web/voices.js"] = await Bun.file("proof/voices.js").bytes()
-  files["Read me.md"] = await Bun.file("TRY-ME.md").bytes()
+  // The same guide works offline with the local mark and both color schemes.
+  const readme = await Bun.file("README.md").text()
+  files["Read me.md"] = strToU8(
+    readme.replace("https://lostintangent.github.io/shearwater/Shearwater.svg", "Shearwater.svg"),
+  )
+  for (const image of ["docs/voices-light.png", "docs/voices-dark.png"]) {
+    files[image] = await Bun.file(image).bytes()
+  }
   files["Shearwater.svg"] = strToU8(mark)
   // ZIP stores calendar time without a zone. Keep builds identical across hosts.
   const entries = Object.entries(files).map(([path, data]) => ["Shearwater/" + path, data])

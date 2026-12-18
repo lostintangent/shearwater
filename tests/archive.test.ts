@@ -5,7 +5,7 @@ import { faces } from "../src/family"
 
 test("the download contains the tested desktop and web fonts", async () => {
   const files = unzipSync(await Bun.file("dist/Shearwater.zip").bytes())
-  assert.equal(Object.keys(files).length, 28)
+  assert.equal(Object.keys(files).length, 30)
   for (const { id } of faces)
     for (const [folder, suffix] of [
       ["Desktop", "ttf"],
@@ -21,4 +21,17 @@ test("the download contains the tested desktop and web fonts", async () => {
   const paths = Array.from(css.matchAll(/url\("([^"]+)"\)/g), (m) => m[1])
   assert.equal(new Set(paths).size, 12)
   for (const path of paths) assert(files["Shearwater/Web/" + path], path)
+})
+
+test("the packaged README uses local artwork in both color schemes", async () => {
+  const files = unzipSync(await Bun.file("dist/Shearwater.zip").bytes())
+  const readme = strFromU8(files["Shearwater/Read me.md"])
+  const source = await Bun.file("README.md").text()
+  assert.equal(
+    readme,
+    source.replace("https://lostintangent.github.io/shearwater/Shearwater.svg", "Shearwater.svg"),
+  )
+  const images = Array.from(readme.matchAll(/\bsrc(?:set)?="([^"]+)"/g), (m) => m[1])
+  assert.equal(images.length, 3)
+  for (const image of images) assert(files["Shearwater/" + image]?.length, image)
 })
