@@ -9,7 +9,7 @@ await rm(outdir, { recursive: true, force: true })
 // Keep entrypoints relative so the site works under /shearwater/ and at /.
 // The terminal loads on demand. Thrush resolves its own WASM next to its JS.
 const build = await Bun.build({
-  entrypoints: ["proof/app.js", "proof/style.css"],
+  entrypoints: ["site/app.js", "site/style.css"],
   outdir,
   target: "browser",
   minify: true,
@@ -19,9 +19,9 @@ const build = await Bun.build({
 if (!build.success) throw new AggregateError(build.logs, "Specimen build failed")
 
 const assets = {
-  "index.html": "proof/index.html",
+  "index.html": "site/index.html",
   "Shearwater.svg": "dist/Shearwater.svg",
-  "notes.html": "proof/notes.html",
+  "notes.html": "site/notes.html",
   "thrush.js": "node_modules/thrush/index.js",
   "thrush.wasm": "node_modules/thrush/thrush.wasm",
   "thrush-license.txt": "node_modules/thrush/LICENSE",

@@ -1,5 +1,7 @@
-// Keep the specimen local. Only public proof assets and built font files are served.
-const root = import.meta.dir
+import { resolve } from "node:path"
+
+// Serve the site, built fonts and browser test fixtures on loopback only.
+const root = resolve(import.meta.dir, "..")
 const files: Record<string, string> = {
   "Shearwater.svg": "dist/Shearwater.svg",
   "dist/codepoints.js": "dist/codepoints.js",
@@ -19,9 +21,9 @@ const server = Bun.serve({
       : /^fonts\/[a-zA-Z0-9-]+\.(ttf|woff2|zip)$/.test(path)
         ? path.replace("fonts/", "dist/")
         : /^[a-zA-Z0-9.-]+\.(html|css|js|svg|png)$/.test(path)
-          ? "proof/" + path
+          ? "site/" + path
           : null
-    const file = src && Bun.file(root + "/" + src)
+    const file = src && Bun.file(resolve(root, src))
     if (!file || !(await file.exists())) return new Response("Missing file", { status: 404 })
     const headers: Record<string, string> = {
       "Cache-Control": "no-store",

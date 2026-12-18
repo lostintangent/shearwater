@@ -10,9 +10,9 @@
     "fonts": "bun scripts/fonts.ts && bun scripts/package.ts",
     "build:site": "bun run fonts && bun scripts/build.ts",
     "build": "bun run build:site",
-    "dev": "bun run fonts && bun server.ts",
+    "dev": "bun run fonts && bun scripts/serve.ts",
     "sheets": "bun scripts/sheets.ts",
-    "verify": "bun check && bun lint src scripts server.ts tests/*.ts && bun fmt --check src scripts server.ts tests/*.ts && bun run build && bun test ./tests"
+    "verify": "bun check && bun lint src scripts tests/*.ts && bun fmt --check src scripts tests/*.ts && bun run build && bun test ./tests"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

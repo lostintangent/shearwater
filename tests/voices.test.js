@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
-import { resolveTranscript, voiceSettings } from "../proof/voices.js"
+import { resolveTranscript, voiceSettings } from "../site/voices.js"
 
-import { rounds } from "../proof/match.js"
+import { rounds } from "../site/match.js"
 
 const quote = (id, part, start, text) => ({ text, quote: { id, part, start } })
 const first = { id: 1, author: "owa", parts: ["I found 36 missing photos.", { text: "gallery/" }] }

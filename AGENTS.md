@@ -4,7 +4,7 @@ Shearwater is a family for reading prose, Markdown, conversations and technical 
 
 ## Repository layout
 
-Keep the font sources in `src/`, build entry points and packaging in `scripts/`, and the GitHub Pages site in `proof/`. Use TypeScript and Bun for the build. Keep generated outputs in the ignored `dist/` and `build/` directories.
+Keep font sources in `src/`, the GitHub Pages source in `site/` and Bun scripts in `scripts/`. [The local server](scripts/serve.ts) serves the site and browser test fixtures for `bun dev`. [The site build](scripts/build.ts) produces the static files for GitHub Pages. Use TypeScript and Bun for the build. Keep generated outputs in the ignored `dist/` and `build/` directories.
 
 [README.md](README.md) is the reader’s guide on GitHub and in the ZIP. Keep it focused on using Shearwater. The conversation images in `docs/` show the Voices tab in light and dark mode. Capture the real thread when those samples change. Keep contributor instructions here.
 
@@ -67,12 +67,12 @@ Run `bash tests/metal.sh` on macOS 27 with a Metal device and the Swift 6.4 comm
 Start the specimen first. Use a headless Chromium browser with WebGL 2 enabled.
 
 ```sh
-playwright-cli -s=proof open http://127.0.0.1:4833/
-playwright-cli -s=proof run-code "$(cat tests/transcript.js)"
-playwright-cli -s=proof run-code "$(cat tests/proof.js)"
-playwright-cli -s=proof run-code "$(cat tests/wrap.js)"
-playwright-cli -s=proof run-code "$(cat tests/glyphs.js)"
-playwright-cli -s=proof run-code "$(cat tests/matrix.js)"
+playwright-cli -s=site open http://127.0.0.1:4833/
+playwright-cli -s=site run-code "$(cat tests/transcript.js)"
+playwright-cli -s=site run-code "$(cat tests/site.js)"
+playwright-cli -s=site run-code "$(cat tests/wrap.js)"
+playwright-cli -s=site run-code "$(cat tests/glyphs.js)"
+playwright-cli -s=site run-code "$(cat tests/matrix.js)"
 playwright-cli -s=retina open --config=tests/retina.json http://127.0.0.1:4833/
 playwright-cli -s=retina run-code "$(cat tests/matrix.js)"
 ```
@@ -141,6 +141,6 @@ span.style.fontFamily = '"Shearwater Text", system-ui'
 span.style.fontFeatureSettings = voiceSettings(voices.get(excerpt.speaker), "distinct")
 ```
 
-Each string is the current author’s prose. A `{ text }` object is an unvoiced literal. References use a zero-based part index and UTF-16 offset within that part. Keep each quotation within one source part. A returned `chain` lists source ranges from the nearest to the earliest. The [specimen](https://github.com/lostintangent/shearwater/blob/main/proof/transcript.js) shows how to display those ranges and the surrounding context. Recompute after updates to the authorized history. Missing sources, mismatches and cuts through a grapheme fall back to unvoiced text. The helper uses `Intl.Segmenter` to check partial ranges.
+Each string is the current author’s prose. A `{ text }` object is an unvoiced literal. References use a zero-based part index and UTF-16 offset within that part. Keep each quotation within one source part. A returned `chain` lists source ranges from the nearest to the earliest. The [specimen](https://github.com/lostintangent/shearwater/blob/main/site/transcript.js) shows how to display those ranges and the surrounding context. Recompute after updates to the authorized history. Missing sources, mismatches and cuts through a grapheme fall back to unvoiced text. The helper uses `Intl.Segmenter` to check partial ranges.
 
 Keep names and accessible attribution visible, even when voices are off. Only accept quote metadata from the host’s selection and citation system. Check access before showing original context. Plain text cannot carry this metadata by itself. Assign the three voices by stable participant ID. Leave additional speakers neutral or let readers choose who to follow.
