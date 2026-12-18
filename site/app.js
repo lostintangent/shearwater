@@ -4,7 +4,7 @@ import { reader, measure } from "./reading.js"
 const $ = (id) => document.getElementById(id)
 const all = (s) => Array.from(document.querySelectorAll(s))
 const buttons = (attr, fn) => {
-  const set = all("[data-" + attr + "]")
+  const set = all("button[data-" + attr + "]")
   set.forEach(
     (button) =>
       (button.onclick = () => {
@@ -53,11 +53,31 @@ function setFamily() {
   for (const el of [$("type"), $("letter"), $("map"), $("inUse"), $("cuts")]) {
     el.style.setProperty("--type", `"${family}", ${reading ? "system-ui" : "monospace"}`)
   }
+  document.querySelector('[data-weight="550"]').hidden = !reading
+  if (!reading && weight === "550") document.querySelector('[data-weight="400"]').click()
+  $("type").style.setProperty("--cap", reading ? "-0.396em" : "-0.355em")
   headline.style.letterSpacing = reading ? "0em" : "-0.032em"
   auto = true
   setSize()
   document.fonts.load('100px "' + family + '"').then(setSize)
   document.querySelector("#map [aria-pressed=true]")?.click()
+}
+let weight = "400"
+let italic = false
+function traits() {
+  $("italic").setAttribute("aria-pressed", italic)
+  for (const el of [$("type"), $("letter"), $("map"), $("inUse")]) {
+    el.style.fontWeight = weight
+    el.style.fontStyle = italic ? "italic" : "normal"
+  }
+}
+buttons("weight", (value) => {
+  weight = value
+  traits()
+})
+$("italic").onclick = () => {
+  italic = !italic
+  traits()
 }
 $("face").onchange = setFamily
 setFamily()
@@ -66,12 +86,6 @@ slider.oninput = () => {
   auto = false
   setSize()
 }
-buttons("cut", (v) => {
-  for (const el of [$("type"), $("letter"), $("map"), $("inUse")]) {
-    el.style.fontStyle = v % 2 ? "italic" : "normal"
-    el.style.fontWeight = v >= 2 ? "700" : "400"
-  }
-})
 $("edit").onclick = () => {
   headline.focus()
   headline.select()
@@ -93,32 +107,33 @@ $("reset").onclick = () => {
   setFamily()
   headline.value = "Shearwater"
   headline.scrollLeft = 0
-  document.querySelector('[data-cut="0"]').click()
+  italic = false
+  document.querySelector('[data-weight="400"]').click()
   if ($("guides").hidden) $("toggle").click()
   setSize()
 }
 transcript(buttons)
-reader(buttons, range)
+const reading = reader(buttons, range)
 buttons("page", async (v) => {
-  if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v)
-  if (v === "read") {
-    if (!$("essay").hidden) history.replaceState(null, "", "#essay")
-    measure()
-  }
+  if (v !== "read") reading.leave()
+  const hash = v === "read" ? reading.current() : v
+  if (location.hash.slice(1) !== hash) history.replaceState(null, "", "#" + hash)
   all(".page").forEach((el) => (el.hidden = el.id !== v))
+  if (v === "read") measure()
   if (v === "terminal") (await import("./terminal.js")).mount()
 })
 
 glyphs(buttons, notify)
 
 function restorePage() {
-  if (location.hash === "#essay") {
+  const sample = all("[data-doc]").find((b) => b.dataset.doc === location.hash.slice(1))
+  if (sample || location.hash === "#read") {
     document.querySelector("[data-page=read]").click()
-    document.querySelector("[data-doc=essay]").click()
-    // WebKit can scroll to the essay itself after the reader opens, hiding
-    // the controls for comparing the same page in the system font.
+    const selected = sample || document.querySelector("[data-doc=story]")
+    selected.click()
+    // Keep the sample switcher visible after the browser follows a fragment.
     const showReader = () => {
-      if (location.hash === "#essay") $("tabs").scrollIntoView()
+      if (location.hash.slice(1) === selected.dataset.doc) $("tabs").scrollIntoView()
     }
     if (document.readyState === "complete") showReader()
     else window.addEventListener("load", () => requestAnimationFrame(showReader), { once: true })

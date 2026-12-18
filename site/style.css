@@ -313,7 +313,7 @@ nav svg {
   right: 0;
 }
 #guides i:first-child {
-  top: -0.355em;
+  top: var(--cap, -0.396em);
 }
 #guides i:nth-child(2) {
   top: -0.202em;
@@ -357,13 +357,14 @@ nav svg {
 #cuts button {
   font: 14px var(--type);
 }
-#cuts [data-cut="1"],
-#cuts [data-cut="3"] {
-  font-style: italic;
+#cuts [data-weight="550"] {
+  font-weight: 550;
 }
-#cuts [data-cut="2"],
-#cuts [data-cut="3"] {
+#cuts [data-weight="700"] {
   font-weight: 700;
+}
+#italic {
+  min-width: 32px;
 }
 .range {
   gap: 17px;
@@ -947,6 +948,8 @@ dialog::backdrop {
   margin-right: -12px;
 }
 #read {
+  /* The reader anchors a word explicitly when its settings change. */
+  overflow-anchor: none;
   align-items: start;
 }
 #read .aside {
@@ -961,13 +964,6 @@ dialog::backdrop {
 #reader .foot {
   height: 67px;
   padding-inline: 22px;
-}
-#reader select {
-  color: var(--ink);
-  height: 40px;
-}
-#reader .select svg {
-  top: 11px;
 }
 #reader .group [aria-pressed="true"] {
   background: var(--white);
@@ -1122,7 +1118,6 @@ dialog::backdrop {
   #reader .group button {
     padding-inline: 9px;
   }
-  #reader select,
   #reader .group button {
     font-size: 12px;
   }
@@ -1172,7 +1167,7 @@ dialog::backdrop {
   #cuts button span {
     display: none;
   }
-  #cuts button::before {
+  #cuts [data-weight]::before {
     content: "Aa";
   }
   #reader .group button {
@@ -1202,7 +1197,6 @@ dialog::backdrop {
   #reader .group button {
     padding-inline: 5px;
   }
-  #reader select,
   #reader .group button {
     font-size: 11px;
   }
@@ -1622,57 +1616,310 @@ dialog::backdrop {
   padding-left: 1em;
   margin-block: 1.4em;
 }
+#story .fleuron,
 #essay .fleuron {
   text-align: center;
   font-size: 2em;
   color: var(--green);
   line-height: 1.2;
 }
+#story p,
 #essay p {
   text-wrap: pretty;
 }
-@media (min-width: 761px) {
-  #read:has(#essay:not([hidden])) .aside {
+
+/* The toolbar stays with the reader through a whole chapter. */
+#reader {
+  width: 100%;
+  overflow: clip;
+  container-type: inline-size;
+}
+#readingTools {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--white);
+}
+.readerActions,
+#replyTools,
+.playback,
+#stackLabel {
+  display: flex;
+  align-items: center;
+}
+.readerActions,
+.playback {
+  gap: 6px;
+}
+#tune {
+  font: 19px var(--text);
+}
+#tune[aria-expanded="true"] {
+  background: var(--faded);
+  color: var(--green);
+}
+#replyTools {
+  padding: 10px 22px;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.playback button {
+  font-size: 13px;
+  color: var(--green);
+  min-height: 34px;
+  padding-inline: 6px;
+}
+#finish {
+  color: var(--soft);
+}
+#play::before {
+  content: "";
+  border: solid transparent;
+  border-width: 5px 0 5px 8px;
+  border-left-color: currentColor;
+}
+#play.playing::before {
+  width: 3px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A browser can restore a fragment after the load event. Leave room
+   for the tabs and sticky controls above the matched heading. */
+#passage > div {
+  scroll-margin-top: 11rem;
+}
+#passage > #reply {
+  scroll-margin-top: 15rem;
+}
+#story,
+#reply {
+  max-width: 32em;
+  margin: auto;
+}
+#story {
+  padding-top: 0.42em;
+}
+.ferry {
+  --sun: #d69a43;
+  display: block;
+  width: 10em;
+  max-width: 64%;
+  margin: 0 auto 0.78em;
+  color: var(--green);
+}
+[data-theme="dark"] .ferry {
+  --sun: #e4ae67;
+}
+#story h3 {
+  font-weight: 400;
+  font-size: 2.25em;
+  line-height: 1.14;
+  text-align: center;
+  text-wrap: balance;
+  margin-bottom: 0.79em;
+}
+#story p {
+  margin: 0;
+}
+#story p + p {
+  text-indent: 1.25em;
+}
+#story hr {
+  width: 3em;
+  margin: 1.8em auto;
+  border: none;
+  border-top: 1px solid var(--green);
+}
+#story .fleuron {
+  margin-top: 0.8em;
+}
+#reply h3 {
+  font-size: 1.68em;
+  line-height: 1.17;
+  text-wrap: balance;
+  margin-block: 0.18em 0.68em;
+}
+/* Keep the toolbar in place as the first words arrive, including on pause. */
+#reader:has(#reply:not([hidden])) {
+  min-height: 100svh;
+}
+#answer h4 {
+  font-size: 1.23em;
+  line-height: 1.22;
+  margin-bottom: 0.42em;
+}
+#answer h4 + p {
+  margin-top: 0;
+}
+#answer strong {
+  font-weight: var(--stress, 550);
+}
+#answer .pending {
+  font: inherit;
+}
+#afterRead {
+  text-align: center;
+  padding: 0 18px 24px;
+}
+#afterRead .link {
+  margin: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+#lineChanges:not([hidden]) + #afterRead {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#storyClue h2 {
+  font: 400 clamp(54px, 5.5vw, 76px)/1.14 var(--text);
+  letter-spacing: normal;
+  margin-bottom: 0.33em;
+}
+#preferences {
+  margin-top: 24px;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+#stackLabel {
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 6px;
+}
+#stackLabel .select {
+  display: flex;
+}
+#stack {
+  color: var(--ink);
+}
+#readingTools #preferences {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 10px 24px;
+  align-items: center;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  padding: 12px 22px;
+}
+#readingTools #preferences label {
+  min-width: 0;
+  margin: 0;
+  font-size: 13px;
+}
+#readingTools #preferences input {
+  margin-top: 2px;
+}
+main.focused {
+  width: min(100% - 32px, 46rem);
+}
+.focused :is(header, #specimen, #tabs, #readingAside) {
+  display: none;
+}
+.focused #read {
+  display: block;
+  padding-top: 0;
+}
+.focused #reader {
+  border: 0;
+  border-radius: 0;
+}
+.focused #reader,
+.focused #readingTools {
+  background: var(--paper);
+}
+.focused #passage {
+  padding-block: clamp(24px, 6vh, 70px);
+}
+@media (min-width: 781px) and (min-height: 630px) {
+  #readingAside {
     position: sticky;
-    align-self: start;
-    top: 20px;
+    top: 12px;
   }
 }
-@media (max-width: 760px) {
-  #read:has(#essay:not([hidden])) .aside {
-    order: -1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  #read:has(#essay:not([hidden])) #longRead {
+@media (max-width: 780px) {
+  #readingAside {
     display: none;
   }
-  #read:has(#essay:not([hidden])) #continueReading {
-    margin: 0;
-    font-size: 14px;
+}
+@container (max-width: 560px) {
+  #reader .bar,
+  #replyTools {
+    padding-inline: 12px;
+    gap: 4px;
   }
-  #read:has(#essay:not([hidden])) :is(#readScale, #leadingLabel) {
-    width: calc(50% - 8px);
-    margin-top: 0;
-    font-size: 13px;
+  #reader .group button {
+    padding-inline: 8px;
+  }
+  #readingTools #preferences {
+    padding-inline: 15px;
+    grid-template-columns: 1fr 1fr;
+  }
+  #stackLabel {
+    grid-column: span 2;
+  }
+  #reply h3 {
+    font-size: 1.47em;
+  }
+  #story h3 {
+    font-size: clamp(1.22em, 10.4cqw, 2.2em);
   }
 }
-@media (max-width: 365px) {
-  #reader .bar {
-    flex-wrap: wrap;
-    height: auto;
-    justify-content: space-between;
-    padding: 10px;
+@container (max-width: 450px) {
+  #reader .bar,
+  #replyTools {
+    padding-inline: 8px;
+  }
+  #readingTools .group {
+    gap: 1px;
+    padding: 3px;
+  }
+  #readingTools .group button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  #samples span {
+    display: none;
+  }
+  #samples [data-doc="report"]::before {
+    content: "MD";
+  }
+  .readerActions,
+  .playback {
+    gap: 0;
+  }
+  .readerActions button {
+    width: 32px;
+  }
+  .playback button {
     gap: 6px;
+    padding-inline: 4px;
+    font-size: 12px;
   }
-  #reader .bar .group,
-  #reader .bar label,
-  #stack {
-    width: 100%;
+}
+@container (max-width: 330px) {
+  #readingTools .group button {
+    padding-inline: 4px;
+    font-size: 11px;
   }
-  #reader .bar .group button {
-    flex: 1;
+  #reader .bar,
+  #replyTools {
+    padding-inline: 5px;
+  }
+  #readingTools #preferences {
+    gap: 8px 14px;
+    padding-inline: 12px;
+  }
+  #readingTools #preferences label,
+  #readingTools #preferences output {
+    font-size: 12px;
   }
 }

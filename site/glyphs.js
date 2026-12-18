@@ -80,7 +80,7 @@ Keep / The diagonals spring from a straight back. A small join keeps the letter 
 Log / The short foot draws a clear corner. The empty space above it can take part of a neighboring T.
 Merge / Two long uprights frame a pair of diagonals. In Shearwater they spread wider to keep the middle open.
 Notes / A single diagonal crosses the entire height. Two long white triangles keep it distinct from H.
-O0 / The O stays empty. A small feather sits inside zero, even where both characters occupy exactly one cell.
+O0 / Compare the broad capital O with the narrower oval of zero. Both keep an open centre in prose.
 Pull / The empty space beneath the bowl is where the leg of R would go.
 Queue / The stroke slips out below the round body and points toward u. This is one place to let the hand linger.
 Review / The leg kicks out from the bowl. Its angle should show up even beside a wide neighbor.
@@ -97,7 +97,7 @@ Zoom / The diagonal spans the whole height between two ledges. The base has enou
 alphabet(
   "0",
   `
-0O 100 / A small feather inside zero echoes the bird on the cover. The capital O beside it stays empty.
+0O 100 / In prose the oval is narrow beside O. Switch to Shearwater Mono to see the feather that marks a zero in code.
 1Il 101 / A sloping flag and a wide foot give the thinnest digit a full place in a column of figures.
 2026 / A curve turns into a long slope and a flat foot. Compare it with Z at the end of a line.
 3 of 38 / The short horizontal at the waist separates the two curves. The lower curve reaches a little farther out.
@@ -690,7 +690,10 @@ export function glyphs(buttons, notify) {
     $("letter").classList.toggle("blank", !!label(selected))
     $("code").textContent = "U+" + row.hex
     $("uname").textContent = row.name
-    $("why").textContent = row.why
+    $("why").textContent =
+      $("face").value === "Shearwater Mono" && "O0".includes(selected)
+        ? "A small feather marks zero. The capital O stays empty, even at the same width."
+        : row.why
     $("inUse").textContent = row.sample
   }
   function render() {

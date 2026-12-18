@@ -2,9 +2,21 @@
 
 # Shearwater
 
-Shearwater is a typeface for long reads, from the essay you saved for Sunday to the answer that turned into a small book. Its companion, Shearwater Mono, takes over when the prose gives way to code.
+Shearwater is a typeface for the answer that turns into a chapter. It comes with Shearwater Mono for the lines of code along the way.
 
-Tucked inside Shearwater is a little experiment. When someone quotes you, what if your words still looked like yours?
+> The best seat on the six o’clock ferry is the one facing the wrong way.
+
+[Take the ferry](https://lostintangent.github.io/shearwater/#story) or [download the fonts](https://github.com/lostintangent/shearwater/releases/latest/download/Shearwater.zip).
+
+## A question on the way home
+
+[Why does the moon follow the ferry?](https://lostintangent.github.io/shearwater/#reply) Try **Replay reply** and watch the third paragraph. First the words *switch eyes* appear. A moment later they pick up a little weight. The rest of the sentence stays put.
+
+That middle weight is **Emphasis**. Try the same sentence in **Plain** and **Bold**. I like Emphasis where I’d stress a word out loud, italic for a change of voice and Bold for a heading I’ll want to find again.
+
+## When someone quotes you
+
+What if your words still looked like yours?
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/voices-phone-dark.png">
@@ -15,24 +27,24 @@ Tucked inside Shearwater is a little experiment. When someone quotes you, what i
 
 Read Lea’s reply. Mira’s letters lean forward. Owen’s have square corners. Now [open the conversation](https://lostintangent.github.io/shearwater/#voices) and choose **Handoff**. Even in Mira’s notes, “The gallery is still empty” looks like Owen. Click the quote to see his original message and how it got there.
 
-> 🐦 **Want to try it?** [Read a page in your browser](https://lostintangent.github.io/shearwater/#essay) or [download the fonts](https://github.com/lostintangent/shearwater/releases/latest/download/Shearwater.zip).
+## A closer look
 
-## Three places to try it
+In the story, look at *evenings*. The bar of the first *e* rises a little and the *g* curls back under the line. The numbers take the space they need, with an open, narrow oval for zero.
 
-- **In an essay.** Start with [The last word](https://lostintangent.github.io/shearwater/#essay). In the opening sentence, the bar of each *e* rises a little toward the end of the line. In the next, the *g* in “again” curls back under the word.
-- **In a long reply.** [Did the fix go live?](https://lostintangent.github.io/shearwater/#read) Switch from **Summary** to **Evidence**. Suddenly the word *staging* matters quite a bit. In Shearwater, each letter takes up the same space in regular, bold and italic, so the emphasis can change without the next word jumping to another line.
-- **In a code review.** Open the [terminal](https://lostintangent.github.io/shearwater/#terminal), choose **Editor** and look at line 9. Can you tell `O1l` from `01I`? In Shearwater Mono, zero has a little feather inside it, one has a flag and lowercase L curls at the foot.
+In the [terminal](https://lostintangent.github.io/shearwater/#terminal), choose **Editor** and look at line 9. Can you tell `O1l` from `01I`? Every character gets one column. Shearwater Mono gives zero a little feather, one a flag and lowercase L a curl at the foot.
 
 ## Make it yours
 
-Unzip `Shearwater.zip` and open `Desktop/`. On a Mac, select the four TTF files for the family you want and open them in Font Book. Install them, then pick Shearwater in your app’s font settings. If the app was already open, you may need to reopen it.
+Unzip `Shearwater.zip` and open `Desktop/`. On a Mac, open the TTF files for your family in Font Book. Install them, then pick the family in your app’s font settings. You may need to reopen the app first.
 
-| Choose | For | Start at |
+| Family | Styles | Where to start |
 | --- | --- | --- |
-| Shearwater | Books, conversations and Markdown | 16 or 17 pt |
-| Shearwater Mono | Code, commands and an everyday terminal | 13 pt, or the same size as the surrounding prose for inline code |
+| Shearwater | Regular, Emphasis and Bold, each with an italic | 16 or 17 pt for conversations, 19 pt for a story |
+| Shearwater Mono | Regular and Bold, each with an italic | 13 pt in a terminal, the same size as the surrounding prose for inline code |
 
-For a website, `Web/` includes the WOFF2 files and `Shearwater.css`. The three voices above are optional styles of Shearwater. An app can assign them to speakers and link quotes to their sources using the included `voices.js`. In [Voices](https://lostintangent.github.io/shearwater/#voices), choose **Same words** and type a sentence to see it in all three voices.
+For a website, `Web/` includes the WOFF2 files and `Shearwater.css`. In apps with OpenType controls you can choose **Tabular figures** for columns of numbers and **Slashed zero** for a feather inside the prose zero. Use either or both.
+
+The three speaker voices are optional. An app can assign them to speakers and link quotes to their sources using the included `voices.js`. In [Voices](https://lostintangent.github.io/shearwater/#voices), choose **Same words** and type a sentence to see it in all three voices.
 
 Each style covers [713 characters](https://lostintangent.github.io/shearwater/#glyphs), including extended Latin letters, keyboard symbols and all 256 Braille patterns. Your app supplies fallback fonts for other scripts and emoji. No redistribution license has been selected for the fonts or artwork.
 

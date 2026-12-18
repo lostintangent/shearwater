@@ -7,7 +7,7 @@
     <title>Shearwater</title>
     <meta
       name="description"
-      content="Read an essay, follow a quote back to its author and try Shearwater and Shearwater Mono in your browser."
+      content="Read a short story, watch an answer arrive and try Shearwater and Shearwater Mono in your browser."
     />
     <link rel="preload" href="fonts/Shearwater-Regular.woff2" as="font" crossorigin />
     <link rel="icon" href="Shearwater.svg" type="image/svg+xml" />
@@ -62,6 +62,8 @@
       </symbol>
       <symbol id="ic-edit" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4" /></symbol>
       <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></symbol>
+      <symbol id="ic-wide" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+      <symbol id="ic-back" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
       <symbol id="ic-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></symbol>
     </svg>
     <main>
@@ -121,10 +123,12 @@
             ><svg><use href="#ic-chev" /></svg
           ></label>
           <div id="cuts" class="group" role="group" aria-label="Style">
-            <button data-cut="0" aria-label="Regular" aria-pressed="true"><span>Regular</span></button>
-            <button data-cut="1" aria-label="Italic" aria-pressed="false"><span>Italic</span></button>
-            <button data-cut="2" aria-label="Bold" aria-pressed="false"><span>Bold</span></button>
-            <button data-cut="3" aria-label="Bold Italic" aria-pressed="false"><span>Bold Italic</span></button>
+            <button data-weight="400" aria-label="Regular" aria-pressed="true"><span>Regular</span></button>
+            <button data-weight="550" aria-label="Emphasis" aria-pressed="false"><span>Emphasis</span></button>
+            <button data-weight="700" aria-label="Bold" aria-pressed="false"><span>Bold</span></button>
+            <button id="italic" aria-label="Italic" aria-pressed="false" title="Italic">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M9 3.5h6.5M4.5 16.5H11M12.3 3.5 7.7 16.5"/></svg>
+            </button>
           </div>
           <label class="range"
             ><input type="range" min="12" max="180" id="scale" aria-label="Specimen size" /><output
@@ -164,21 +168,88 @@
       </div>
       <section id="read" class="page">
         <div class="panel" id="reader">
-          <div class="bar">
-            <div class="group" aria-label="Reading sample">
-              <button data-doc="chat" aria-pressed="true">Chat</button
-              ><button data-doc="report">Markdown</button
-              ><button data-doc="essay">Essay</button>
+          <div id="readingTools">
+            <div class="bar">
+              <div id="samples" class="group" role="group" aria-label="Reading sample">
+                <button data-doc="story" aria-pressed="true">Story</button>
+                <button data-doc="reply" aria-pressed="false">Reply</button>
+                <button data-doc="chat" aria-pressed="false">Chat</button>
+                <button data-doc="report" aria-pressed="false" aria-label="Markdown" title="Markdown"><span>Markdown</span></button>
+                <button data-doc="essay" aria-pressed="false">Essay</button>
+              </div>
+              <div class="readerActions">
+                <button id="tune" class="icon" aria-expanded="false" aria-controls="preferences" aria-label="Reading settings" title="Reading settings" hidden>Aa</button>
+                <button id="wide" class="icon" aria-pressed="false" aria-label="Reading view" title="Reading view">
+                  <svg aria-hidden="true"><use href="#ic-wide" /></svg>
+                </button>
+              </div>
             </div>
-            <label class="select"
-              ><select id="stack" aria-label="Reading fonts">
-                <option value="sw">Shearwater</option>
-                <option value="native">System</option></select
-              ><svg><use href="#ic-chev" /></svg
-            ></label>
+            <div id="replyTools" hidden>
+              <div class="group" role="group" aria-label="Phrase weight">
+                <button data-stress="400" aria-pressed="false">Plain</button>
+                <button data-stress="550" aria-pressed="true">Emphasis</button>
+                <button data-stress="700" aria-pressed="false">Bold</button>
+              </div>
+              <div class="playback">
+                <button id="play" aria-controls="answer">Replay reply</button>
+                <button id="finish" aria-controls="answer" hidden>Finish</button>
+                <span class="visuallyHidden" id="status" role="status"></span>
+              </div>
+            </div>
           </div>
-          <div id="passage" class="reading" data-font="sw" data-mode="facts">
-            <div id="chat">
+          <div id="passage" class="reading" role="region" aria-label="Reading sample" tabindex="-1" data-font="sw" data-mode="facts">
+            <div id="story">
+              <svg class="ferry" aria-hidden="true" viewBox="0 0 260 82" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="173" cy="32" r="19.5" fill="var(--sun)"/>
+                <g fill="currentColor">
+                <path opacity=".45" d="M2 55Q12 54 20 53L34 49 43 48 54 49 62 46 70 44 83 47 92 46 107 49 119 55ZM169 56L191 50 203 44 213 43 222 39 232 38 238 40 246 42 249 44 257 46 260 46 260 48 251 47 244 44 236 42 228 42 221 45 215 46 211 46 206 49 198 51 192 54Z"/>
+                <path d="M22 35q6 -2 11 1 3 -5 10 -6 -6 2 -9 8 -4 -2 -12 -3ZM52 23q5 -1 8 0 4 -4 9 -4 -5 1 -8 6 -5 -2 -9 -2Z"/>
+                <path d="M73 49Q119 51 166 49L181 47 170 59H82L73 55Z"/>
+                <path d="M88 50V39H160V50H88ZM96 39V32H151V39ZM106 32V25H119V32ZM127 32V26H146V32Z"/>
+                <path d="M85 39L92 37H164V39ZM93 31H154L151 33H93ZM122 26L128 24H148V26Z"/>
+                <path fill="var(--paper)" d="M92 41h5v6h-5zM100 41h5v6h-5zM108 41h5v6h-5zM116 41h5v6h-5zM124 41h5v6h-5zM132 41h5v6h-5zM140 41h5v6h-5zM148 41h8v6h-8zM99 33h48v4H99zM130 26h5v4h-5zM137 26h6v4h-6zM80 52H170L167 53H82Z"/>
+                <path fill="var(--sun)" d="M106 21L119 20V26H106Z"/>
+                <path d="M104 20L120 19V21L105 22ZM137 24V8H138L139 24ZM134 16H144L143 17H134ZM137 9Q128 11 124 8Q127 7 128 5L137 7Z"/>
+                <path d="M56 58H82V59L10 60ZM169 58L251 59L183 60H166ZM67 62H182L139 64H85ZM34 66H55L81 67H42ZM103 67L164 66L198 67L136 68ZM70 71L127 70L146 71L95 72ZM144 74H176L133 75ZM106 77H133L122 78Z"/>
+                <path opacity=".54" d="M52 54H72L73 55H47ZM184 56L211 53V54L189 57ZM36 62H59L70 63L29 64ZM192 62L226 63L190 64ZM86 65L116 66L80 66ZM111 73L129 74L107 74ZM151 70L183 70L162 71Z"/>
+                </g>
+                <path fill="none" stroke="currentColor" stroke-width=".9" d="M117 30L137 12 163 39M97 38L86 28V48M79 47L88 42M162 48V42H174V47M101 33V38M111 33V38M120 33V38M130 33V38M139 33V38"/>
+              </svg>
+              <h3>The ferry at six</h3>
+              <p>The best seat on the six o’clock ferry is the one facing the wrong way. It is a wooden bench on the open deck, exactly wide enough for four people who know one another or three who don’t.</p>
+              <p>From there you can watch a town become an island.</p>
+              <p>It takes a little while. First the man who let go of the rope stays the same size and the strip of water between his boots and yours grows wider. Then you can see the roof of the ticket office. A flight of white steps comes into view on the left, climbing the hill behind the café. You’ve been walking past the foot of those steps all week without once wondering where they went.</p>
+              <p>There is a point in the crossing when you can see straight up the high street. A bus is waiting at the light. Somebody in a blue coat is hurrying along the pavement, still half a block from the stop. You have just enough time to hope the driver has seen them. Then the ferry turns.</p>
+              <p>For years I took this boat on Friday evenings with my older sister. We had a little game. Each of us would pick a thing on shore and try to keep it in sight longer than the other. The church tower was out of bounds. So was the red and white tank on the hill. Anything you could find again after looking away was considered too easy.</p>
+              <p>“There,” she would say, pointing with her chin. “The yellow towel.”</p>
+              <p>In those days the houses at the end of the quay had washing lines that reached from the upstairs windows to a pole on the sea wall. On a good evening a sheet would fill with wind and stand out over the water like the sail of a very small boat. A towel was a bold choice. I generally went for the green door of the lifeboat shed.</p>
+              <hr />
+              <p>What I remember most clearly is how hard it was to give up. You could still see the house, after all. You could see the dark square of the window and the white stripe of the wall. Surely, if you knew <em>exactly where to look</em>, that bright fleck would come back.</p>
+              <p>Sometimes it did. The towel would turn in the wind, catch the low sun and flash yellow again, much farther out than either of us thought possible. Once, just as I was about to concede, a woman leaned out of the window and pulled the whole line in.</p>
+              <p>We argued about that one for years.</p>
+              <p>I took the ferry again last September. There is a little shelter over the bench now, which must be a relief in February. The steps behind the café have a new iron railing. The lifeboat shed is painted green all over, door and walls alike.</p>
+              <p>Across from me a girl of about eight was kneeling on her seat, looking back through the gap between two adults. Every few seconds she lifted a hand and waved. I followed the direction of her gaze. There was a small crowd by the ticket office, and at the far end of it I could just make out a pale sleeve moving from side to side.</p>
+              <p>I kept an eye on that sleeve. It lasted past the turn, past the bell buoy, almost to the place where the two arms of the harbour draw together. Eventually I lost it in the white of the buildings behind it.</p>
+              <p>The girl went on waving. I found myself sitting very still, careful to keep my shoulder out of her way.</p>
+              <div class="fleuron" aria-hidden="true">❦</div>
+            </div>
+            <div id="reply" hidden>
+              <h3>Why does the moon follow the ferry?</h3>
+              <div id="answer" aria-busy="false">
+                <p>Look at the water through the rail. The posts on the pier fly past. The houses across the bay hardly move. And the moon <strong>stays beside you</strong> all the way home.</p>
+                <p>The ferry carries you exactly the same distance past all three. What changes is <strong>the angle you turn your head</strong> to keep looking at each one.</p>
+                <p>Try it on shore. Hold up a thumb at arm’s length and close one eye. Line your thumb up with the moon. Now <strong>switch eyes.</strong> Which one moved?</p>
+                <p><em>My thumb, of course.</em> Yet you held it still. By switching eyes, you changed where you were looking from. The two views disagree about where your thumb belongs against the sky. Astronomers call that shift <strong>parallax</strong>.</p>
+                <h4>Ten metres on the water</h4>
+                <p>Suppose you’re at the rail looking straight out to the side. A post is ten metres away. The ferry moves forward ten metres. To keep watching the post you have to turn halfway toward the back of the boat, a full <strong>45°</strong>.</p>
+                <p>Now put the post a hundred metres away and make the same short trip. Your head turns just <strong>5.7°</strong>. At a kilometre you need barely half a degree. You could follow that post with the smallest flick of your eyes.</p>
+                <p>The moon is so far away that even a trip across the whole bay hardly changes the direction you have to look. Every few seconds a new piece of shoreline slides underneath it.</p>
+                <h4>Try the return trip</h4>
+                <p>On the way home, watch for the moment when the moon passes the tip of a roof. For a second, with the roof there to measure against, you can almost feel the moon move.</p>
+                <p>Then the roof slips away. There’s the moon again, keeping pace with you.</p>
+              </div>
+            </div>
+            <div id="chat" hidden>
               <h3>Did the fix go live?</h3>
               <p>
                 <span class="claim">The deployment succeeded.</span> I published <code>v2.4.1</code> to
@@ -240,16 +311,35 @@ production   v2.4.0   live</samp></pre>
               <p class="fleuron" aria-hidden="true">❦</p>
             </div>
           </div>
-          <div class="foot">
-            <div class="group" aria-label="Emphasis">
+          <div id="lineChanges" class="foot" hidden>
+            <div class="group" role="group" aria-label="Emphasis">
               <button data-mode="plain">Plain</button><button data-mode="claim">Summary</button
               ><button data-mode="facts" aria-pressed="true">Evidence</button>
             </div>
             <output id="movement" aria-live="polite"></output>
           </div>
+          <div id="afterRead">
+            <button class="link" id="nextPage">
+              <span>Why does the moon follow the ferry?</span> <svg><use href="#ic-arrow" /></svg>
+            </button>
+            <button class="link" id="continueReading" hidden>
+              <span>Check the release log</span> <svg><use href="#ic-arrow" /></svg>
+            </button>
+          </div>
         </div>
-        <div class="aside">
-          <div id="quickRead">
+        <div class="aside" id="readingAside">
+          <div id="storyClue">
+            <span class="eyebrow">Shearwater</span>
+            <h2>evening</h2>
+            <p>Follow the rising stroke of the first e. The g turns once more below the line.</p>
+            <p>Switch to System and see how the same story reads in your usual type.</p>
+          </div>
+          <div id="replyClue" hidden>
+            <span class="eyebrow">Shearwater</span>
+            <h2>The weight of a word</h2>
+            <p>Replay the answer. A phrase gathers weight just after it appears. Try “switch eyes” in Emphasis, then in Bold.</p>
+          </div>
+          <div id="quickRead" hidden>
             <span class="eyebrow">Shearwater + Mono</span>
             <div id="chatClue">
               <h2>Which version are customers using?</h2>
@@ -267,17 +357,25 @@ production   v2.4.0   live</samp></pre>
             <p>Read the opening at your usual size. In “letter” the bar of each e tilts up a little. In the next sentence the g in “again” curls back under the word.</p>
             <p>Try a little more space between lines, then compare the same page in your system font.</p>
           </div>
-          <label id="readScale"
-            >Text size <output id="readSize">17 px</output
-            ><input type="range" id="readPx" min="14" max="24" value="17" aria-label="Reading size"
-          /></label>
-          <label id="leadingLabel"
-            >Line spacing <output id="leadingValue">1.55</output>
-            <input type="range" id="leading" aria-label="Line spacing" min="130" max="200" value="155" step="5" />
-          </label>
-          <button class="link" id="continueReading">
-            <span>Check the release log</span> <svg><use href="#ic-arrow" /></svg>
-          </button>
+          <div id="preferences">
+            <label id="stackLabel">Typeface
+              <span class="select">
+                <select id="stack" aria-label="Reading fonts">
+                  <option value="sw">Shearwater</option>
+                  <option value="native">System</option>
+                </select>
+                <svg aria-hidden="true"><use href="#ic-chev" /></svg>
+              </span>
+            </label>
+            <label id="readScale"
+              >Text size <output id="readSize">19 px</output
+              ><input type="range" id="readPx" min="14" max="32" value="19" aria-label="Reading size"
+            /></label>
+            <label id="leadingLabel"
+              >Line spacing <output id="leadingValue">1.55</output>
+              <input type="range" id="leading" aria-label="Line spacing" min="130" max="200" value="155" step="5" />
+            </label>
+          </div>
         </div>
       </section>
       <section id="terminal" class="page" hidden>

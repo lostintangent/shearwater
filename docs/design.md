@@ -6,7 +6,7 @@ An AI can write another thousand words while you’re reading these. You still g
 
 ## Start with an ordinary word
 
-Read the word “evening” slowly. The first e lifts a little, the second repeats it, and the g takes its time turning back under the word. In Shearwater 0.6 we wanted a trace of the writer’s hand to carry through the whole paragraph.
+Read the word “evening” slowly. The first e lifts a little, the second repeats it, and the g takes its time turning back under the word. We want a trace of the writer’s hand to carry through the whole paragraph.
 
 The e has an eight-degree rise in its bar. The arch of n starts fine where it meets the upright and gathers weight as it comes down. The lower loop of g stays open on the left. Close that loop and “beginning” gets two little pools of ink below the line.
 
@@ -18,13 +18,23 @@ A letter can be easy to recognize on its own and hard to pick out among neighbor
 
 The white space above and below a line matters too. In [a study of printed pages](https://journals.uc.edu/index.php/vl/article/view/5062), the amount of space between lines that people liked depended on the typeface. The Reading tab starts at 1.55 times the type size and lets you adjust it. Try the Essay at the size you normally read. Come back after an interruption and find the sentence you were on.
 
+## What changes when an answer arrives
+
+A story can be set once. An answer can take shape while you read it. Try [the reply about the moon](https://lostintangent.github.io/shearwater/#reply). In the third paragraph, “switch eyes” picks up a little weight after the reader has already seen it. The aside that follows sounds like a different person. The next heading should be easy to find when you come back looking for a number.
+
+**Emphasis** sits between Regular and Bold. The quiet weight has to be noticeable within a sentence and still give the heading room to speak. The [letter drawings](../src/text/roman.ts) have separate Regular and Bold shapes. Emphasis comes from interpolating their control points before joining strokes. The three weights have matching italics. A cursive entry on *i*, the single-storey *a* and a longer exit from *r* change the way a phrase sounds to us.
+
+**The paragraph gets the last word.** We set the same answer and story beside Charter at matched lowercase heights, then looked again at the letters. The capital I in “I found” and J in “JSON” had heavier stems than H. The original narrow capitals and equally spaced figures made the prose feel like a report from a terminal. The new capitals stand 715 units high on a 525-unit lowercase body in a 975-unit em. Ascenders still rise above them. The plain zero in “10,000” stays open. The narrow one takes 402 units, the zero 580. Select tabular figures for a column of totals.
+
+**Check after fitting.** A stroke changes with the width of its final drawing. [The outline checks](../tests/texture.test.ts) cut across the built letters to measure stems, white spaces and the spine of *s*. On the upright *n*, the three targets are 92, 111 and 134 units. On *H*, *I* and *J* they are 101, 122 and 146. [The word checks](../tests/reading.test.ts) compare the ink across weights in *minimum, interesting, everything, remember, understanding* and *implementation*. Neither measurement can tell us whether we would like to read another page.
+
 ## Give the eye a second pleasure
 
 You recognize a friend’s handwriting before you’ve finished a word. We’d like a page of Shearwater to feel that familiar, with a few details worth discovering up close.
 
 [Reber, Schwarz and Winkielman](https://pubmed.ncbi.nlm.nih.gov/15582859/) proposed that ease of perception contributes to aesthetic pleasure. [Graf and Landwehr](https://pubmed.ncbi.nlm.nih.gov/28194119/) distinguish that immediate pleasure from the interest of discovering something unfamiliar. Their experiments included abstract art. Applying that distinction to a developer’s day is our bet.
 
-Look inside `0`. A small feather separates it from `O`, even when the two take up exactly the same space. The feather appears again beside Shearwater’s name. At the end of the essay a pair of leaves turns inward to form `❦`. Printers have long used [little ornaments](https://manuscriptsandmore.liverpool.ac.uk/o-is-for-ornament/) to give a chapter a quiet ending. This one has nothing to announce. You’re done.
+Look inside Mono’s `0`. A small feather separates it from `O` when both take up exactly one column. In prose, the feather can fill the middle of a small zero until it looks much like an 8. We left it out of the default drawing and kept it available through the OpenType `zero` feature. The feather appears again beside Shearwater’s name. At the end of the essay a pair of leaves turns inward to form `❦`. Printers have long used [little ornaments](https://manuscriptsandmore.liverpool.ac.uk/o-is-for-ornament/) to give a chapter a quiet ending. This one has nothing to announce. You’re done.
 
 ## Let the shape explain the action
 
@@ -58,19 +68,21 @@ Use **Same words** to compare a line of your own at the size you read. **Initial
 
 [Novels have long used type to distinguish narrators](https://zoesadokierski.com/disturbing-the-text-typographic-devices-in-literary-fiction). Shearwater’s contribution is letting a reader trace a single speaker across a conversation and a document, with control over how much of each word carries that voice.
 
-**How we checked it.** The [browser test](../tests/transcript.js) compares word positions with voices off and on. It covers two views, seven widths, three sizes, four speaker selections and three voice settings. In Chromium and WebKit, all 504 comparisons per browser kept the same word positions to the nearest CSS pixel. The [Core Text check](../tests/native.swift) verifies glyph substitutions and line widths in all four styles. These are layout checks. To measure recognition, give readers a handoff and ask who observed the failure and who stopped the release. Repeat with names and links alone, and compare wrong attributions first.
+**How we checked it.** The [browser test](../tests/transcript.js) compares word positions with voices off and on. It covers two views, seven widths, three sizes, four speaker selections and three voice settings. In Chromium and WebKit, all 504 comparisons per browser kept the same word positions to the nearest CSS pixel. The [Core Text check](../tests/native.swift) verifies glyph substitutions and line widths in all six reading styles. These are layout checks. To measure recognition, give readers a handoff and ask who observed the failure and who stopped the release. Repeat with names and links alone, and compare wrong attributions first.
 
 ## Reading a single reply
 
 “The deployment succeeded.” A few words later, you learn that it landed on staging. Customers are still on the old build. How quickly can you tell which part of the answer matters?
 
-**Keep the same reading size.** Shearwater shares its baseline, lowercase height and figure widths with Mono. In a report you can read a sentence, glance at an inline version number and follow it into a log.
+**Keep the same reading size.** Shearwater shares its baseline, lowercase height and optional tabular figure widths with Mono. In a report you can read a sentence, glance at an inline version number and follow it into a log.
 
-**Change what stands out without losing your place.** On the Reading tab, switch from Summary to Evidence. The same words stay in the document. Only their weight changes. The chat and release notes are fictional. The essay takes its line numbers from [Tern’s review pane](https://github.com/lostintangent/tern/blob/c98da25/Sources/Tern/Review/ReviewPane.swift#L87) and uses a sample sentence. The emphasized phrases are hand-picked. A real client would need to know which evidence supports the claim and keep the facts accessible in plain text.
+**Change what stands out without losing your place.** In Chat or Markdown on the Reading tab, switch from Summary to Evidence. The same words stay in the document. Only their weight changes. The chat and release notes are fictional. The essay takes its line numbers from [Tern’s review pane](https://github.com/lostintangent/tern/blob/c98da25/Sources/Tern/Review/ReviewPane.swift#L87) and uses a sample sentence. The emphasized phrases are hand-picked. A real client would need to know which evidence supports the claim and keep the facts accessible in plain text.
 
 ## What stays put
 
-Each character in Shearwater has the same advance in Regular, Italic, Bold and Bold Italic. A bold word can keep its place when a chat client finishes formatting a reply. Replacing text, removing Markdown delimiters, changing size or switching to a fallback font can still move lines.
+Each character in Shearwater has the same advance in all six styles. The styles share a small set of kerning pairs inside words. A whole word can change weight without moving its neighbors. Splitting a word at a pair such as the T and o in “Today” can drop that adjustment. Replacing text, removing Markdown delimiters, switching between proportional and tabular figures, changing size or falling back to another font can also move lines.
+
+**The reply as it forms.** The full answer is there on arrival. Replay adds whole words with their punctuation and gives phrases their weight or slant several words later. [The browser test](../tests/replay.js) steps through 158 states at each of nine sizes and widths. In Chromium and WebKit on macOS, the start of each visible word matched the finished answer to within a tenth of a CSS pixel. The final selection matched the original. [Core Text](../tests/native.swift) placed 71 word starts in a passage from the same reply across seven sizes, 45 widths and five changes of style. All 1,575 comparisons kept the same line starts and horizontal positions. These checks cover a fixed reply with chosen emphasis. A chat client that streams arbitrary fragments can behave differently.
 
 **A layout check.** We measured the chat and Markdown passages at 45 content widths from 280 to 720 CSS pixels, in steps of 10, at 15, 17 and 20 px. For each layout, we compared plain text with both kinds of emphasis. Each entry counts comparisons where at least one word in a paragraph or heading changed lines, out of 540 per browser.
 
@@ -83,8 +95,8 @@ The [test](../tests/wrap.js) keeps text, CSS size, line height and width constan
 
 ## What earns a custom font its place
 
-1. **Make a wrong character easy to describe.** Zero has a feather inside it. Capital I has two slabs, one has a sloping flag, lowercase l turns up at the foot, and the pipe extends below the line. A mathematical minus shares the plus sign’s width and center. A hyphen is shorter and lower. Try `O1l → 01I` and `− - [x]` under inverse video.
-2. **Preserve the line when emphasis changes.** Each letter keeps its advance across the four styles of a cut. In Mono, Italic changes the construction of a, f, i and l. There are no operator ligatures. A selected character, an error column and a cursor should always agree. Leave emoji and international fallback to the host and wide-cell accounting to Thrush.
+1. **Make a wrong character easy to describe.** Mono’s zero has a feather inside it. Capital I has two slabs, one has a sloping flag, lowercase l turns up at the foot, and the pipe extends below the line. A mathematical minus shares the plus sign’s width and center. A hyphen is shorter and lower. Try `O1l → 01I` and `− - [x]` under inverse video.
+2. **Preserve the line when emphasis changes.** Each Mono letter keeps its advance across all four styles. In Mono, Italic changes the construction of a, f, i and l. There are no operator ligatures. A selected character, an error column and a cursor should always agree. Leave emoji and international fallback to the host and wide-cell accounting to Thrush.
 3. **Design at the size people use.** At 13 pt, Mono gives the lowercase body seven points and the caps nine. Try the same paragraph in the terminal and in a document, then check the gaps in *minimum* and *coffee*.
 4. **Let the app know what the text means.** Only apply these features to an identified run. A font cannot know what shipped or whether a command is safe. Keep the literal text, an accessible description and a way to turn the treatment off.
 
@@ -127,4 +139,4 @@ In [one experiment with five fonts per reader](https://shaunwallace.org/files/Re
 - **Run a real reading study.** Compare Shearwater with the native stack across matched, unfamiliar transcripts. Vary the order for each reader. Ask which build is live, what failed, and what still needs a decision. Count confident wrong answers, missed caveats and false alarms before timing correct answers. Repeat on phones and desktops, and ask about fatigue after a long report.
 - **Keep the option to say no.** If the same formatting works as well in system type, keep the formatting. Offer the family as a preference only if readers consistently make better decisions or find longer sessions more comfortable without sacrificing accuracy.
 
-Each font maps 713 Unicode characters, including printable ASCII, Latin-1 letters, Latin Extended-A, selected combining marks, keyboard and review symbols, common terminal geometry and all 256 Braille patterns. There is no full non-Latin collection, icon pack or hand hinting yet. The bird carries the Bold lowercase s from this build, following the wing marks of [Tern](https://github.com/lostintangent/tern), [Thrush](https://github.com/lostintangent/thrush) and [Mutation](https://github.com/lostintangent/mutation).
+Each font maps 713 Unicode characters, including printable ASCII, Latin-1 letters, Latin Extended-A, selected combining marks, keyboard and review symbols, common terminal geometry and all 256 Braille patterns. There is no full non-Latin collection, icon pack or hand hinting yet. The bird carries the Mono Bold lowercase s from this build, following the wing marks of [Tern](https://github.com/lostintangent/tern), [Thrush](https://github.com/lostintangent/thrush) and [Mutation](https://github.com/lostintangent/mutation).
