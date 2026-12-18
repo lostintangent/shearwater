@@ -1,5 +1,5 @@
 import { zipSync, strToU8 } from "fflate"
-import { faces } from "../family"
+import { faces } from "../../src/family"
 
 export async function archive(mark: string) {
   const files: Record<string, Uint8Array> = {}

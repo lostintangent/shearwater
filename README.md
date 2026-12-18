@@ -72,7 +72,9 @@ Edit `shoulder` to change both arches, run `bun run fonts` and refresh the local
 | [Shared](src/shared) | Extended Latin, accent composition, keyboard symbols, box drawing and Braille |
 | [Voices](src/voices) | Tide, Keel and Quill, their shared skeleton, OpenType sets and initials |
 | [OpenType](src/opentype) | Glyph registration, metadata, mark anchors, substitution rules and binary encoding |
-| [Distribution](src/distribution) | The download bundle, Unicode guide and wing cut from Mono Bold’s **s** |
+| [Packaging](scripts/package) | The download bundle, Unicode guide and wing cut from Mono Bold’s **s** |
+
+Run `bun scripts/package.ts` to repack existing fonts. Other scripts can import `archive`, `characterGuide` and `makeMark` from [`scripts/package.ts`](scripts/package.ts) without writing any files.
 
 The [GitHub workflow](.github/workflows/specimen.yml) builds and verifies each push to `main` before deploying GitHub Pages. Pushing a version tag such as `v0.6.1` builds that revision and attaches the ZIP and each TTF and WOFF2 to a [GitHub Release](https://github.com/lostintangent/shearwater/releases). Both `dist/` and `build/` stay outside Git.
 
