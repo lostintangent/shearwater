@@ -16,6 +16,7 @@ const samples = [
   "⌘⇧P ⌥⌃⌫ ⌦ ⎋ ⏎ ⇥ ⇪ ↗ ↳ ↺ ⎿ ❯ ▶ ⏺ ✔ ✘ ⚠ ⚑ ✻ ✦ ⁂ ❦ ⌁ ◧ ◨ ▤ ❐ ✎ ◐ ◷",
   "❯ git diff --stat -> != && || // <= == === 0O 1Il │",
   "0".repeat(100),
+  "I saved the five IDs in retry.csv. Of the 1,024 requests you sent, 99.5% got a reply.",
   "I ran the full suite. Of the 124 checks, only 121 ran. Waiting for sign-off.",
 ]
 
@@ -79,7 +80,7 @@ function checkAccents(font: hb.Font) {
   }
 }
 
-function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed: boolean) {
+function checkShaping(font: hb.Font, chars: string[], fixed: boolean) {
   const nominal = (c: string) => font.nominalGlyph(c.codePointAt(0)!)!
   function shape(text: string, ...tags: string[]) {
     const buffer = new hb.Buffer()
@@ -91,16 +92,16 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
       tags.map((tag) => new hb.Feature(tag, 1)),
     )
     const nfc = text.normalize("NFC")
-    const expected = Array.from(nfc).reduce((w, c, index) => {
+    const expected = Array.from(nfc, (c, index) => {
       const width = tags.includes("tnum") && /[0-9]/.test(c) ? grid.cell : font.glyphHAdvance(nominal(c))
       const adjustment = fixed ? 0 : (pairAdjustments.get(nfc.slice(index, index + 2)) ?? 0)
-      return w + width + adjustment
-    }, 0)
-    assert.equal(
-      buffer.getGlyphPositions().reduce((w, p) => w + p.xAdvance, 0),
-      expected,
-      text,
-    )
+      return width + adjustment
+    })
+    const positions = buffer.getGlyphPositions()
+    assert.equal(positions.length, expected.length, text)
+    for (const [i, position] of positions.entries()) {
+      assert.equal(position.xAdvance, expected[i], "Advance at " + nfc.slice(i, i + 2))
+    }
     return buffer.getGlyphInfos().map((item) => font.glyphName(item.codepoint))
   }
   const pairs = Array.from(pairAdjustments.keys()).join(" ")
@@ -155,34 +156,7 @@ function checkShaping(font: hb.Font, chars: string[], names: Set<string>, fixed:
     assert(font.glyphHAdvance(nominal(digit)) < grid.cell)
   }
   assert(font.glyphHAdvance(nominal("1")) < font.glyphHAdvance(nominal("0")))
-  const tags = ["ss04", "ss05", "ss06", "ss08", "ss09", "ss10"]
-  const letters = chars.filter((c) => /\p{L}/u.test(c)).join("")
-  for (const tag of tags) {
-    shape(pairs, tag)
-    shape(pairs, tag, "ss07")
-    for (const sample of [
-      "new original role",
-      "étage. árbol! café",
-      "a\u0301 b o-O",
-      "WAV. We read YAML, AVATAR and AV1. On Wednesday, we tried WAV, CSV, JSON and XML.",
-      letters,
-    ]) {
-      const text = sample.normalize("NFC")
-      const base = shape(text)
-      assert.equal(base.length, text.length)
-      const full = base.map((n) => (names.has(n + "." + tag) ? n + "." + tag : n))
-      assert.deepEqual(shape(text, tag), full, tag)
-      assert.deepEqual(
-        shape(text, tag, "ss07"),
-        full.map((n, i) => (i && /\p{L}/u.test(text[i - 1]) ? base[i] : n)),
-        tag,
-      )
-    }
-    const symbols = "0123456789 !=[] → ⌘ ⇧ ⌥ ❯ ✻ ✓ ✘ ⚠ ⎿ ⣿"
-    assert.deepEqual(shape(symbols, tag), shape(symbols))
-    assert.deepEqual(shape("e\u0301", tag), shape("é", tag))
-  }
-  assert.equal(new Set(tags.map((tag) => shape("original", tag).join(" "))).size, 6)
+  assert.deepEqual(shape("cafe\u0301"), shape("café"))
 }
 
 let reference: Map<number, string> | undefined
@@ -218,7 +192,11 @@ for (const face of faces)
         assert.equal(font.glyphToPath(id).split("M").length - 1, bits.toString(2).replaceAll("0", "").length)
       }
       const { fixed, bold, italic } = face
-      assert.equal(data.glyphs.items.length, fixed ? 892 : 1838)
+      assert.equal(data.glyphs.items.length, fixed ? 892 : 756)
+      assert.deepEqual(
+        data.gsub!.features.map((f) => f.tag).sort(),
+        fixed ? ["ss01", "ss02", "ss03"] : ["ccmp", "tnum", "zero"],
+      )
       assert.equal(data.post!.isFixedPitch, fixed)
       assert.equal(data.os2!.panose.bProportion, fixed ? 9 : 3)
       const name = (id: number) =>
@@ -232,6 +210,7 @@ for (const face of faces)
       }
       assert.equal(name(4), face.family + " " + face.style)
       assert.equal(name(6), face.id)
+      assert.equal(name(5), "Version " + face.revision.toFixed(3))
       assert.equal(data.os2!.usWeightClass, bold ? 700 : emphasis ? 550 : 400)
       assert.equal(data.head.macStyle, Number(bold) + 2 * Number(italic))
       const em = data.head.unitsPerEm
@@ -266,7 +245,6 @@ for (const face of faces)
         if (!fixed && /^(zero|one|two|three|four|five|six|seven|eight|nine)$/.test(name)) {
           assert(left >= 31 && right <= w - 31, name)
         }
-        if (/\.ss(08|09|10)$/.test(name)) assert(left >= 20 && right <= w - 20, name)
         const extra = !fixed && !mark ? 9 : 0
         assert(
           left >= (mark ? -cell : -extra) && right <= w + extra,
@@ -281,14 +259,12 @@ for (const face of faces)
         assert(widths.get("i")! < widths.get("n")! && widths.get("n")! < widths.get("m")!)
         for (const [name, w] of widths) if (name.includes(".tnum")) assert.equal(w, grid.cell, name)
         assert.equal(widths.get("zero.feather"), widths.get("zero"))
-        for (const [name, w] of widths)
-          if (name.includes(".ss")) assert.equal(w, widths.get(name.split(".ss")[0]))
       }
       // Regression for winding when a separate accent sits over a counter.
       for (const c of "OÒÓÖÔÕ") {
         const path = new Path2D(font.glyphToPath(font.nominalGlyph(c.charCodeAt(0)!)!))
         assert(!ctx.isPointInPath(path, cell / 2, em / 3), c + " has a closed counter")
       }
-      checkShaping(font, chars, new Set(widths.keys()), fixed)
+      checkShaping(font, chars, fixed)
     })
   }

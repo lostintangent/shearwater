@@ -1,73 +1,5 @@
-@font-face {
-  font-family: "Shearwater";
-  font-style: normal;
-  font-weight: 400;
-  src: url("fonts/Shearwater-Regular.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater";
-  font-style: normal;
-  font-weight: 550;
-  src: url("fonts/Shearwater-Emphasis.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater";
-  font-style: normal;
-  font-weight: 700;
-  src: url("fonts/Shearwater-Bold.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater";
-  font-style: italic;
-  font-weight: 400;
-  src: url("fonts/Shearwater-Italic.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater";
-  font-style: italic;
-  font-weight: 550;
-  src: url("fonts/Shearwater-EmphasisItalic.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater";
-  font-style: italic;
-  font-weight: 700;
-  src: url("fonts/Shearwater-BoldItalic.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater Mono";
-  font-style: normal;
-  font-weight: 400;
-  src: url("fonts/ShearwaterMono-Regular.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater Mono";
-  font-style: normal;
-  font-weight: 700;
-  src: url("fonts/ShearwaterMono-Bold.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater Mono";
-  font-style: italic;
-  font-weight: 400;
-  src: url("fonts/ShearwaterMono-Italic.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Shearwater Mono";
-  font-style: italic;
-  font-weight: 700;
-  src: url("fonts/ShearwaterMono-BoldItalic.woff2") format("woff2");
-  font-display: swap;
-}
+@import "./fonts.css";
+
 :root {
   --paper: #f8f9f5;
   --ink: #132e37;
@@ -1021,18 +953,21 @@ dialog::backdrop {
   font: 12px var(--type);
 }
 #readScale,
-#leadingLabel {
+#leadingLabel,
+.replySetting {
   display: block;
   font-size: 14px;
   margin-top: 20px;
 }
 #readScale output,
-#leadingLabel output {
+#leadingLabel output,
+.replySetting output {
   float: right;
   font: 13px var(--type);
 }
 #readScale input,
-#leadingLabel input {
+#leadingLabel input,
+.replySetting input {
   margin-top: 9px;
   display: block;
 }
@@ -1205,141 +1140,89 @@ dialog::backdrop {
   }
 }
 
-/* Speaker names stay readable without the font. No per-speaker colors. */
-#voices {
+/* The host supplies the addressee. Only the Markdown body changes type. */
+#replies {
   align-items: start;
 }
 #conversation .bar {
-  height: 60px;
+  height: 66px;
 }
-#channelLabel {
-  font: 13px var(--type);
-  color: var(--soft);
-}
-#thread,
-#handoff,
-#sideBySide {
-  padding: 0 30px;
-}
-.entry {
-  padding: 15px 0 16px;
-}
-.entry + .entry {
-  border-top: 1px solid var(--line);
-}
-.speaker-line {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.speaker-line strong {
-  font: 700 var(--voice-px)/1.3 var(--text);
-}
-.speaker-line span {
-  color: var(--soft);
-  font: 12px var(--type);
-}
-.spoken,
-.voiceLine {
-  font: var(--voice-px)/1.48 var(--text);
-  color: var(--ink);
-  margin: 5px 0 0;
-  font-synthesis: none;
-  overflow-wrap: anywhere;
-}
-.spoken code {
-  font: 0.95em var(--type);
+#conversation .group [aria-pressed="true"] {
   color: var(--green);
 }
+.exchange {
+  padding-inline: clamp(18px, 2.4vw, 32px);
+}
+.exchange article,
+#sourceWords article {
+  padding-block: 17px 19px;
+  font: var(--message-size, 17px) / var(--message-spacing, 1.5) system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.exchange article + article,
+#sourceWords article + article {
+  border-top: 1px solid var(--line);
+}
+.exchange h3,
+#sourceWords h3 {
+  font: 650 13px/1.4 system-ui, sans-serif;
+  margin-bottom: 4px;
+}
+.exchange h3 span,
+#sourceWords h3 span {
+  font-weight: 450;
+  color: var(--soft);
+}
+.exchange p,
+#sourceWords p {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.exchange p + p {
+  margin-top: 0.65em;
+}
+.exchange article > div:not(.shearwater-reply) code,
+#sourceWords article > div:not(.shearwater-reply) code {
+  font-family: var(--sys);
+  font-size: 1em;
+}
+.exchange p code,
+#sourceWords code {
+  padding: 0.03em 0.23em;
+  border-radius: 0.24em;
+  background: var(--paper);
+  box-decoration-break: clone;
+}
+.exchange pre {
+  position: relative;
+  overflow: auto;
+  padding: 0.65em 0.9em;
+  margin: 0.7em 0 0;
+  font-size: 1em;
+  line-height: inherit;
+  background: var(--paper);
+  border-radius: 8px;
+}
+#replyNotes {
+  padding-top: 25px;
+}
+#replyNotes h2 {
+  font: 400 clamp(27px, 2.65vw, 37px)/1.22 var(--text);
+  letter-spacing: 0;
+}
+#replyNotes code {
+  font: 400 1em var(--type);
+  white-space: nowrap;
+}
 .citation {
-  text-decoration: underline dotted var(--green);
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.17em;
 }
 .citation:hover,
 .citation:focus-visible {
   color: var(--green);
-  text-decoration-style: solid;
-}
-#conversation .foot {
-  font:
-    13px/1.4 system-ui,
-    sans-serif;
-  padding: 14px 30px;
-  height: auto;
-  min-height: 50px;
-}
-#voiceQuote {
-  font: 700 clamp(26px, 2.25vw, 32px)/1.2 var(--text);
-  letter-spacing: 0;
-}
-#voicePanel {
-  padding-top: 12px;
-}
-#speakers {
-  display: grid;
-  grid-template-columns: 0.74fr repeat(3, 1fr);
-  gap: 6px;
-  margin-top: 22px;
-}
-#speakers button {
-  color: var(--soft);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  flex-direction: column;
-  font-size: 13px;
-  gap: 3px;
-  height: 68px;
-}
-#speakers button:hover {
-  border-color: var(--green);
-}
-#speakers button[aria-pressed="true"] {
-  color: var(--green);
-  background: var(--faded);
-  border-color: var(--green);
-}
-.signature {
-  font: 24px/1.1 var(--text);
-  color: var(--ink);
-}
-#voiceSummary {
-  font-size: 13px;
-  min-height: 40px;
-  line-height: 1.45;
-  margin-top: 12px;
-}
-#density {
-  width: 100%;
-  margin-top: 8px;
-}
-#density button {
-  padding: 0 7px;
-  flex: auto;
-}
-#voiceScale {
-  display: block;
-  font-size: 14px;
-  margin-top: 20px;
-}
-#voiceScale output {
-  font: 13px var(--type);
-  float: right;
-}
-#voiceScale input {
-  display: block;
-  margin-top: 8px;
-}
-#handoff {
-  padding-block: 25px 30px;
-}
-#handoff h3,
-#handoff h4 {
-  font: 700 calc(1.28 * var(--voice-px))/1.4 var(--text);
-  margin: 18px 0 4px;
-}
-#handoff h4 {
-  font-size: var(--voice-px);
 }
 #sourceDialog {
   max-width: 580px;
@@ -1356,108 +1239,42 @@ dialog::backdrop {
   color: inherit;
   border-bottom: 2px solid var(--green);
 }
-.repeatField {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  gap: 12px;
-  padding: 12px 0;
-}
-#repeat {
-  flex: 1;
-  min-width: 0;
-  line-height: 34px;
-}
-#repeat:focus-visible {
-  outline: 2px solid var(--green);
-}
-@media (max-width: 1050px) {
-  #thread,
-  #handoff,
-  #sideBySide,
-  #conversation .foot {
-    padding-inline: 20px;
-  }
-  #density button {
-    font-size: 12px;
-    padding: 0 4px;
-  }
-  #voicePanel {
-    padding-top: 0;
-  }
-  #conversation .bar {
-    padding-inline: 16px;
-  }
-}
-@media (min-width: 781px) and (max-width: 900px) {
-  #tabs {
-    gap: 28px;
-  }
-  #voiceSummary {
-    font-size: 12px;
-  }
-}
 @media (max-width: 780px) {
-  #speakers {
-    margin-top: 14px;
+  #replies {
+    align-items: stretch;
   }
-  #voiceSummary {
-    min-height: 0;
-  }
-  #density {
-    margin-top: 15px;
+  #replyNotes {
+    padding-top: 5px;
   }
   #conversation .bar {
     height: 58px;
-  }
-}
-@media (max-width: 550px) {
-  #channelLabel {
-    display: none;
-  }
-  #conversation .bar {
-    padding-inline: 12px;
-  }
-  #conversation .bar .group {
-    width: 100%;
-  }
-  #conversation .bar .group button {
-    flex: auto;
-    padding: 0 6px;
-    font-size: 12px;
-    height: 30px;
-  }
-  #thread,
-  #handoff,
-  #sideBySide,
-  #conversation .foot {
     padding-inline: 17px;
   }
-  .entry {
-    padding-block: 15px;
+}
+@media (max-width: 500px) {
+  #conversation .bar {
+    padding-inline: 11px;
+    gap: 5px;
   }
-  #conversation .foot {
+  #conversation button,
+  #conversation select {
     font-size: 12px;
   }
-}
-@media (max-width: 375px) {
-  #conversation .bar .group button {
-    font-size: 11px;
-    padding-inline: 4px;
+  #conversation .group button {
+    padding-inline: 9px;
+    height: 30px;
+  }
+  #conversation select {
+    padding-inline: 9px 27px;
+  }
+  .exchange article {
+    padding-block: 14px 16px;
   }
 }
-
-.speaker-line .byline {
-  font: 700 var(--voice-px)/1.3 var(--text);
-  border-radius: 3px;
-}
-.speaker-line .byline[aria-pressed="true"] {
-  text-decoration: underline 2px var(--green);
-  text-underline-offset: 4px;
-}
-#sourceWords [data-speaker] mark {
-  font-feature-settings: inherit;
+@media (max-width: 359px) {
+  #conversation .group button {
+    padding-inline: 6px;
+  }
 }
 
 #glyphs {

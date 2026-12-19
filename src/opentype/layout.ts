@@ -28,7 +28,6 @@ export class Substitutions {
     tag: string,
     label: string,
     cases: { after?: Set<Ot.Glyph>; before?: Set<Ot.Glyph>; replace: Map<Ot.Glyph, Ot.Glyph> }[],
-    ignoreGlyphs?: Set<Ot.Glyph>,
   ) {
     const rules = cases.map(({ after, before, replace }) => {
       const apply = new Ot.Gsub.Single({ mapping: replace })
@@ -43,21 +42,24 @@ export class Substitutions {
         applications: [{ at: 0, apply }],
       }
     })
-    this.feature(tag, label, new Ot.Gsub.Chaining({ rules, ignoreGlyphs }))
+    this.feature(tag, label, new Ot.Gsub.Chaining({ rules }))
   }
 }
 
+// Keep each initial's exceptions with its own classes. With a single
+// compressed matrix, sparse pairs such as AO and Ty can disappear when
+// the writer splits out individual adjustments.
 function letterPairs(glyphs: Glyphs) {
-  const pairs = new Ot.Gpos.Pair()
   const zero = Ot.Gpos.ZeroAdjustment
-  for (const [cap, groups] of Object.entries(kerning)) {
+  return Object.entries(kerning).map(([cap, groups]) => {
+    const pairs = new Ot.Gpos.Pair()
     const left = glyphs.forms.get(cap)!
     for (const [letters, dWidth] of Object.entries(groups)) {
       const right = Array.from(letters).flatMap((c) => glyphs.forms.get(c)!)
       pairs.adjustments.set(left, right, [{ ...zero, dWidth }, zero])
     }
-  }
-  return pairs
+    return pairs
+  })
 }
 
 // Apply offsets in a separate lookup. A pair that positions both glyphs
@@ -103,7 +105,8 @@ export function positioning(glyphs: Glyphs) {
     }
   }
   const features: Ot.Gpos.Feature[] = [{ tag: "mark", lookups: [attach] }]
-  if (!glyphs.face.fixed) features.push({ tag: "kern", lookups: [letterPairs(glyphs), placeStops(glyphs)] })
+  if (!glyphs.face.fixed)
+    features.push({ tag: "kern", lookups: [...letterPairs(glyphs), placeStops(glyphs)] })
   const lookups = features.flatMap((feature) => feature.lookups)
   return { gdef, gpos: new Ot.Gpos.Table(scripts(features), features, lookups) }
 }

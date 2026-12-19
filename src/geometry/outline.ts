@@ -13,9 +13,6 @@ export class Outline {
   get hasInk() {
     return this.ink.toSVGString().length !== 0
   }
-  equals(other: Outline) {
-    return this.ink.toSVGString() === other.ink.toSVGString()
-  }
   transform(a: number, b: number, c: number, d: number, e: number, f: number) {
     return new Outline(new Path2D(this.ink).transform({ a, b, c, d, e, f }))
   }

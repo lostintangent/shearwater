@@ -2,7 +2,7 @@
 Fit each drawing inside the same advance at all three weights. The upright
 and cursive alphabets share a baseline and lowercase height.
  */
-import { box, move, union, Drawings, clip } from "../geometry/outline"
+import { box, move, union, Drawings, clip, type Outline } from "../geometry/outline"
 import type { Weight } from "../family"
 import { drawMono } from "../terminal/mono"
 import { expand } from "../shared/repertoire"
@@ -13,6 +13,7 @@ import { advance, marginFor } from "./spacing"
 import { sentence } from "./details"
 import { figures, currencies } from "./figures"
 import { cursive } from "./italic"
+import { embolden } from "./weight"
 
 function baseForms(weight: Weight, italic: boolean) {
   const letters = capitals(weight, italic)
@@ -45,9 +46,13 @@ export function readingForms(weight: Weight, italic: boolean) {
       }
     }
   }
-  const original = drawMono(bold, italic)
-  Object.assign(original, letters)
-  const ext = expand(original, bold, italic)
+  const mono = drawMono(bold, italic)
+  // Match § and ⊤ to the intermediate weight before fitting their parts.
+  if (weight === 550) {
+    mono.s = embolden(mono.s, 16)
+    mono.T = embolden(mono.T, 19)
+  }
+  const ext = expand(mono, bold, italic, letters)
   // Keep the primary punctuation above. Use the new letters for extended Latin.
   for (const [c, p] of Object.entries(ext)) {
     if (!(c in letters) && ((/\p{L}/u.test(c) && c.charCodeAt(0) > 127) || "©®™¼½¾¹²³".includes(c))) {
@@ -56,7 +61,25 @@ export function readingForms(weight: Weight, italic: boolean) {
   }
   fitToAdvances(letters, weight, italic)
   accents(letters, ext, weight, italic)
-  return letters
+  // Keep the shared symbols in Mono's coordinate system until the final fit.
+  for (const [c, ink] of Object.entries(ext)) {
+    ext[c] = letters[c] ?? fitSymbol(c, ink, italic)
+  }
+  return ext
+}
+
+function fitSymbol(c: string, ink: Outline, italic: boolean) {
+  const width = advance(c)
+  if (!ink.hasInk || !width) return ink
+  const [left, , right] = ink.controlPointBounds
+  const overhang = italic ? 9 : 0
+  const scale = Math.min(c === "@" ? 1.29 : 1, (width + 2 * overhang) / (right - left))
+  const center = "[]{}".includes(c) ? (ink.bounds[0] + ink.bounds[2]) / 2 : 300
+  const x = Math.max(
+    -overhang - left * scale,
+    Math.min(width / 2 - center * scale, width + overhang - right * scale),
+  )
+  return ink.transform(scale, 0, 0, 1, x, 0)
 }
 
 function fitToAdvances(letters: Drawings, weight: Weight, italic: boolean) {

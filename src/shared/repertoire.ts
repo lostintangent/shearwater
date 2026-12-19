@@ -15,17 +15,20 @@ import {
   move,
   defineGlyphs,
 } from "../geometry/outline"
-export function expand(letters: Drawings, bold: boolean, italic: boolean) {
+// Extended letters follow the reading alphabet when supplied. The section
+// and down tack signs always use the compact s and straight T of Mono.
+export function expand(mono: Drawings, bold: boolean, italic: boolean, prose?: Drawings) {
+  const letters = prose ? { ...mono, ...prose } : mono
   const w = bold ? 102 : 70
   function s(d: string, width = w) {
     return stroke(d, width)
   }
   const glyph = defineGlyphs(letters)
 
-  function fit(c: string, x0: number, x1: number, y0: number, y1: number) {
-    const [a, b, r, t] = letters[c].bounds
+  function fit(c: string, x0: number, x1: number, y0: number, y1: number, source = letters) {
+    const [a, b, r, t] = source[c].bounds
     const [sx, sy] = [(x1 - x0) / (r - a), (y1 - y0) / (t - b)]
-    return letters[c].transform(sx, 0, 0, sy, x0 - sx * a, y0 - sy * b)
+    return source[c].transform(sx, 0, 0, sy, x0 - sx * a, y0 - sy * b)
   }
   glyph(" ", letters[" "])
   glyph("␣", s("M118 165V46H482V165", 55))
@@ -82,7 +85,7 @@ export function expand(letters: Drawings, bold: boolean, italic: boolean) {
   )
   glyph("†", box(300 - w / 2, -88, 300 + w / 2, 693), box(52, 473 - w, 548, 473))
   glyph("‡", letters["†"], box(52, 207 - w, 548, 207))
-  glyph("§", fit("s", 105, 500, 147, 697), fit("s", 105, 500, -144, 406))
+  glyph("§", fit("s", 105, 500, 147, 697, mono), fit("s", 105, 500, -144, 406, mono))
   glyph("©", cut(oval(11, 50, 589, 629), oval(61, 100, 539, 579)), fit("C", 164, 436, 178, 506))
   glyph("®", cut(oval(11, 50, 589, 629), oval(61, 100, 539, 579)), fit("R", 196, 427, 180, 506))
   glyph("™", fit("T", 16, 259, 374, 679), fit("M", 311, 589, 374, 679))
@@ -176,7 +179,7 @@ export function expand(letters: Drawings, bold: boolean, italic: boolean) {
   glyph("◆", path("M38 301L300 563L562 301L300 39Z"))
   glyph("■", box(86, 87, 514, 515))
   glyph("□", cut(letters["■"], box(86 + w, 87 + w, 514 - w, 515 - w)))
-  glyph("⊤", fit("T", 46, 554, 29, 594))
+  glyph("⊤", fit("T", 46, 554, 29, 594, mono))
   glyph("⌃", s("M92 376L300 605L508 376"))
   glyph(
     "⌘",

@@ -1,6 +1,6 @@
 # Shearwater design notes
 
-You can spend ten minutes reading a careful explanation and another ten seconds checking a file name. Either can change your decision. Shearwater is a type family for both kinds of attention.
+An agent can hand work to a teammate and turn to answer you in the next breath. Shearwater marks that turn. The answer might be four words or four pages. Either way, a reply should feel like a letter someone took the time to write to you.
 
 An AI can write another thousand words while you’re reading these. You still get one evening. The writer owes you a page worth opening. The type should make the second paragraph as inviting as the first.
 
@@ -46,33 +46,19 @@ In the Glyphs tab, try the Developer set. The point of `❯` opens the command l
 
 These are ordinary Unicode characters with original drawings. The string `->` stays two keystrokes, and `--dry-run` starts with two visible hyphens. A terminal can draw its own borders, blocks or Braille. The font supplies those shapes for clients that use them. The host still owns cell widths, selection and the words beside a status sign.
 
-## Follow a thought through a handoff
+## When a teammate turns to you
 
-“The restore is complete.” Mira means the database. Owen is still looking at an empty gallery. Both sentences arrive in Lea’s reply. If you remember the shape of Owen’s words, can you find the observation that kept the incident open?
+In [Replies](https://lostintangent.github.io/shearwater/#replies), Lea asks Ada for a file and then answers your question. Ada writes back to Lea and then to you. In a busy thread the same agent can do both in consecutive messages under one name. The name tells you who wrote the message. The lettering gives you a second cue to whom it addresses.
 
-In [experiments with brief exposures](https://doi.org/10.1075/idj.20.3.02haz), lettering influenced people’s first impressions of a page’s emotional tone. That gives a designer a reason to be careful with voices. The speaker’s name and the link to the source carry the attribution. The lettering gives the reader a second way to follow it. A confident-looking sentence still needs evidence.
+Use the host’s audience decision on the **individual message**. For an answer to the reader, put [the family stylesheet](../site/fonts.css) on the rendered Markdown body. It sets prose and headings in Shearwater, emphasizes a phrase at weight 550 and carries code in Shearwater Mono at the same size. Keep the sender, recipient and actions in the usual interface type. The reader’s own question and handoffs between agents use the host’s usual fonts.
 
-**Follow a voice.** In Voices, pick Owen or press his name in the thread. Everyone else returns to plain Shearwater. Owen’s own sentence and its quoted appearances keep the square bowls of Keel. Open the underlined words in Handoff to see the original sentence and the intervening reply. You can turn every voice off and still inspect the source.
+**The words may belong to someone else.** Open [Photos](https://lostintangent.github.io/shearwater/#photos). Owen writes “The gallery is still empty.” Lea quotes him in her reply to you. The lettering follows the message you’re reading. The link carries the attribution. Open the same sentence in Mira’s note to see its route through Lea, with the exact words marked in both earlier messages.
 
-## One alphabet, three voices
+The [source check](../site/quotes.js) walks explicit references supplied by the host. It compares the exact text at every step and checks grapheme boundaries. An edit or a missing source breaks the chain. The name and recipient remain visible when readers choose their system font.
 
-**Original** changes a small set of letters. That can be easy to miss when you’re reading a whole reply. **Distinct** changes the shape of everyday words, while keeping the same baseline and the same width for every letter. You can still apply bold or italic to emphasize a point.
+The [browser check](../tests/transcript.js) checks both exchanges at eight viewport widths and three combinations of size and line spacing. It also checks the selected CSV, the recipient on each message, the type of each quotation, keyboard activation and focus after leaving the source. Each browser passed 48 layouts. Whether the change helps someone find a reply faster is still an open question.
 
-- **Tide** leans forward. Its rounded strokes curl up at the end, as if the writer lifted a pen.
-- **Keel** stands upright. Straight sides and clipped corners repeat through words like “checked” and “empty.”
-- **Quill** has broad serifs and a smaller lowercase body. Tall stems rise above the round letters in “gallery.”
-
-Use **Same words** to compare a line of your own at the size you read. **Initials** applies the original drawings only at the start of a run of letters. A rule in the font restores the shared drawing after another letter. It adds no spaces or hidden characters. Punctuation or a change of style can start another run. A word beginning with a shared letter can look entirely neutral.
-
-## What the client knows
-
-**Names always stay visible.** Give each regular participant a stable voice using their ID. Reserve the shared drawings for the reader, extra participants and unknown sources. Leave literal paths, commands, logs and identifiers alone. Never use a voice to signal authority, human authorship or permission to act.
-
-**A quote needs a source.** The [client helper](../site/voices.js) follows explicit ranges through earlier messages. It checks the exact characters at each step and carries the first speaker through a direct quotation. A missing or changed excerpt stays readable and loses its borrowed voice. Paraphrases belong to the person writing them. The host supplies the trusted links, visible names, permissions and accessible text. The font cannot establish who said anything.
-
-[Novels have long used type to distinguish narrators](https://zoesadokierski.com/disturbing-the-text-typographic-devices-in-literary-fiction). Shearwater’s contribution is letting a reader trace a single speaker across a conversation and a document, with control over how much of each word carries that voice.
-
-**How we checked it.** The [browser test](../tests/transcript.js) compares word positions with voices off and on. It covers two views, seven widths, three sizes, four speaker selections and three voice settings. In Chromium and WebKit, all 504 comparisons per browser kept the same word positions to the nearest CSS pixel. The [Core Text check](../tests/native.swift) verifies glyph substitutions and line widths in all six reading styles. These are layout checks. To measure recognition, give readers a handoff and ask who observed the failure and who stopped the release. Repeat with names and links alone, and compare wrong attributions first.
+**One alphabet.** The six reading styles now total 171,072 bytes as WOFF2 files, down from 501,300 in 0.7. Removing the speaker sets kept the shapes and advances of all 756 remaining glyphs per style. It changed how the font writer grouped spacing pairs. We caught nine dropped adjustments, including AO and Ty, and now encode the classes for each initial separately. The [font tests](../tests/fonts.test.ts) check the advance at each letter of every pair after export.
 
 ## Reading a single reply
 
@@ -86,7 +72,7 @@ Use **Same words** to compare a line of your own at the size you read. **Initial
 
 Each character in Shearwater has the same advance in all six styles. The styles share a small set of kerning pairs inside words. A whole word can change weight without moving its neighbors. Splitting a word at a pair such as the T and o in “Today” can drop that adjustment. Replacing text, removing Markdown delimiters, switching between proportional and tabular figures, changing size or falling back to another font can also move lines.
 
-**The reply as it forms.** The full answer is there on arrival. Replay adds whole words with their punctuation and gives phrases their weight or slant several words later. [The browser test](../tests/replay.js) steps through 158 states at each of nine sizes and widths. In Chromium and WebKit on macOS, the start of each visible word matched the finished answer to within a tenth of a CSS pixel. The final selection matched the original. [Core Text](../tests/native.swift) placed 95 word starts in a passage from the same reply with extra cases for punctuation across seven sizes, 45 widths and five changes of style. All 1,575 comparisons kept the same line starts and horizontal positions. These checks cover a fixed reply with chosen emphasis. A chat client that streams arbitrary fragments can behave differently.
+**The reply as it forms.** The full answer is there on arrival. Replay adds whole words with their punctuation and gives phrases their weight or slant several words later. [The browser test](../tests/replay.js) steps through 158 states at each of nine sizes and widths. In Chromium and WebKit on macOS, the start of each visible word matched the finished answer to within a tenth of a CSS pixel. The final selection matched the original. [Core Text](../tests/native.swift) placed 102 word starts in a passage from the same reply with extra cases for punctuation and a filename in Shearwater Mono across seven sizes, 45 widths and five changes of style. All 1,575 comparisons kept the same line starts and horizontal positions. These checks cover a fixed reply with chosen emphasis. A chat client that streams arbitrary fragments can behave differently.
 
 **Where a sentence ends.** In *Wednesday. We waited.* the italic stop follows the foot of the y. Some letters, such as T and r, leave an open space below their arms. A [positioning adjustment](../src/opentype/layout.ts) lets the full stop or comma tuck into that space without taking any width out of the line. If the italic ends just before the stop, the run can lose that adjustment. The next word starts in the same place.
 
@@ -144,7 +130,7 @@ At 14 pixels, check the opening of e, the two white spaces inside 8 and the dot 
 In [one experiment with five fonts per reader](https://shaunwallace.org/files/Readability__TOCHI.pdf#page=29), people’s favorite was their fastest 20% of the time and their slowest 20% of the time. [Beier and Larson](https://www.microsoft.com/en-us/research/wp-content/uploads/2021/06/Beier-Larson-2013-how-does-typeface-familiarity-affect-reading-performance-and-reader-preference.pdf#page=15) also found that initial dislike of unfamiliar forms could soften with exposure. We’d ask which page a reader wants to enter, what they understood and which page they still choose a week later. No study has established a reading advantage for Shearwater.
 
 - **Block on fidelity.** One wrong copied character, clipped mark or cursor mismatch blocks rollout. Try Tern at 54 and 55 columns with `café`, its decomposed equivalent, `雪` and `01I`. The extra gutter should move only “end” down. The specimen recreates the layout in real Thrush. The actual Tern click-to-edit path remains a product test.
-- **Run a real reading study.** Compare Shearwater with the native stack across matched, unfamiliar transcripts. Vary the order for each reader. Ask which build is live, what failed, and what still needs a decision. Count confident wrong answers, missed caveats and false alarms before timing correct answers. Repeat on phones and desktops, and ask about fatigue after a long report.
+- **Run a real reading study.** Compare Shearwater with the native stack across matched, unfamiliar transcripts. Ask readers which message answers their question, especially after a handoff by the same agent. Vary the order for each reader. Ask which build is live, what failed, and what still needs a decision. Count confident wrong answers, missed caveats and false alarms before timing correct answers. Repeat on phones and desktops, and ask about fatigue after a long report.
 - **Keep the option to say no.** If the same formatting works as well in system type, keep the formatting. Offer the family as a preference only if readers consistently make better decisions or find longer sessions more comfortable without sacrificing accuracy.
 
 Each font maps 713 Unicode characters, including printable ASCII, Latin-1 letters, Latin Extended-A, selected combining marks, keyboard and review symbols, common terminal geometry and all 256 Braille patterns. There is no full non-Latin collection, icon pack or hand hinting yet. The bird carries the Mono Bold lowercase s from this build, following the wing marks of [Tern](https://github.com/lostintangent/tern), [Thrush](https://github.com/lostintangent/thrush) and [Mutation](https://github.com/lostintangent/mutation).

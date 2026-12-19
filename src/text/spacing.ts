@@ -1,4 +1,4 @@
-// The same advances apply to every style and speaker. Tabular figures use the Mono grid.
+// The same advances apply to every style. Tabular figures use the Mono grid.
 const widths: Record<string, number> = {
   "0": 580,
   "1": 402,

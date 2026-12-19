@@ -7,7 +7,7 @@
     <title>Shearwater</title>
     <meta
       name="description"
-      content="Read a short story, watch an answer arrive and try Shearwater and Shearwater Mono in your browser."
+      content="Try Shearwater and Shearwater Mono together in Markdown replies from agents, from the first sentence to the last line of code."
     />
     <link rel="preload" href="fonts/Shearwater-Regular.woff2" as="font" crossorigin />
     <link rel="icon" href="Shearwater.svg" type="image/svg+xml" />
@@ -16,7 +16,8 @@
   </head>
   <body>
     <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="ic-read" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6" /></symbol>
+      <symbol id="ic-reply" viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6" /></symbol>
+      <symbol id="ic-read" viewBox="0 0 24 24"><path d="M12 6C8 4 5 4 2 5v14c3-1 6-1 10 1 4-2 7-2 10-1V5c-3-1-6-1-10 1Zm0 0v14" /></symbol>
       <symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4" /></symbol>
       <!-- GitHub mark from https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg
 
@@ -153,7 +154,10 @@
         </div>
       </section>
       <div id="tabs" role="group" aria-label="Specimens">
-        <button data-page="read" aria-pressed="true">
+        <button data-page="replies" aria-pressed="true">
+          <svg aria-hidden="true"><use href="#ic-reply" /></svg>Replies
+        </button>
+        <button data-page="read" aria-pressed="false">
           <svg><use href="#ic-read" /></svg>Reading
         </button>
         <button data-page="terminal" aria-pressed="false">
@@ -162,11 +166,77 @@
         <button data-page="glyphs" aria-pressed="false">
           <svg><use href="#ic-grid" /></svg>Glyphs
         </button>
-        <button data-page="voices" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><path d="M3 9v6M7.5 5v14M12 9v6M16.5 3v18M21 9v6" /></svg>Voices
-        </button>
       </div>
-      <section id="read" class="page">
+      <section id="replies" class="page" aria-label="Agent replies">
+        <div class="panel" id="conversation">
+          <div class="bar">
+            <label class="select">
+              <select id="exchange" aria-label="Conversation">
+                <option value="requests">Requests</option>
+                <option value="photos">Photos</option>
+              </select>
+              <svg aria-hidden="true"><use href="#ic-chev" /></svg>
+            </label>
+            <div class="group" role="group" aria-label="Typeface for replies to you">
+              <button data-replies="system" aria-pressed="false">System</button>
+              <button data-replies="shearwater" aria-pressed="true">Shearwater</button>
+            </div>
+          </div>
+          <div id="requests" class="exchange" role="region" aria-label="Request report">
+            <article>
+              <h3>You</h3>
+              <div><p>Did all 1,024 requests succeed? The report says 100%.</p></div>
+            </article>
+            <article>
+              <h3>Lea <span>to Ada</span></h3>
+              <div><p>Please put the five missing IDs in <code>retry.csv</code>. Leave the original report alone.</p></div>
+            </article>
+            <article data-to="you">
+              <h3>Lea <span>to you</span></h3>
+              <div class="shearwater-reply">
+                <p><strong>Five requests timed out.</strong> All 1,019 replies in <code>results.csv</code> were successful. That’s the 100% you saw.</p>
+                <p>If you count <em>every request you sent</em>, the success rate was <strong>99.5%</strong>. You can retry just those five.</p>
+              </div>
+            </article>
+            <article>
+              <h3>Ada <span>to Lea</span></h3>
+              <div><p>I checked all five IDs against the original list. None appears in <code>results.csv</code>.</p></div>
+            </article>
+            <article data-to="you">
+              <h3>Ada <span>to you</span></h3>
+              <div class="shearwater-reply">
+                <p>I saved all five in <code>retry.csv</code>. Here are the first two rows. The IDs look almost identical, but they belong to different requests.</p>
+                <pre role="region" aria-label="First two rows of retry.csv" tabindex="0"><code>id,timed_out_utc
+O17,14:06:11
+017,14:06:29</code></pre>
+              </div>
+            </article>
+          </div>
+          <div id="photos" class="exchange" role="region" aria-label="Photo restore" hidden></div>
+        </div>
+        <aside class="aside" id="replyNotes">
+          <span class="eyebrow">Shearwater + Mono</span>
+          <div id="requestsNote">
+            <h2>“I saved all five in <code>retry.csv</code>.”</h2>
+            <p>Lea writes to Ada, then turns to you. Ada does the same. Switch to System and watch which lines change.</p>
+            <p>Follow the filename into Ada’s reply. Shearwater Mono sits level with the prose. A small feather sets the zero in <code>017</code> apart from the O in <code>O17</code>.</p>
+          </div>
+          <div id="photosNote" hidden>
+            <h2>“The gallery is still empty.”</h2>
+            <p>Owen tells Lea what he saw. Lea quotes him in her answer to you. The words take on the lettering of the reply.</p>
+            <p>Open the quote in Mira’s note to see how it got there.</p>
+          </div>
+          <label class="replySetting">
+            Text size <output id="messageSize" for="messagePx">17 px</output>
+            <input type="range" id="messagePx" min="14" max="32" value="17" aria-label="Message size" />
+          </label>
+          <label class="replySetting">
+            Line spacing <output id="messageSpacing" for="messageLeading">1.50</output>
+            <input type="range" id="messageLeading" min="130" max="200" value="150" step="5" aria-label="Message line spacing" />
+          </label>
+        </aside>
+      </section>
+      <section id="read" class="page" hidden>
         <div class="panel" id="reader">
           <div id="readingTools">
             <div class="bar">
@@ -461,60 +531,6 @@ production   v2.4.0   live</samp></pre>
             <div id="inUse" aria-label="In context"></div>
           </div>
         </aside>
-      </section>
-      <section id="voices" class="page" hidden>
-        <div class="panel" id="conversation">
-          <div class="bar">
-            <div class="group" aria-label="Conversation view">
-              <button data-view="thread" aria-pressed="true">Thread</button>
-              <button data-view="handoff">Handoff</button>
-              <button data-view="sideBySide">Same words</button>
-            </div>
-            <span id="channelLabel"># recovery</span>
-          </div>
-          <div id="thread" aria-label="Sample team conversation"></div>
-          <div id="handoff" hidden></div>
-          <div id="sideBySide" hidden>
-            <div class="repeatField">
-              <input
-                type="text"
-                id="repeat"
-                aria-label="Compare a sentence"
-                value="The gallery is still empty."
-                placeholder="The gallery is still empty."
-                maxlength="140"
-                spellcheck="false"
-              />
-              <button class="icon" id="defaultLine" aria-label="Restore sentence">
-                <svg><use href="#ic-rotate" /></svg>
-              </button>
-            </div>
-            <div id="lineList"></div>
-          </div>
-          <div class="foot">
-            <span id="threadHint">Open an underlined quote to see the original.</span>
-          </div>
-        </div>
-        <div class="aside" id="voicePanel">
-          <span class="eyebrow">Shearwater</span>
-          <h2 id="voiceQuote"></h2>
-          <h2 id="voiceCompare" hidden>One sentence, three voices</h2>
-          <p id="voiceStory"></p>
-          <div id="speakers" role="group" aria-label="Follow a speaker">
-            <button data-person="all" aria-pressed="true">All</button>
-          </div>
-          <p id="voiceSummary" aria-live="polite"></p>
-          <div class="group" id="density" aria-label="Voice strength">
-            <button data-density="off">Off</button>
-            <button data-density="initials" title="Change only the first letter in each word">Initials</button>
-            <button data-density="full">Original</button>
-            <button data-density="distinct" aria-pressed="true">Distinct</button>
-          </div>
-          <label id="voiceScale"
-            >Text size <output id="voiceSize">18 px</output
-            ><input type="range" id="voicePx" min="14" max="24" value="18" aria-label="Conversation size"
-          /></label>
-        </div>
       </section>
     </main>
     <dialog id="sourceDialog" aria-labelledby="origin">

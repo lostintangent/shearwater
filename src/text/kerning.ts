@@ -1,5 +1,5 @@
 // Close the space under a capital's crossbar and between opposing diagonals.
-// Every style and voice, including initials, shares these adjustments.
+// Every reading style shares these adjustments.
 export const kerning = {
   A: { V: -142, W: -99, Y: -98, T: -92, OCGQ: -32 },
   D: { A: -42, VY: -42, W: -31, X: -34 },

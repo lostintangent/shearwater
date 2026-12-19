@@ -30,17 +30,20 @@ async (page) => {
     (await downloadLink.innerText()).trim() === "" && (await downloadLink.locator("svg").isVisible()),
     "icon download",
   )
-  const order = ["read", "terminal", "glyphs", "voices"]
+  const order = ["replies", "read", "terminal", "glyphs"]
   const tabs = page.locator("#tabs button")
   const keys = await tabs.evaluateAll((buttons) => buttons.map((b) => b.dataset.page))
   assert(keys.join() === order.join(), "tab order " + keys)
   const panels = await page.locator(".page").evaluateAll((els) => els.map((el) => el.id))
   assert(panels.join() === order.join(), "sample panels " + panels)
-  assert((await page.isVisible("#read")) && (await page.isVisible("#story")), "opens with the story")
-  assert((await page.locator("[data-page=read]").getAttribute("aria-pressed")) === "true", "Reading selected")
+  assert((await page.isVisible("#replies")) && (await page.isVisible("#requests")), "opens with replies")
+  assert(
+    (await page.locator("[data-page=replies]").getAttribute("aria-pressed")) === "true",
+    "Replies selected",
+  )
   assert((await page.locator(".page:visible").count()) === 1, "one visible sample")
-  await tab("voices")
-  assert(await page.isVisible("#voiceQuote"), "voice sample")
+  await tab("read")
+  assert(await page.isVisible("#story"), "Reading opens on the story")
   const available = (selector) => page.locator(selector + " option").allTextContents()
   assert((await available("#face")).join("|") === "Shearwater|Shearwater Mono", "family names")
   assert((await available("#family")).join("|") === "Shearwater Mono|System mono", "terminal fonts")

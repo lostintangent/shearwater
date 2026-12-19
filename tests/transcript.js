@@ -3,141 +3,180 @@ async (page) => {
     if (!condition) throw Error(why)
   }
   const issues = []
+  page.setDefaultTimeout(3500)
   page.on("pageerror", (e) => issues.push(e.message))
   page.on("response", (res) => {
     if (res.status() >= 400) issues.push(res.url())
   })
-  await page.goto(new URL(".", page.url()).href)
-  await page.setViewportSize({ width: 1280, height: 960 })
-  const click = async (selector) => page.locator(selector).first().click()
-  await page.evaluate(() => document.fonts.ready)
-  await click("[data-page=voices]")
-  for (const [speaker, selector] of [
-    ["mira", "#source-lead .citation"],
-    ["owen", "#handoff .citation"],
-    ["lea", "#handoff .citation"],
-  ]) {
-    await click("[data-person=" + speaker + "]")
-    const sample = await page
-      .locator("#voiceQuote")
-      .evaluate((el) => [el.textContent, getComputedStyle(el).fontFeatureSettings])
-    const source = await page
-      .locator(selector + " [data-speaker=" + speaker + "]")
-      .evaluate((el) => [el.textContent, getComputedStyle(el).fontFeatureSettings])
-    assert(sample[0] === "“" + source[0] + "”" && sample[1] === source[1], "quoted voice " + speaker)
-  }
-  await click("[data-person=all]")
-  const count = await page.evaluate(() => {
-    let runs = 0
-    const $ = (id) => document.getElementById(id)
-    function positions(block) {
-      const origin = block.getBoundingClientRect()
-      const list = []
-      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT)
-      const range = new Range()
-      while (walker.nextNode()) {
-        const node = walker.currentNode
-        for (const m of node.data.matchAll(/\S+/gu)) {
-          range.setStart(node, m.index)
-          range.setEnd(node, m.index + 1)
-          const r = range.getBoundingClientRect()
-          list.push([m[0], Math.round(r.left - origin.left), Math.round(r.top - origin.top)])
-        }
-      }
-      return JSON.stringify(list)
-    }
-    for (const view of ["thread", "handoff"]) {
-      document.querySelector("[data-view=" + view + "]").click()
-      const panel = $("conversation")
-      for (const width of [288, 332, 380, 470, 560, 640, 720]) {
-        panel.style.width = width + "px"
-        for (const size of [14, 18, 24]) {
-          $("voicePx").value = size
-          $("voicePx").oninput()
-          document.querySelector("[data-density=off]").click()
-          const base = positions($(view))
-          for (const mode of ["initials", "full", "distinct"]) {
-            document.querySelector("[data-density=" + mode + "]").click()
-            for (const speaker of ["mira", "owen", "lea", "all"]) {
-              document.querySelector("[data-person=" + speaker + "]").click()
-              if (positions($(view)) !== base) throw Error([view, width, size, mode, speaker].join(" "))
-              runs++
-            }
-          }
-        }
-      }
-      panel.style.width = ""
-    }
-    $("voicePx").value = 18
-    $("voicePx").oninput()
-    return runs
-  })
-  await click("#handoff .citation")
-  assert((await page.innerText("#sourcePath")) === "Owen → Lea → Mira", "source path")
-  assert(
-    (await page.locator("#sourceWords mark").allTextContents()).join("/") ===
-      "The gallery is still empty./The gallery is still empty.",
-    "source wording",
-  )
-  assert((await page.innerText("#sourceWords")).includes("36 missing files"), "source context")
-  await page.keyboard.press("Escape")
-  await click("[data-view=thread]")
-  await click("#source-test .byline")
-  const tags = await page
-    .locator("#thread .citation span")
-    .evaluateAll((els) => els.map((el) => getComputedStyle(el).fontFeatureSettings))
-  assert(tags[0] === "normal" && tags[1].includes("ss09"), "solo voice " + tags)
-  assert(
-    await page
-      .locator("#thread code")
-      .evaluate((el) => getComputedStyle(el).fontFeatureSettings === "normal"),
-    "technical text",
-  )
-  await click("#source-test .byline")
-  await click("[data-view=sideBySide]")
-  await page.fill("#repeat", "Reading three voices in one line.")
-  await page.evaluate(() => document.fonts.ready)
-  const rows = page.locator(".voiceLine")
-  const images = async () =>
-    Promise.all([0, 1, 2].map(async (i) => (await rows.nth(i).screenshot()).toString("base64")))
-  // With a common integer origin, any pixel changes come from the voice.
-  await page.addStyleTag({
-    content:
-      "#lineList .entry{height:126px;padding:20px 0;border:none}.voiceLine{height:72px;line-height:36px;margin-top:0}#lineList .speaker-line{height:26px}",
-  })
-  const distinct = await images()
-  await click("[data-density=full]")
-  const full = await images()
-  assert(new Set([...distinct, ...full]).size === 6, "expected all six samples to differ")
-  assert(new Set(full).size === 3, "identical voice images")
-  await click("[data-density=off]")
-  const plain = await images()
-  await click("[data-density=initials]")
-  const quiet = await images()
-  assert(new Set(plain).size === 1, "neutral lines should match")
-  assert(
-    quiet.every((img, i) => img !== plain[i] && img !== full[i]),
-    "word starts setting",
-  )
-  await page.reload()
-  await page.waitForSelector("[data-density=distinct][aria-pressed=true]")
-  await page.waitForSelector("#thread")
-  for (const width of [320, 375, 390, 430, 600, 780, 820, 980, 1320]) {
-    await page.setViewportSize({ width, height: 844 })
-    await page.evaluate(() => {
-      document.getElementById("voicePx").value = 24
-      document.getElementById("voicePx").oninput()
+  const root = new URL(".", page.url()).href
+  const ready = () =>
+    page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
     })
-    for (const view of ["thread", "handoff", "sideBySide"]) {
-      await click("[data-view=" + view + "]")
-      const sample = page.locator("#" + view + " :is(.spoken, .voiceLine)").first()
-      assert((await sample.evaluate((el) => getComputedStyle(el).fontSize)) === "24px", view + " size")
-      assert(
-        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-        view + " overflow at " + width,
-      )
+  const open = async (hash) => {
+    await page.goto(root + hash)
+    await page.reload()
+    await page.locator("#conversation").waitFor()
+    await ready()
+  }
+  await page.setViewportSize({ width: 1280, height: 920 })
+  await open("")
+  const turn = (id, i) => page.locator("#" + id + " article").nth(i)
+  const choose = (id) => page.selectOption("#exchange", id)
+  const selectType = async (font) => {
+    const button = page.locator("[data-replies=" + font + "]")
+    await button.focus()
+    await page.keyboard.press("Space")
+    await ready()
+    assert((await button.getAttribute("aria-pressed")) === "true", "switch " + font)
+  }
+  const set = (id, value) =>
+    page.locator(id).evaluate((el, n) => {
+      el.value = n
+      el.dispatchEvent(new Event("input"))
+    }, value)
+
+  // Compare bodies within each sender. Check labels and quotations separately.
+  const cases = [
+    ["requests", ["You", "Lea to Ada", "Lea to you", "Ada to Lea", "Ada to you"]],
+    ["photos", ["You", "Mira to Lea", "Owen to Lea", "Lea to you", "Mira to Lea", "Mira to you"]],
+  ]
+  for (const [id, labels] of cases) {
+    await choose(id)
+    const topic = page.locator("#" + id)
+    const text = await topic.textContent()
+    const names = await topic.locator("h3").allTextContents()
+    assert(names.join("|") === labels.join("|"), id + " recipients")
+    for (const mode of ["shearwater", "system", "shearwater"]) {
+      await selectType(mode)
+      assert((await topic.textContent()) === text, "type changed the text")
+      const rows = await topic.locator("article").evaluateAll((turns) => {
+        const family = (node) => getComputedStyle(node).fontFamily.split(",")[0].replaceAll('"', "")
+        return turns.map((item) => ({
+          name: family(item.querySelector("h3")),
+          prose: [...item.querySelectorAll("p,em,strong,a")].map(family),
+          code: [...item.querySelectorAll("code,pre")].map(family),
+          size: getComputedStyle(item.querySelector("p")).fontSize,
+        }))
+      })
+      for (const [i, row] of rows.entries()) {
+        const addressed = mode === "shearwater" && labels[i].endsWith(" to you")
+        assert(!row.name.includes("Shearwater"), "name changed " + labels[i])
+        assert(
+          row.prose.every((f) => (f === "Shearwater") === addressed),
+          "body " + labels[i],
+        )
+        assert(
+          row.code.every((f) => (f === "Shearwater Mono") === addressed),
+          "code " + labels[i],
+        )
+        assert(row.size === "17px", "different type sizes " + labels[i])
+      }
     }
   }
-  assert(!issues.length, issues.join(" "))
-  return { stableLayouts: count, voiceSamples: 6, source: "Owen → Lea → Mira", issues }
+  await choose("requests")
+  const inline = (i) => turn("requests", i).locator("p code").textContent()
+  assert(
+    (await inline(1)) === (await inline(4)) && (await inline(2)) === (await inline(3)),
+    "filenames changed",
+  )
+  assert(
+    (await page
+      .locator("#requests strong")
+      .first()
+      .evaluate((n) => getComputedStyle(n).fontWeight)) === "550",
+    "emphasis",
+  )
+  assert(
+    (await page.locator("#requests em").evaluate((n) => getComputedStyle(n).fontStyle)) === "italic",
+    "italic",
+  )
+  const sample = "id,timed_out_utc\nO17,14:06:11\n017,14:06:29"
+  const selection = await page.locator("#requests pre code").evaluate((node) => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const selected = getSelection()
+    selected.removeAllRanges()
+    selected.addRange(range)
+    return selected.toString()
+  })
+  assert(selection === sample, "selected CSV differs")
+  await page.evaluate(() => getSelection().removeAllRanges())
+
+  let checks = 0
+  for (const width of [320, 375, 390, 550, 780, 781, 900, 1320]) {
+    await page.setViewportSize({ width, height: 840 })
+    await page.emulateMedia({ colorScheme: width % 2 ? "dark" : "light" })
+    for (const [id] of cases) {
+      await choose(id)
+      for (const [size, space] of [
+        [14, 130],
+        [17, 150],
+        [32, 200],
+      ]) {
+        await set("#messagePx", size)
+        await set("#messageLeading", space)
+        await ready()
+        const info = await page.locator("#" + id).evaluate((el) => {
+          const css = getComputedStyle(el.querySelector(".shearwater-reply p"))
+          return [
+            parseFloat(css.fontSize),
+            parseFloat(css.lineHeight),
+            document.documentElement.scrollWidth <= innerWidth,
+            [...el.querySelectorAll("article, p, h3")].every((e) => e.scrollWidth <= e.clientWidth + 1),
+            [...document.querySelectorAll("#conversation .bar, #tabs")].every(
+              (e) => e.scrollWidth <= e.clientWidth + 1,
+            ),
+          ]
+        })
+        assert(info[0] === size && Math.abs(info[1] - (size * space) / 100) < 0.01, "type controls " + info)
+        assert(info.slice(2).every(Boolean), [id, width, size, info].join(" "))
+        if (id === "requests" && width === 320 && size === 32) {
+          const csv = page.getByRole("region", { name: "First two rows of retry.csv" })
+          assert(await csv.evaluate((el) => el.scrollWidth > el.clientWidth), "expected wide CSV")
+          await csv.scrollIntoViewIfNeeded()
+          await csv.focus()
+          // WebKit finishes the vertical scroll before routing arrow keys to the nested scroller.
+          await page.waitForTimeout(160)
+          await page.keyboard.press("ArrowRight")
+          await page.waitForFunction(() => document.querySelector("#requests pre").scrollLeft > 0)
+        }
+        checks++
+      }
+    }
+  }
+
+  await open("#photos")
+  for (const mode of ["system", "shearwater"]) {
+    await selectType(mode)
+    const quote = page.locator("#source-note .citation")
+    const words = await quote.textContent()
+    assert(words === "The gallery is still empty.", "quote text")
+    await quote.focus()
+    await page.keyboard.press("Enter")
+    const dialog = page.getByRole("dialog", { name: "Original by Owen" })
+    await dialog.waitFor()
+    assert((await dialog.locator("#sourcePath").textContent()) === "Owen → Lea → Mira", "citation path")
+    const copies = await dialog.locator("mark").allTextContents()
+    assert(copies.length === 2 && copies.every((s) => s === words), "source range")
+    const faces = await dialog
+      .locator("mark")
+      .evaluateAll((marks) => marks.map((m) => getComputedStyle(m).fontFamily))
+    assert(
+      !faces[0].includes("Shearwater") && faces[1].includes("Shearwater") === (mode === "shearwater"),
+      "audience in quote history",
+    )
+    await page.keyboard.press("Escape")
+    assert(await quote.evaluate((link) => document.activeElement === link), "return focus to source link")
+  }
+  await page.locator("#source-lead .citation").first().click()
+  await page.getByRole("dialog", { name: "Original by Mira" }).waitFor()
+  await page.getByRole("button", { name: "Close original" }).click()
+  for (const hash of ["#voices", "#match", "#source-test", "#replies"]) {
+    await open(hash)
+    assert(await page.isVisible(hash === "#replies" ? "#requests" : "#source-test"), "deep link " + hash)
+  }
+  assert(!issues.length, issues.join("\n"))
+  return { checks, issues }
 }

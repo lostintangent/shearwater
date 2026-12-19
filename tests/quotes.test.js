@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { resolveTranscript, voiceSettings } from "../site/voices.js"
+import { resolveTranscript } from "../site/quotes.js"
 
 const quote = (id, part, start, text) => ({ text, quote: { id, part, start } })
 const first = { id: 1, author: "owa", parts: ["I found 36 missing photos.", { text: "gallery/" }] }
@@ -46,18 +46,4 @@ test("no matching by content, no attributing log text and no partial graphemes",
 })
 test("duplicate message IDs cannot silently redirect a quote", () => {
   expect(() => resolveTranscript([first, first])).toThrow("Duplicate turn")
-})
-test("unknown speakers and disabled voices always use neutral text", () => {
-  expect(voiceSettings("keel", "off")).toBe("normal")
-  expect(voiceSettings("unknown")).toBe("normal")
-  expect(voiceSettings("tide", "initials")).toBe('"ss04" 1, "ss07" 1')
-  expect(voiceSettings("quill")).toBe('"ss06" 1')
-})
-
-test("the original helper defaults remain stable and stronger voices are opt-in", () => {
-  expect(voiceSettings("tide", "distinct")).toBe('"ss08" 1')
-  expect(voiceSettings("keel", "distinct")).toBe('"ss09" 1')
-  expect(voiceSettings("quill", "distinct")).toBe('"ss10" 1')
-  expect(voiceSettings("unknown", "distinct")).toBe("normal")
-  expect(voiceSettings("keel")).toBe('"ss05" 1')
 })

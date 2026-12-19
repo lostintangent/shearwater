@@ -125,7 +125,7 @@ for style in readingStyles {
 // Requested OpenType features must produce real glyph changes in Core Text.
 // Use a fresh descriptor for each set so no traits leak between runs.
 for style in readingStyles {
-    func shape(_ tags:[String], _ text: String = "one green room") -> ([CGGlyph], Double) {
+    func shape(_ tags:[String], _ text: String) -> ([CGGlyph], Double) {
         let settings = tags.map { tag in
             [kCTFontOpenTypeFeatureTag: tag, kCTFontOpenTypeFeatureValue: 1] as [CFString:Any]
         }
@@ -160,36 +160,14 @@ for style in readingStyles {
         let (_, width) = shape(["tnum"], String(digit))
         precondition(abs(width - 17.0 * 8 / 13) < 0.001)
     }
-    let opening = "To see. Try again. We waited. Yes, you. Take 12. WAV, AV1 and YAML."
-    let (_, composed) = shape([], opening)
-    let (_, to) = shape([], "To")
-    let (_, cap) = shape([], "T")
-    let (_, lower) = shape([], "o")
-    precondition(to < cap + lower - 1)
-    let (_, wave) = shape([], "WAV")
-    let (_, w) = shape([], "W")
-    let (_, a) = shape([], "A")
-    let (_, v) = shape([], "V")
-    precondition(wave < w + a + v - 2)
-    let (plain,base) = shape([])
-    var signatures = Set<[CGGlyph]>()
-    for tag in ["ss04","ss05","ss06","ss08","ss09","ss10"] {
-        for settings in [[tag], [tag,"ss07"]] {
-            let (_, width) = shape(settings, opening)
-            precondition(abs(width - composed) < 0.001)
-        }
-        let (full,w) = shape([tag])
-        let (starts,u) = shape([tag,"ss07"])
-        precondition(full.count == plain.count && starts.count == plain.count)
-        precondition(abs(w-base) < 0.001 && abs(u-base) < 0.001)
-        precondition(full != starts && starts != plain)
-        for i in plain.indices {
-            precondition(starts[i] == ([0,4,10].contains(i) ? full[i] : plain[i]), "Wrong initial in \(style) \(tag) at \(i)")
-        }
-        signatures.insert(full)
+    // Check sparse pairs as well as pairs on either side of one letter.
+    for (word, adjustment) in [("To", -107), ("Ty", -36), ("AO", -32), ("WAV", -252)] {
+        let (_, width) = shape([], word)
+        let separate = word.reduce(0.0) { $0 + shape([], String($1)).1 }
+        let expected = separate + 17 * Double(adjustment) / 975
+        precondition(abs(width - expected) < 0.001, "\(style) kerning in \(word)")
     }
-    precondition(signatures.count == 6)
-    print("Three voices, both settings, full and initials", style, base)
+    print("Figures and kerning", style, numberWidth, alignedWidth)
 }
 
 // Resolve the actual keyboard, shell and status signs in each face.
@@ -218,7 +196,7 @@ let text =
     + "At a kilometre you need barely half a degree. "
     + "You could follow that post with the smallest flick of your eyes. "
     + "On Wednesday, the recording was a WAV. We tried the file on the ferry. "
-    + "Of the two, only one was in the JSON file."
+    + "Of the two, only one was in the JSON file. I saved the five IDs in retry.csv."
 let phrases = [
     "ten metres", "The ferry", "To keep", "turn halfway", "45°", "Your head", "just 5.7°", "You could",
     "smallest flick", "Wednesday", "WAV", "We tried", "ferry.", "Of the two,", "JSON",
@@ -238,6 +216,8 @@ for pt: CGFloat in [13, 14, 16, 17, 19, 22, 24] {
             precondition(range.location != NSNotFound)
             run.addAttribute(.font, value: changed, range: range)
         }
+        let code = CTFontCreateWithName("ShearwaterMono-Regular" as CFString, pt, nil)
+        run.addAttribute(.font, value: code, range: (text as NSString).range(of: "retry.csv"))
         return CTTypesetterCreateWithAttributedString(run)
     }
     func layout(_ typesetter: CTTypesetter, _ width: CGFloat) -> [(start: Int, x: CGFloat)] {

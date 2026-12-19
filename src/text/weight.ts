@@ -1,6 +1,6 @@
 import { union, type Outline } from "../geometry/outline"
 
-// A small adjustment for accents and the optional speaker forms.
+// A small adjustment for accents and symbols.
 // The reading alphabets, figures and sentence marks have drawn weights.
 export function embolden(p: Outline, amount: number) {
   // Build a heavier stem than cross stroke. Keep vertical zones optically aligned.

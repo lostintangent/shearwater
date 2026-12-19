@@ -112,11 +112,11 @@ $("reset").onclick = () => {
   if ($("guides").hidden) $("toggle").click()
   setSize()
 }
-transcript(buttons)
+const replies = transcript(buttons, range)
 const reading = reader(buttons, range)
 buttons("page", async (v) => {
   if (v !== "read") reading.leave()
-  const hash = v === "read" ? reading.current() : v
+  const hash = v === "read" ? reading.current() : v === "replies" ? replies.current() : v
   if (location.hash.slice(1) !== hash) history.replaceState(null, "", "#" + hash)
   all(".page").forEach((el) => (el.hidden = el.id !== v))
   if (v === "read") measure()
@@ -125,25 +125,36 @@ buttons("page", async (v) => {
 
 glyphs(buttons, notify)
 
+// Keep the sample switcher visible when following a deep link to a passage.
+function showSample(id) {
+  const target = $(id)
+  const show = () => {
+    if (target.getClientRects().length) $("tabs").scrollIntoView()
+  }
+  if (document.readyState === "complete") show()
+  else window.addEventListener("load", () => requestAnimationFrame(show), { once: true })
+}
 function restorePage() {
   const sample = all("[data-doc]").find((b) => b.dataset.doc === location.hash.slice(1))
   if (sample || location.hash === "#read") {
     document.querySelector("[data-page=read]").click()
     const selected = sample || document.querySelector("[data-doc=story]")
     selected.click()
-    // Keep the sample switcher visible after the browser follows a fragment.
-    const showReader = () => {
-      if (location.hash.slice(1) === selected.dataset.doc) $("tabs").scrollIntoView()
-    }
-    if (document.readyState === "complete") showReader()
-    else window.addEventListener("load", () => requestAnimationFrame(showReader), { once: true })
+    showSample(selected.dataset.doc)
     return
   }
-  // Old links to the voice quiz now show the same sentence in all three voices.
-  if (location.hash === "#match") {
-    document.querySelector("[data-page=voices]").click()
-    document.querySelector("[data-view=sideBySide]").click()
-    $("tabs").scrollIntoView()
+  // Preserve old links to the photo conversation.
+  const source = $(location.hash.slice(1))
+  const original = source?.matches("#photos article")
+  if (original || ["#replies", "#photos", "#voices", "#match"].includes(location.hash)) {
+    replies.choose(location.hash === "#replies" ? "requests" : "photos")
+    document.querySelector("[data-page=replies]").click()
+    if (original) {
+      history.replaceState(null, "", "#" + source.id)
+      source.scrollIntoView({ block: "center" })
+    } else {
+      showSample("replies")
+    }
     return
   }
   const choice = all("[data-page]").find((b) => b.dataset.page === location.hash.slice(1))

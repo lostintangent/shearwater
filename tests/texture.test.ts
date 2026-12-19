@@ -169,7 +169,7 @@ function checkFeather(font: hb.Font) {
     hb.shape(
       font,
       buf,
-      tags.map((t) => new hb.Feature(t, 1)),
+      tags.map((tag) => new hb.Feature(tag, 1)),
     )
     return font.glyphToPath(buf.getGlyphInfos()[0].codepoint)
   }
@@ -200,10 +200,6 @@ const ordinary = [
   ...Array.from(caps).flatMap((left) => Array.from(caps + lowercase, (right) => left + right)),
   ..."fi ft kb vw ry oo “W r” I’ 11 10 00 22 77 0%".split(" "),
 ]
-const modes = [
-  [],
-  ...["ss04", "ss05", "ss06", "ss08", "ss09", "ss10"].flatMap((tag) => [[tag], [tag, "ss07"]]),
-]
 
 // Expand the first letter by the minimum clearance in all directions,
 // then intersect it with the actual positioned second letter. This also
@@ -216,30 +212,24 @@ function checkGaps(font: hb.Font) {
     return ink.get(id)!
   }
   const checked = new Set<string>()
-  for (const tags of modes) {
-    const pairs = [...(tags.length ? kerned : ordinary), ...beforeStop]
-    const buf = new hb.Buffer()
-    buf.addText(pairs.join(" "))
-    buf.guessSegmentProperties()
-    hb.shape(
-      font,
-      buf,
-      tags.map((tag) => new hb.Feature(tag, 1)),
-    )
-    const ids = buf.getGlyphInfos().map((g) => g.codepoint)
-    const pos = buf.getGlyphPositions()
-    assert.equal(ids.length, pairs.length * 3 - 1)
-    for (const [i, pair] of pairs.entries()) {
-      const at = i * 3,
-        left = ids[at],
-        right = ids[at + 1]
-      const key = [left, right, pos[at].xAdvance, pos[at + 1].xOffset, pos[at + 1].yOffset].join("/")
-      if (checked.has(key)) continue
-      checked.add(key)
-      if (!first.has(left)) first.set(left, union(shape(left), shape(left).outline(2 * 44)))
-      const next = move(shape(right), pos[at].xAdvance + pos[at + 1].xOffset, pos[at + 1].yOffset)
-      assert(!clip(first.get(left)!, next).hasInk, pair + " " + tags.join(" "))
-    }
+  const pairs = [...ordinary, ...beforeStop]
+  const buf = new hb.Buffer()
+  buf.addText(pairs.join(" "))
+  buf.guessSegmentProperties()
+  hb.shape(font, buf)
+  const ids = buf.getGlyphInfos().map((g) => g.codepoint)
+  const pos = buf.getGlyphPositions()
+  assert.equal(ids.length, pairs.length * 3 - 1)
+  for (const [i, pair] of pairs.entries()) {
+    const at = i * 3,
+      left = ids[at],
+      right = ids[at + 1]
+    const key = [left, right, pos[at].xAdvance, pos[at + 1].xOffset, pos[at + 1].yOffset].join("/")
+    if (checked.has(key)) continue
+    checked.add(key)
+    if (!first.has(left)) first.set(left, union(shape(left), shape(left).outline(2 * 44)))
+    const next = move(shape(right), pos[at].xAdvance + pos[at + 1].xOffset, pos[at + 1].yOffset)
+    assert(!clip(first.get(left)!, next).hasInk, pair)
   }
 }
 

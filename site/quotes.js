@@ -1,17 +1,3 @@
-// Public helper for Shearwater. This module has no DOM dependency.
-// Choose a slot from the participant ID in the host, never from the text.
-const tags = new Map([
-  ["tide", { full: "ss04", distinct: "ss08" }],
-  ["keel", { full: "ss05", distinct: "ss09" }],
-  ["quill", { full: "ss06", distinct: "ss10" }],
-])
-
-export function voiceSettings(voice, mode = "full") {
-  const tag = tags.get(voice)?.[mode === "distinct" ? "distinct" : "full"]
-  if (!tag || mode === "off") return "normal"
-  return mode === "initials" ? `"${tag}" 1, "ss07" 1` : `"${tag}" 1`
-}
-
 // Turn one source-linked fragment into a display run. Only the host can
 // supply the messages and ranges. Never parse citations out of Markdown.
 // A quote may point through earlier quotes, but never to part of two runs.
@@ -19,7 +5,7 @@ export function voiceSettings(voice, mode = "full") {
 export function resolveTranscript(turns) {
   const history = new Map()
   const result = []
-  for (const { id, author, parts } of turns) {
+  for (const { id, author, to, parts } of turns) {
     if (history.has(id)) throw new Error("Duplicate turn " + id)
     const runs = parts.map((part) => {
       if (typeof part === "string") return { text: part, speaker: author, chain: [] }
@@ -52,7 +38,7 @@ export function resolveTranscript(turns) {
         ],
       }
     })
-    const turn = { id, author, runs }
+    const turn = { id, author, to, runs }
     history.set(id, turn)
     result.push(turn)
   }

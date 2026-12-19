@@ -1,0 +1,86 @@
+@font-face {
+  font-family: "Shearwater";
+  font-style: normal;
+  font-weight: 400;
+  src: url("fonts/Shearwater-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater";
+  font-style: normal;
+  font-weight: 550;
+  src: url("fonts/Shearwater-Emphasis.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater";
+  font-style: normal;
+  font-weight: 700;
+  src: url("fonts/Shearwater-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater";
+  font-style: italic;
+  font-weight: 400;
+  src: url("fonts/Shearwater-Italic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater";
+  font-style: italic;
+  font-weight: 550;
+  src: url("fonts/Shearwater-EmphasisItalic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater";
+  font-style: italic;
+  font-weight: 700;
+  src: url("fonts/Shearwater-BoldItalic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater Mono";
+  font-style: normal;
+  font-weight: 400;
+  src: url("fonts/ShearwaterMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater Mono";
+  font-style: normal;
+  font-weight: 700;
+  src: url("fonts/ShearwaterMono-Bold.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater Mono";
+  font-style: italic;
+  font-weight: 400;
+  src: url("fonts/ShearwaterMono-Italic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Shearwater Mono";
+  font-style: italic;
+  font-weight: 700;
+  src: url("fonts/ShearwaterMono-BoldItalic.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Apply to the rendered Markdown body of a reply addressed to the reader. */
+.shearwater-reply {
+  font-family: "Shearwater", system-ui, sans-serif;
+}
+.shearwater-reply :where(code, pre, kbd, samp) {
+  font-family: "Shearwater Mono", ui-monospace, monospace;
+  font-size: 1em;
+}
+.shearwater-reply strong {
+  font-weight: 550;
+}
+.shearwater-reply :where(h1, h2, h3, h4, h5, h6, b),
+.shearwater-reply :where(h1, h2, h3, h4, h5, h6) strong {
+  font-weight: 700;
+}

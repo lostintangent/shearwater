@@ -1,12 +1,12 @@
 # Working on Shearwater
 
-Shearwater is a family for reading prose, Markdown, conversations and technical writing. Judge changes in a full page as well as in individual glyphs. Preserve the exact underlying text, accessible names and source attribution as the appearance changes.
+Shearwater is a pair of fonts for Markdown that agents address to the reader. Use Shearwater for prose and Shearwater Mono for inline code and code blocks. Judge changes in an exchange where one agent writes to a teammate and then to you, as well as in a complete answer and individual glyphs. Preserve the exact underlying text, accessible names and source attribution as the appearance changes.
 
 ## Repository layout
 
 Keep font sources in `src/`, the GitHub Pages source in `site/` and Bun scripts in `scripts/`. [The local server](scripts/serve.ts) serves the site and browser test fixtures for `bun dev`. [The site build](scripts/build.ts) produces the static files for GitHub Pages. Use TypeScript and Bun for the build. Keep generated outputs in the ignored `dist/` and `build/` directories.
 
-[README.md](README.md) is the reader’s guide on GitHub and in the ZIP. Keep it focused on using Shearwater. The conversation images in `docs/` show the Voices tab in light and dark mode. Capture the real thread when those samples change. Keep contributor instructions here.
+[README.md](README.md) is the reader’s guide on GitHub and in the ZIP. Keep it focused on using Shearwater. The conversation images in `docs/` show the Requests conversation on the Replies tab in light and dark mode. Capture the real thread when those samples change. Keep contributor instructions here.
 
 ## Run the site
 
@@ -27,7 +27,7 @@ Open http://127.0.0.1:4833/ after Bun builds the fonts. The Terminal tab embeds 
 | --- | --- |
 | `bun run fonts` | Ten TTFs, ten WOFF2s, the character index, bird mark and `Shearwater.zip` in `dist/` |
 | `bun run build` | The fonts and a self-contained site in `build/pages/shearwater/` |
-| `bun test ./tests` | Checks the built fonts, archive, attribution and voice selection |
+| `bun test ./tests` | Checks the built fonts, archive, shaping and source attribution |
 | `bun run sheets` | Four Mono proof sheets in `build/` using the built TTFs |
 
 ### Change a letter
@@ -39,7 +39,7 @@ n: letter(548, down(81), shoulder(100)),
 h: letter(548, down(81, 772), shoulder(100)),
 ```
 
-Edit `shoulder` to change both arches, run `bun run fonts` and refresh the local site. For a spacing change, edit [the advance widths](src/text/spacing.ts). Drawing width and the space each letter occupies on a line can be adjusted independently. Regular and Bold have matching control points. [The pen](src/text/pen.ts) interpolates them before joining the strokes to make Emphasis. Keep the matching paths compatible. Check the **fitted** stems, counters and gaps with [the outline tests](tests/texture.test.ts). Read the story, the answer and the six words from [the word tests](tests/reading.test.ts) at small and book sizes. For changes to pair spacing, check the kerning in every style and in each speaker setting.
+Edit `shoulder` to change both arches, run `bun run fonts` and refresh the local site. For a spacing change, edit [the advance widths](src/text/spacing.ts). Drawing width and the space each letter occupies on a line can be adjusted independently. Regular and Bold have matching control points. [The pen](src/text/pen.ts) interpolates them before joining the strokes to make Emphasis. Keep the matching paths compatible. Check the **fitted** stems, counters and gaps with [the outline tests](tests/texture.test.ts). Read the story, the answer and the six words from [the word tests](tests/reading.test.ts) at small and book sizes. For changes to pair spacing, check the kerning in every style, including overlapping pairs in WAV.
 
 | Subsystem | What it owns |
 | --- | --- |
@@ -48,7 +48,6 @@ Edit `shoulder` to change both arches, run `bun run fonts` and refresh the local
 | [Text](src/text) | Roman letters, numerals, punctuation, cursive forms, weight and spacing |
 | [Terminal](src/terminal) | Mono drawings, space markers and groups of four hex digits |
 | [Shared](src/shared) | Extended Latin, accent composition, keyboard symbols, box drawing and Braille |
-| [Voices](src/voices) | Tide, Keel and Quill, their shared skeleton, OpenType sets and initials |
 | [OpenType](src/opentype) | Glyph registration, metadata, mark anchors, substitution rules and binary encoding |
 | [Packaging](scripts/package) | The download bundle, Unicode guide and wing cut from Mono Bold’s **s** |
 
@@ -58,7 +57,7 @@ The [GitHub workflow](.github/workflows/specimen.yml) builds and verifies each p
 
 ## Native checks
 
-Run `swift tests/native.swift` on macOS. Fonts register for the process only. The test checks both family names, style traits and Mono widths at eight sizes. It also checks both settings for all three voices, word openings, and stable text advances.
+Run `swift tests/native.swift` on macOS. Fonts register for the process only. The test checks both family names, style traits and Mono widths at eight sizes. It also checks both figure settings, kerning and stable text advances across emphasis with inline code.
 
 Run `bash tests/metal.sh` on macOS 27 with a Metal device and the Swift 6.4 command line tools. The script fetches a tagged Thrush source archive into `build/metal` and links the offscreen test against its debug products. The rows report workload, family, point size, display scale, advance, baseline, first-frame uploads, glyph RGBA bytes and padded staging bytes. Repeat frames must give identical pixels and zero additional glyph uploads. The editor proofs go into `build/`.
 
@@ -88,7 +87,7 @@ The [layout comparison](tests/wrap.js) checks whether words change lines as emph
 
 ## Web integration
 
-Use `Shearwater` for prose and `Shearwater Mono` for code. The packaged CSS uses paths relative to the WOFF2 files in `Web/`. Wait for the required faces to load before constructing a Thrush view. Supply a system monospace fallback. Keep line height and text size adjustable. Test selection, text scaling and fallback on target devices. The fonts are unhinted.
+Use `Shearwater` for prose and `Shearwater Mono` for code. The specimen imports [fonts.css](site/fonts.css). The ZIP puts that same stylesheet beside the WOFF2 files in `Web/` with their relative paths adjusted. Keep the rules scoped to `.shearwater-reply` and free of fixed sizes and color choices. Wait for the required faces to load before constructing a Thrush view. Supply a system monospace fallback. Keep line height and text size adjustable. Test selection, text scaling and fallback on target devices. The fonts are unhinted.
 
 Request `font-weight: 550` for Emphasis. The other reading weights are 400 and 700. All three have their own italics. Preserve semantic `strong` and `em` elements when styling prose. Use `font-variant-numeric: tabular-nums` to give every digit the width of a Mono cell, and `slashed-zero` for the feather. These two features work independently. Selecting tabular widths can reflow text.
 
@@ -102,52 +101,12 @@ Try `❯ git status`, `⎿ 3 files`, `⑂ main`, `⇧⌘P` and `⚠ Retry` in an
 
 [Explore all 713 characters](https://lostintangent.github.io/shearwater/#glyphs) by name, glyph or Unicode value. Copy character gives you the underlying character, even for a space or a combining mark.
 
-### Speaker voices
+### Addressing the reader
 
-Each Shearwater style has three voices. Use one OpenType stylistic set per speaker. Each voice changes the drawings inside the letters’ original widths. Use **Same words** in [Voices](https://lostintangent.github.io/shearwater/#voices) to compare them at chat size.
+The host knows the audience. Apply `shearwater-reply` only to the rendered Markdown body of an agent message for the reader. Decide per message, even if one avatar heads several posts. Keep names, addressees, buttons and surrounding interface type outside that body. Leave the reader’s own messages and agent handoffs in the host’s usual type. Compare with system fonts at the same size. Never infer the audience from the length, content or tone of a message.
 
-| Voice | Original | Distinct |
-| --- | --- | --- |
-| Tide | `ss04` · round bowls | `ss08` · flowing strokes with a forward lean |
-| Keel | `ss05` · a square o | `ss09` · straight sides with clipped corners |
-| Quill | `ss06` · short serifs | `ss10` · broad serifs with a smaller lowercase body |
+### Linking a quotation
 
-The specimen starts with Distinct. The CSS below uses those forms. For compatibility, calling `voiceSettings(voice)` still gives the original drawings. Pass `"distinct"`, `"initials"` or `"off"` as the second argument to switch. Initials uses the original sets on word openings.
+The [Photos conversation](site/transcript.js) uses [explicit source ranges](site/quotes.js). Each source part has a zero-based index. A reference contains an earlier immutable message ID, the part index and a UTF-16 start offset. Require an exact match within that part at grapheme boundaries. Code, changed text, missing sources and duplicate IDs cannot establish an attribution. Keep the name and link accessible in either typeface. The quoted words take the type of the surrounding message. The original keeps its own author and addressee.
 
-```css
-.message { font-family: "Shearwater", system-ui, sans-serif; }
-.tide { font-feature-settings: "ss08"; }
-.keel { font-feature-settings: "ss09"; }
-.quill { font-feature-settings: "ss10"; }
-.quiet-keel { font-feature-settings: "ss05", "ss07"; }
-.literal { font-family: "Shearwater Mono", monospace; font-feature-settings: normal; }
-```
-
-`ss07` keeps the speaker’s alternates on initial letters only. It requires a voice to be enabled. It operates on contiguous letters in a shaped run, so punctuation, a font change or a run boundary can start a new group. It does not split or rewrite the text.
-
-#### Linking a quotation
-
-The included `Web/voices.js` module works without a framework. Use immutable message IDs and an explicit source selection. This example takes “36 files” from the first speaker’s sentence.
-
-```js
-import { resolveTranscript, voiceSettings } from "./Web/voices.js"
-
-const voices = new Map([["maya", "tide"], ["lee", "keel"]])
-const turns = resolveTranscript([
-  { id: 1, author: "maya", parts: ["I found 36 files in ", { text: "uploads/" }, "."] },
-  { id: 2, author: "lee", parts: [
-    "Maya counted ",
-    { text: "36 files", quote: { id: 1, part: 0, start: 8 } },
-    ". I’ll verify the archive."
-  ] }
-])
-const excerpt = turns[1].runs[1]
-const span = document.createElement("span")
-span.textContent = excerpt.text
-span.style.fontFamily = '"Shearwater", system-ui'
-span.style.fontFeatureSettings = voiceSettings(voices.get(excerpt.speaker), "distinct")
-```
-
-Each string is the current author’s prose. A `{ text }` object is an unvoiced literal. References use a zero-based part index and UTF-16 offset within that part. Keep each quotation within one source part. A returned `chain` lists source ranges from the nearest to the earliest. The [specimen](https://github.com/lostintangent/shearwater/blob/main/site/transcript.js) shows how to display those ranges and the surrounding context. Recompute after updates to the authorized history. Missing sources, mismatches and cuts through a grapheme fall back to unvoiced text. The helper uses `Intl.Segmenter` to check partial ranges.
-
-Keep names and accessible attribution visible, even when voices are off. Only accept quote metadata from the host’s selection and citation system. Check access before showing original context. Plain text cannot carry this metadata by itself. Assign the three voices by stable participant ID. Leave additional speakers neutral or let readers choose who to follow.
+In a host application, use only references from the host’s authorized selection and citation system. Recompute after a change to the underlying history. The specimen’s example data and resolver stay on the site.

@@ -2,7 +2,7 @@
 // At 13 pt, a tabular figure takes 8 pt and the lowercase body is 7 pt tall.
 export const grid = { em: 975, cell: 600 } as const
 export const families = [
-  { family: "Shearwater", fixed: false, revision: 0.7 },
+  { family: "Shearwater", fixed: false, revision: 0.8 },
   { family: "Shearwater Mono", fixed: true, revision: 0.501 },
 ] as const
 

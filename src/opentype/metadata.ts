@@ -15,7 +15,12 @@ export function metadata(face: Face, labels: Map<number, string>) {
     [ids.UniqueFontId, version + ";SHRW;" + id],
     [ids.VersionString, "Version " + version],
     [ids.Designer, "Shearwater"],
-    [ids.Description, "A type family for reading technical reports, conversations and terminal output."],
+    [
+      ids.Description,
+      fixed
+        ? "A type family for reading technical reports, conversations and terminal output."
+        : "A reading face for Markdown replies from agents, paired with Shearwater Mono for code.",
+    ],
     ...labels,
   ])
   // Keep the intermediate pair in its own legacy four-style group, but
